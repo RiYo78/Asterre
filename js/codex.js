@@ -1,17 +1,17 @@
 /* ASTERRE — codex.js · Onglet Codex : chapitres (géographie, lois, religions, chronologie, personnages, races, bestiaire…). */
-import { chargerPays } from "./donnees.js?v=25";
-import { S } from "./etat.js?v=25";
-import { ouvrirGroupe, renderLignees } from "./lignees.js?v=25";
-import { famille, ouvrirPnj, pnj } from "./panneaux.js?v=25";
-import { montrerVue } from "./ui.js?v=25";
-import { $, esc } from "./utils.js?v=25";
-import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=25";
+import { chargerPays } from "./donnees.js?v=26";
+import { S } from "./etat.js?v=26";
+import { ouvrirGroupe, renderLignees } from "./lignees.js?v=26";
+import { famille, ouvrirPnj, pnj } from "./panneaux.js?v=26";
+import { montrerVue } from "./ui.js?v=26";
+import { $, esc, imgHTML } from "./utils.js?v=26";
+import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=26";
 
 /* ─────────────── Codex ─────────────── */
 export const CHAPITRES = [
   ["geographie", "🌍 Géographie"], ["lois", "📜 Lois & Interdits"], ["religions", "⛪ Religions"], ["familles", "🛡 Familles & Blasons"],
   ["economie", "💰 Économie"], ["politique", "👑 Politique"], ["armees", "⚔ Armées"],
-  ["chronologie", "📅 Chronologie"], ["personnages", "👤 Personnages"], ["races", "🧬 Races"], ["bestiaire", "🩸 Bestiaire"]
+  ["chronologie", "📅 Chronologie"], ["personnages", "👤 Personnages"], ["races", "🧬 Races"], ["bestiaire", "🩸 Bestiaire"], ["artefacts", "📿 Artefacts"], ["esprits", "🌀 Esprits Primordiaux"]
 ];
 export function construireCodex() {
   const nav = $("#codex-nav");
@@ -102,6 +102,7 @@ export function renderChapitre(ch) {
           return `<div class="article carte-bete ${vR ? "" : "bete-mj"}">
             <h4>${vR ? "" : "🔒 "}${r.icone ? esc(r.icone) + " " : ""}${esc(r.nom)} <span class="badge-danger badge-race">${esc(r.statut)}</span></h4>
             <small class="ligne-bete">Origine : ${esc(r.origine)} · Vie : ${esc(r.vie)} · Magie : ${esc(r.magie)}${r.localisation ? " · " + esc(r.localisation) : ""}</small>
+            ${illustrations(r.images, r.nom, r.sigil)}
             ${blocMJ("desc-race-" + r.id, true, `<p>${esc(r.description)}</p>`, "Description visible")}
             ${detailsHTML(r.details, "rac-" + r.id)}${cocheMJ("race-" + r.id, !r.mjOnly, "Fiche visible pour les joueurs")}
           </div>`;
@@ -122,13 +123,41 @@ export function renderChapitre(ch) {
           <div class="bete-bandeau bd-${dcl}"><span class="bete-nom">${vB ? "" : "🔒 "}${esc(b.nom)}</span><span class="badge-danger">${esc(b.danger)}</span></div>
           <div class="bete-corps">
             <small class="ligne-bete">${esc(b.categorie)} · ${esc(b.origine)}</small>
+            ${illustrations(b.images, b.nom)}
             ${blocMJ("desc-bete-" + b.id, true, `<p>${esc(b.description)}</p>`, "Description visible")}
             ${detailsHTML(b.details, "bet-" + b.id)}${cocheMJ("bete-" + b.id, !b.mjOnly, "Fiche visible pour les joueurs")}
           </div>
         </div>`;
       }).join("") + `</div>`;
+  } else if (ch === "artefacts") {
+    const arts = (cx.artefacts || []).filter(a => S.mj || visib("art-" + a.id, !a.mjOnly));
+    html = `<h2>Artefacts & Objets légendaires</h2><div class="filet"></div>` +
+      (arts.length ? "" : `<p class="fell">Aucun artefact connu pour l'instant.</p>`) +
+      `<div class="grille-betes">` + arts.map(a => {
+        const v = visib("art-" + a.id, !a.mjOnly);
+        const lignes = [["Origine", a.origine], ["Pouvoirs", a.pouvoirs], ["Propriétaire", a.proprietaire], ["Où il se trouve", a.localisation], ["Lié à", a.lie]].filter(x => x[1]);
+        return `<div class="carte-bete-v ${v ? "" : "bete-mj"}">
+          <div class="bete-bandeau"><span class="bete-nom">${v ? "" : "🔒 "}${esc(a.nom)}</span><span class="badge-danger">${esc(a.rarete || "")}</span></div>
+          <div class="bete-corps"><small class="ligne-bete">${esc(a.type || "")}${a.statut ? " · " + esc(a.statut) : ""}</small>
+            ${illustrations(a.images, a.nom)}
+            ${blocMJ("desc-art-" + a.id, true, `<table class="meta">${lignes.map(l => `<tr><td>${l[0]}</td><td>${esc(l[1])}</td></tr>`).join("")}</table>`, "Détails visibles")}
+            ${cocheMJ("art-" + a.id, !a.mjOnly, "Fiche visible pour les joueurs")}</div></div>`;
+      }).join("") + `</div>`;
+  } else if (ch === "esprits") {
+    const esp = (cx.esprits || []).filter(e => S.mj || visib("esp-" + e.id, !e.mjOnly));
+    html = `<h2>Les Esprits Primordiaux</h2><div class="filet"></div>
+      <p class="fell" style="max-width:720px;margin-bottom:18px">Chaque élément a son Esprit Primordial — le plus puissant, l'incarnation même de l'élément.</p>
+      <div class="grille-betes">` + esp.map(e => {
+        const v = visib("esp-" + e.id, !e.mjOnly);
+        return `<div class="carte-bete-v ${v ? "" : "bete-mj"}">
+          <div class="bete-bandeau"><span class="bete-nom">${v ? "" : "🔒 "}${esc(e.icone || "")} ${esc(e.nom)}</span><span class="badge-danger">Primordial ${esc(e.element)}</span></div>
+          <div class="bete-corps">${illustrations(e.images, e.nom)}
+            ${blocMJ("desc-esp-" + e.id, true, `<p>${esc(e.description)}</p>`, "Description visible")}
+            ${detailsHTML(e.details, "esp-" + e.id)}${cocheMJ("esp-" + e.id, !e.mjOnly, "Fiche visible pour les joueurs")}</div></div>`;
+      }).join("") + `</div>`;
   }
   c.innerHTML = html; c.scrollTop = 0;
+  c.querySelectorAll(".illus img").forEach(im => im.addEventListener("click", () => im.classList.toggle("agrandie")));
   const f = c.querySelector("#filtre-chrono");
   if (f) f.addEventListener("change", () => { S._filtreChrono = f.value; renderChapitre("chronologie"); });
   const fp = c.querySelector("#filtre-pays");
@@ -245,4 +274,11 @@ export function carteBlason(f, institution) {
     <small><b>${esc(f.couleurs)}</b> — ${esc(f.symbole)}${f.demeure ? `<br>Demeure : ${esc(f.demeure)}` : ""}</small>
     ${f.description ? `<p>${esc(f.description)}</p>` : ""}
     ${f.membres ? `<small><b>Membres :</b> ${esc(f.membres)}</small>` : ""}</div></div>`;
+}
+
+/* Illustrations d'une fiche (race, créature, artefact, esprit) + sigil éventuel. */
+function illustrations(imgs, nom, sigil) {
+  const l = (imgs || []).map(src => imgHTML(src, nom));
+  if (sigil) l.push(`<figure class="sigil-fig">${imgHTML(sigil, "Sigil — " + nom)}<figcaption>Sigil alchimique</figcaption></figure>`);
+  return l.length ? `<div class="illus">${l.join("")}</div>` : "";
 }

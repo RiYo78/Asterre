@@ -271,19 +271,22 @@
    "nom": "Lupus Maledictus",
    "cat": "Race",
    "icon": "🐺",
-   "desc": "Garous — identifier, affecter, contraindre. Lié à Igna et à la lune."
+   "desc": "Garous — identifier, affecter, contraindre. Lié à Igna et à la lune.",
+   "image": "images/sigils/lupus-maledictus.jpg"
   },
   {
    "nom": "Geminus Maledictus",
    "cat": "Race",
    "icon": "💉",
-   "desc": "Hybrides — identifier, affecter, contraindre. Lignée de Sylas uniquement."
+   "desc": "Hybrides — identifier, affecter, contraindre. Lignée de Sylas uniquement.",
+   "image": "images/sigils/geminus-maledictus.jpg"
   },
   {
    "nom": "Salysis",
    "cat": "Race",
    "icon": "🌿",
-   "desc": "Médines — identifier, affecter, contraindre. Filles de Mélia."
+   "desc": "Médines — identifier, affecter, contraindre. Filles de Mélia.",
+   "image": "images/sigils/salysis.jpg"
   },
   {
    "nom": "Humain",

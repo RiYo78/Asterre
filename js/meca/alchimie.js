@@ -1,6 +1,6 @@
 /* ASTERRE — meca/alchimie.js · Onglet Mécaniques : fiche Alchimie (table des jets, sigils, rites, simulateur). */
-import { S } from "../etat.js?v=25";
-import { $, esc } from "../utils.js?v=25";
+import { S } from "../etat.js?v=26";
+import { $, esc } from "../utils.js?v=26";
 
 /* ═══════════════ MÉCANIQUES ═══════════════ */
 export const CAT_SIGIL = { Cosmique: "#7d5fbf", "Élément": "#d9601f", "État": "#3f7bbf", "Matériau": "#806040", Race: "#3f9d5f" };
@@ -69,7 +69,7 @@ export function contenuAlch(A, tab, s) {
     return `<h4 class="alch-h">${A.sigils.length} Sigils Documentés</h4>
       <div class="alch-filtres">${cats.map(cat => `<button class="alch-fil ${s.filtre === cat ? "actif" : ""}" data-fil="${esc(cat)}" style="${s.filtre === cat ? `border-color:${CAT_SIGIL[cat] || "#7d5fbf"};color:${CAT_SIGIL[cat] || "#7d5fbf"}` : ""}">${esc(cat)}</button>`).join("")}</div>
       <div class="alch-grille">${list.map(x => { const col = CAT_SIGIL[x.cat] || "#7d5fbf"; return `<div class="alch-sigil" style="border-left-color:${col}">
-        <div><span>${x.icon}</span> <b style="color:${col}">${esc(x.nom)}</b></div><small>${esc(x.cat)}</small><p>${esc(x.desc)}</p></div>`; }).join("")}</div>
+        ${x.image ? `<img class="alch-sigil-img" src="${esc(x.image)}" alt="Sigil ${esc(x.nom)}" loading="lazy">` : ""}<div><span>${x.icon}</span> <b style="color:${col}">${esc(x.nom)}</b></div><small>${esc(x.cat)}</small><p>${esc(x.desc)}</p></div>`; }).join("")}</div>
       <p class="alch-note">Tout concept, race ou matériau peut devenir un Sigil. Ces ${A.sigils.length} sont les premiers documentés.</p>`;
   }
   if (tab === "rites") {

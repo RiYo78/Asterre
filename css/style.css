@@ -700,3 +700,12 @@ body.vue-monde #btn-voyage, body.vue-monde #recherche { display: none; }
 .notable-mj .socle { stroke: #8a1f1f; stroke-dasharray: 1 1; }
 #carte.zoom-tres-proche .label-notable, .notable:hover .label-notable, .notable:focus .label-notable { display: inline; }
 .label-lieu[style*="--t"] { font-size: calc(var(--t) * var(--zl, 1) * 1px); }
+
+/* Illustrations des fiches du Codex (races, bestiaire, artefacts, esprits) */
+.illus { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 8px 0 10px; }
+.illus .cadre-img { margin: 0; }
+.illus img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 1; border-radius: 4px; cursor: zoom-in; }
+.sigil-fig { margin: 0; }
+.sigil-fig figcaption { font-size: 11px; text-align: center; opacity: .75; margin-top: 2px; }
+.alch-sigil-img { width: 100%; max-width: 180px; display: block; margin: 0 auto 6px; border-radius: 4px; }
+.illus img.agrandie { position: fixed; inset: 4vh 4vw; width: 92vw; height: 92vh; object-fit: contain; aspect-ratio: auto; z-index: 999; background: rgba(0,0,0,.88); cursor: zoom-out; }

@@ -1644,7 +1644,8 @@
     "Postes vacants : Eau, Vent, Alchimie, Herboristerie."
    ],
    "images": [
-    "images/lieux/academie/principale.jpg"
+    "images/lieux/academie/principale.jpg",
+    "images/lieux/academie/lune-de-sang.jpg"
    ]
   },
   {
@@ -3674,7 +3675,8 @@
     ],
     "secrets": [],
     "galerie": [
-     "images/pnj/galwyn-avant.jpg"
+     "images/pnj/galwyn-avant.jpg",
+     "images/pnj/galwyn-tableau-familial.jpg"
     ],
     "affiliations": [],
     "naissance": "16 ans avant la Conjonction"
@@ -4536,14 +4538,14 @@
     "id": "elsie",
     "nom": "Elsie",
     "titre": "",
-    "origine": "Drémora",
-    "race": "",
+    "origine": "Drémora — Valmorne",
+    "race": "Humain",
     "statut": "Inconnu",
     "naissance": "",
     "religion": "",
     "lieux": [],
     "portrait": "images/pnj/elsie.jpg",
-    "description": "Travaille à la taverne où Alexius, Faucheur, rencontre Thomas, Rebecca et les orphelins de Valmorne en 305.",
+    "description": "Orpheline de l'Orphelinat de la Rive (Valmorne), 12 ans au début de l'Épisode 1. Attentive, protectrice, elle veille sur les petits. Elle sera envoyée travailler à la taverne où Alexius, Faucheur, rencontre Thomas, Rebecca et les orphelins en 305.",
     "details": [],
     "galerie": [],
     "secrets": [],
@@ -4639,6 +4641,101 @@
     "lieux": [],
     "portrait": "images/pnj/thomas.jpg",
     "description": "PJ. Élevé en captivité expérimentale par le Docteur. Fils de Raziel, disparu après un combat contre Althar et Seryne. Pouvoir : assimile jusqu'à 5 cœurs, chaque mort en consomme un, hérite des capacités magiques des porteurs.",
+    "details": [],
+    "galerie": [],
+    "secrets": [],
+    "mjOnly": false,
+    "affiliations": [],
+    "source": "notion"
+   },
+   {
+    "id": "vess",
+    "nom": "Vess",
+    "titre": "",
+    "origine": "Drémora — Valmorne",
+    "race": "Humain",
+    "statut": "Inconnu",
+    "naissance": "",
+    "religion": "",
+    "lieux": [],
+    "portrait": "images/pnj/vess.jpg",
+    "description": "Orphelin de l'Orphelinat de la Rive (Valmorne), 13 ans au début de l'Épisode 1. L'aîné absent, déjà ailleurs. A ramené Thomas à l'orphelinat ; négocie avec la Dame à La Corneille Grise.",
+    "details": [],
+    "galerie": [],
+    "secrets": [],
+    "mjOnly": false,
+    "affiliations": [],
+    "source": "notion"
+   },
+   {
+    "id": "pieter",
+    "nom": "Pieter",
+    "titre": "",
+    "origine": "Drémora — Valmorne",
+    "race": "Humain",
+    "statut": "Inconnu",
+    "naissance": "",
+    "religion": "",
+    "lieux": [],
+    "portrait": "images/pnj/pieter.jpg",
+    "description": "Orphelin de l'Orphelinat de la Rive (Valmorne), 9 ans au début de l'Épisode 1. Gentil, attentionné, fiable. Toujours faim ; le seul à remercier la Dame chaque matin.",
+    "details": [],
+    "galerie": [],
+    "secrets": [],
+    "mjOnly": false,
+    "affiliations": [],
+    "source": "notion"
+   },
+   {
+    "id": "nell",
+    "nom": "Nell",
+    "titre": "",
+    "origine": "Drémora — Valmorne",
+    "race": "Humain",
+    "statut": "Inconnu",
+    "naissance": "",
+    "religion": "",
+    "lieux": [],
+    "portrait": "images/pnj/nell.jpg",
+    "description": "Orpheline de l'Orphelinat de la Rive (Valmorne), 8 ans au début de l'Épisode 1. Parle beaucoup, vive d'esprit, loyale. Remarque tout, ne garde rien pour elle.",
+    "details": [],
+    "galerie": [],
+    "secrets": [],
+    "mjOnly": false,
+    "affiliations": [],
+    "source": "notion"
+   },
+   {
+    "id": "tam",
+    "nom": "Tam",
+    "titre": "",
+    "origine": "Drémora — Valmorne",
+    "race": "Humain",
+    "statut": "Inconnu",
+    "naissance": "",
+    "religion": "",
+    "lieux": [],
+    "portrait": "images/pnj/tam.jpg",
+    "description": "Orphelin de l'Orphelinat de la Rive (Valmorne), 8 ans au début de l'Épisode 1. Se bat, têtu. Asticote Rebecca (« la folle ») mais protecteur au fond.",
+    "details": [],
+    "galerie": [],
+    "secrets": [],
+    "mjOnly": false,
+    "affiliations": [],
+    "source": "notion"
+   },
+   {
+    "id": "jorin",
+    "nom": "Jorin",
+    "titre": "",
+    "origine": "Drémora — Valmorne",
+    "race": "Humain",
+    "statut": "Inconnu",
+    "naissance": "",
+    "religion": "",
+    "lieux": [],
+    "portrait": "images/pnj/jorin.jpg",
+    "description": "Orphelin de l'Orphelinat de la Rive (Valmorne), 6 ans au début de l'Épisode 1. Silencieux, discret comme un caillou au fond de l'eau.",
     "details": [],
     "galerie": [],
     "secrets": [],
@@ -4985,7 +5082,11 @@
       "texte": "Le gène Garou est si fort qu'il peut dominer l'autre malédiction chez un enfant Garou × autre Maudit.",
       "mj": false
      }
-    ]
+    ],
+    "images": [
+     "images/races/garous.jpg"
+    ],
+    "sigil": "images/sigils/lupus-maledictus.jpg"
    },
    {
     "id": "hybrides",
@@ -4998,7 +5099,11 @@
     "magie": "Cumul Vampire + Garou",
     "localisation": "Dispersés · Désert Magistral avec Sylas",
     "description": "Une seule morsure, deux malédictions, un homme. Sylas ne devait pas survivre au piège d'Igna — la lycanthropie injectée pour anéantir sa transformation vampirique. Il a survécu, absorbant les deux malédictions : premier et unique Hybride Vampire-Garou de l'histoire. Longtemps seul de son espèce, jusqu'à ce que son épouse Mélia trouve, par les rites anciens de la Terre, comment lui permettre de transmettre sa condition par morsure. Plus forts que Vampires et Garous réunis — et contrairement aux Vampires, les Hybrides ne sont pas stériles.",
-    "details": []
+    "details": [],
+    "images": [
+     "images/races/hybrides.jpg"
+    ],
+    "sigil": "images/sigils/geminus-maledictus.jpg"
    },
    {
     "id": "maledictus",
@@ -5605,7 +5710,54 @@
     ]
    ],
    "secrets": []
-  }
+  },
+  "artefacts": [],
+  "esprits": [
+   {
+    "id": "achnologia",
+    "nom": "Achnologia",
+    "element": "du Feu",
+    "icone": "🔥",
+    "images": [],
+    "description": "Esprit Primordial du Feu — entité visible et ancienne, la plus puissante de son élément. Il obéit à l'Héritier de son élément.",
+    "details": [],
+    "source": "notion"
+   },
+   {
+    "id": "ctululu",
+    "nom": "Ctululu",
+    "element": "de l'Eau",
+    "icone": "💧",
+    "images": [
+     "images/esprits/ctululu.jpg"
+    ],
+    "description": "Esprit Primordial de l'Eau — entité visible et ancienne, la plus puissante de son élément. Il obéit à l'Héritier de son élément.",
+    "details": [],
+    "source": "notion"
+   },
+   {
+    "id": "aaron",
+    "nom": "Aaron",
+    "element": "de la Terre",
+    "icone": "🌍",
+    "images": [
+     "images/esprits/aaron.jpg"
+    ],
+    "description": "Esprit Primordial de la Terre — entité visible et ancienne, la plus puissante de son élément. Il obéit à l'Héritier de son élément.",
+    "details": [],
+    "source": "notion"
+   },
+   {
+    "id": "eragon",
+    "nom": "Eragon",
+    "element": "du Vent",
+    "icone": "🌬️",
+    "images": [],
+    "description": "Esprit Primordial du Vent — entité visible et ancienne, la plus puissante de son élément. Il obéit à l'Héritier de son élément.",
+    "details": [],
+    "source": "notion"
+   }
+  ]
  },
  "suggestions": [],
  "notes": "Distances canoniques : la carte est stylisée, les durées de voyage se calculent sur les distances du graphe des routes, pas sur les pixels.",
