@@ -1,5 +1,5 @@
 /* ASTERRE — carte/geometrie.js · Géométrie pure : courbes, contours ondulés, point dans polygone, semis aléatoire. */
-import { rng } from "../utils.js?v=19";
+import { rng } from "../utils.js?v=20";
 
 /* ─────────────── Géométrie ─────────────── */
 export function catmullPath(pts, closed) {

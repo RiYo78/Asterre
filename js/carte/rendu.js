@@ -1,12 +1,12 @@
 /* ASTERRE — carte/rendu.js · Dessin SVG de la carte : mer, îles, régions, voisins, routes, portails, marqueurs, rose des vents, échelle, légende. */
-import { catmullPath, pointInPoly, scatterInPoly, wobble } from "./geometrie.js?v=19";
-import { appliquerVB } from "./vue.js?v=19";
-import { MARGE, imagePaysage } from "./peinture.js?v=19";
-import { S } from "../etat.js?v=19";
-import { $, el, rng } from "../utils.js?v=19";
-import { visib } from "../visibilite.js?v=19";
-import { clicLieu } from "../voyage/ui.js?v=19";
-import { ouvrirSousLieu } from "../panneaux.js?v=19";
+import { catmullPath, pointInPoly, scatterInPoly, wobble } from "./geometrie.js?v=20";
+import { appliquerVB } from "./vue.js?v=20";
+import { MARGE, imagePaysage } from "./peinture.js?v=20";
+import { S } from "../etat.js?v=20";
+import { $, el, rng } from "../utils.js?v=20";
+import { visib } from "../visibilite.js?v=20";
+import { clicLieu } from "../voyage/ui.js?v=20";
+import { ouvrirSousLieu } from "../panneaux.js?v=20";
 
 /* ─────────────── Rendu de la carte ─────────────── */
 export const COULEURS = {
@@ -331,6 +331,12 @@ export function dessinerVignette(g, l) {
     el("path", { d: `M${x - 14},${y} v-6 h28 v6 Z`, fill: PIERRE, stroke: ENCRE, "stroke-width": .9 }, g);
     maison(g, x - 8, y - 6, 6.5, 5); maison(g, x + 7, y - 6, 7, 6); maison(g, x - 1, y - 9, 6, 5, "#c06a45");
     tour(g, x + 13, y, 5, 12);
+  } else if ((t === "village" || t === "lieu-dit") && l.hameaux > 1) {
+    // plusieurs hameaux (ex. les Trois Sœurs) : petits groupes de maisons disposés en triangle
+    for (let h = 0; h < l.hameaux; h++) {
+      const an = -Math.PI / 2 + h * 2 * Math.PI / l.hameaux, hx = x + Math.cos(an) * 8, hy = y + Math.sin(an) * 6;
+      maison(g, hx - 2.5, hy, 4.5, 3.4); maison(g, hx + 2.5, hy + .8, 4, 3, "#c06a45");
+    }
   } else if (t === "village" || t === "lieu-dit") {
     maison(g, x - 5, y, 6, 4.5); maison(g, x + 4, y + 1, 5.5, 4, "#c06a45");
     if (t === "village") maison(g, x, y - 4, 5, 4);

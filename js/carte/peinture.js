@@ -2,8 +2,8 @@
    Le paysage est peint UNE fois dans un canvas (mer, hauts-fonds, côtes, biomes, relief, forêts, champs,
    rivières, texture de papier), puis posé comme image sous la couche vectorielle (routes, lieux, noms).
    Tout est déterministe : même pays → même image. Activé par reglages.rendu = "illustre" dans le fichier pays. */
-import { catmullPath, pointInPoly, wobble } from "./geometrie.js?v=19";
-import { rng } from "../utils.js?v=19";
+import { catmullPath, pointInPoly, wobble } from "./geometrie.js?v=20";
+import { rng } from "../utils.js?v=20";
 
 const ECHELLE = 1.1;                 // pixels de l'image par unité de carte
 export const MARGE = 400;            // la peinture déborde du cadre (pas de couture visible en se déplaçant)
@@ -129,9 +129,11 @@ export function imagePaysage(pays, viewBox) {
 
   /* 6. Champs : mosaïque autour des villes et villages (hors forêts, montagnes, marais) */
   const habitats = (pays.lieux || []).filter(l => ["capitale", "ville", "village"].includes(l.type));
+  const a = (l, mot) => (l.paysage || []).includes(mot);
   for (const l of habitats) {
-    const ray = l.type === "capitale" ? 85 : l.type === "ville" ? 60 : 42;
-    for (let k = 0; k < (l.type === "village" ? 34 : l.type === "capitale" ? 90 : 60); k++) {
+    const agri = a(l, "agricole") ? 2 : 1; // villages agricoles : champs deux fois plus étendus
+    const ray = (l.type === "capitale" ? 85 : l.type === "ville" ? 60 : 42) * (agri === 2 ? 1.5 : 1);
+    for (let k = 0; k < (l.type === "village" ? 34 : l.type === "capitale" ? 90 : 60) * agri * agri; k++) {
       const a = R() * 6.283, r = ray * (.35 + .65 * Math.sqrt(R()));
       const x = l.pos[0] + Math.cos(a) * r, y = l.pos[1] + Math.sin(a) * r;
       const ile = iles.find(i => pointInPoly([x, y], i.forme)); if (!ile) continue;
@@ -143,6 +145,57 @@ export function imagePaysage(pays, viewBox) {
       for (let s2 = -h / 2 + 2; s2 < h / 2; s2 += 2.2) { c.beginPath(); c.moveTo(-w / 2, s2); c.lineTo(w / 2, s2); c.stroke(); }
       c.globalAlpha = .35; c.strokeStyle = "#7d8a4e"; c.lineWidth = .6; c.strokeRect(-w / 2, -h / 2, w, h);
       c.restore();
+    }
+  }
+
+  /* 6 bis. Ville dense (zones « ville ») : toits serrés, ruelles, rempart */
+  for (const ce of cellules) {
+    if (ce.b !== "ville") continue;
+    const ang = (N(ce.x / 50, ce.y / 50) - .5) * 1.2;
+    for (let k = 0; k < 4; k++) {
+      const x = ce.x + (R() - .5) * PAS, y = ce.y + (R() - .5) * PAS;
+      c.save(); c.translate(x, y); c.rotate(ang);
+      const w = 2.6 + R() * 2.4, h = 2 + R() * 1.6;
+      c.fillStyle = "rgba(40,30,20,.35)"; c.fillRect(-w / 2 + .6, -h / 2 + .6, w, h);
+      c.fillStyle = ["#a2553f", "#8f4a3a", "#77706a", "#b46a4a", "#9a8a78"][Math.floor(R() * 5)]; c.fillRect(-w / 2, -h / 2, w, h);
+      c.fillStyle = "rgba(255,240,220,.25)"; c.fillRect(-w / 2, -h / 2, w, h * .35);
+      c.restore();
+    }
+  }
+  iles.forEach(ile => (ile.zones || []).filter(z => z.type === "ville").forEach(z => {
+    const pts = wobble(z.poly, ile.seed + 3, 4, 3);
+    c.save(); c.strokeStyle = "#8d826e"; c.lineWidth = 2.2; c.lineJoin = "round"; c.stroke(new Path2D(catmullPath(pts, true)));
+    c.strokeStyle = "#e7dfcb"; c.lineWidth = .8; c.stroke(new Path2D(catmullPath(pts, true)));
+    for (const p of z.poly) { c.fillStyle = "#e7dfcb"; c.strokeStyle = "#5a4f3e"; c.lineWidth = .6; c.beginPath(); c.arc(p[0], p[1], 2.6, 0, 7); c.fill(); c.stroke(); }
+    c.restore();
+  }));
+
+  /* 6 ter. Ville soufflée (type « ville-detruite ») : cendres, décombres, traînées d'explosion */
+  for (const l of (pays.lieux || []).filter(l => l.type === "ville-detruite")) {
+    const [x, y] = l.pos;
+    const g = c.createRadialGradient(x, y, 4, x, y, 46);
+    g.addColorStop(0, "rgba(70,60,52,.75)"); g.addColorStop(.6, "rgba(110,98,84,.45)"); g.addColorStop(1, "rgba(110,98,84,0)");
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, 46, 0, 7); c.fill();
+    c.strokeStyle = "rgba(60,50,42,.35)"; c.lineWidth = .8;
+    for (let k = 0; k < 18; k++) { const an = R() * 6.283, r1 = 12 + R() * 8, r2 = 32 + R() * 16; c.beginPath(); c.moveTo(x + Math.cos(an) * r1, y + Math.sin(an) * r1); c.lineTo(x + Math.cos(an) * r2, y + Math.sin(an) * r2); c.stroke(); }
+    for (let k = 0; k < 70; k++) { const an = R() * 6.283, r = R() * 26; c.fillStyle = R() < .5 ? "#d9d0bf" : "#7d7266"; c.fillRect(x + Math.cos(an) * r, y + Math.sin(an) * r, 1.4 + R() * 1.8, 1 + R() * 1.2); }
+  }
+
+  /* 6 quater. Quais (lieux « port ») : appontements de bois perpendiculaires au rivage, barques */
+  for (const l of (pays.lieux || []).filter(l => a(l, "port"))) {
+    const ile = iles.find(i => pointInPoly(l.pos, i.forme)); if (!ile) continue;
+    const cote = wobble(ile.forme, ile.seed, 10, 3);
+    let best = null, bd = 1e9;
+    for (let i = 0; i < cote.length; i++) { const p = cote[i], dd = Math.hypot(p[0] - l.pos[0], p[1] - l.pos[1]); if (dd < bd) { bd = dd; best = i; } }
+    for (const di of [-2, -1, 0, 1, 2]) {
+      const i = (best + di + cote.length) % cote.length, p = cote[i], q = cote[(i + 1) % cote.length];
+      const tx = q[0] - p[0], ty = q[1] - p[1], tl = Math.hypot(tx, ty) || 1, nx = ty / tl, ny = -tx / tl;
+      const g0 = centre(ile.forme), dehors = ((p[0] - g0[0]) * nx + (p[1] - g0[1]) * ny) > 0 ? 1 : -1;
+      const L = 9 + R() * 5;
+      c.strokeStyle = "#6b4f30"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(p[0] + nx * L * dehors, p[1] + ny * L * dehors); c.stroke();
+      if (R() < .6) { const bx = p[0] + nx * (L + 3) * dehors + tx / tl * 3, by = p[1] + ny * (L + 3) * dehors + ty / tl * 3;
+        c.fillStyle = "#7a5634"; c.beginPath(); c.ellipse(bx, by, 2.4, 1.1, Math.atan2(ty, tx), 0, 7); c.fill();
+        c.fillStyle = "#efe6cf"; c.beginPath(); c.moveTo(bx, by - 1); c.lineTo(bx, by - 4.2); c.lineTo(bx + 2, by - 1); c.closePath(); c.fill(); }
     }
   }
 
@@ -162,11 +215,29 @@ export function imagePaysage(pays, viewBox) {
     if (ce.b === "foret") for (let k = 0; k < 3; k++) arbres.push({ x: ce.x + (R() - .5) * PAS * 1.4, y: ce.y + (R() - .5) * PAS * 1.4, t: "feuillu", s: 4.5 + R() * 3 });
     if (ce.b === "foret-neige") for (let k = 0; k < 2; k++) arbres.push({ x: ce.x + (R() - .5) * PAS * 1.4, y: ce.y + (R() - .5) * PAS * 1.4, t: "sapin", s: 5 + R() * 3.5 });
   }
+  // îlots sans zone : quelques arbres et rochers pour ne pas laisser d'aplat
+  iles.filter(i => !(i.zones || []).length).forEach(ile => {
+    const xs = ile.forme.map(p => p[0]), ys = ile.forme.map(p => p[1]);
+    for (let k = 0; k < 40; k++) {
+      const x = Math.min(...xs) + R() * (Math.max(...xs) - Math.min(...xs)), y = Math.min(...ys) + R() * (Math.max(...ys) - Math.min(...ys));
+      if (!pointInPoly([x, y], ile.forme)) continue;
+      if (R() < .55) arbres.push({ x, y, t: "feuillu", s: 3.2 + R() * 2 });
+      else { c.fillStyle = "#a59f92"; c.strokeStyle = "rgba(60,50,40,.6)"; c.lineWidth = .5; c.beginPath(); c.ellipse(x, y, 2.2 + R() * 2, 1.4 + R(), R(), 0, 7); c.fill(); c.stroke(); }
+    }
+  });
   arbres.filter(a => surTerre(a.x, a.y)).sort((a, b) => a.y - b.y).forEach(a => a.t === "sapin" ? sapin(c, a.x, a.y, a.s) : feuillu(c, a.x, a.y, a.s, R));
 
   /* 9. Montagnes : pics ombrés, éclairés du nord-ouest */
   const pics = cellules.filter(ce => ce.b === "montagne-neige" && R() < .3).map(ce => ({ x: ce.x, y: ce.y, s: 11 + R() * 12 }));
   pics.sort((a, b) => a.y - b.y).forEach(p => montagne(c, p.x, p.y, p.s, R));
+
+  /* 9 bis. Fumées des forges (lieux « forges ») */
+  for (const l of (pays.lieux || []).filter(l => a(l, "forges"))) {
+    for (let k = 0; k < 4; k++) {
+      let x = l.pos[0] - 10 + k * 6, y = l.pos[1] - 10;
+      for (let e = 0; e < 7; e++) { c.fillStyle = `rgba(90,85,80,${.22 - e * .025})`; c.beginPath(); c.arc(x, y, 2 + e * 1.1, 0, 7); c.fill(); x += 2.2 + e * .5; y -= 3.4; }
+    }
+  }
 
   /* 10. Rivières : effilées de la source à l'embouchure */
   for (const ile of iles) for (const f of (ile.fleuves || [])) {
@@ -185,6 +256,23 @@ export function imagePaysage(pays, viewBox) {
   c.globalAlpha = .25; c.lineWidth = 6; c.filter = `blur(${2 * K}px)`; chemins.forEach(p => { c.save(); c.translate(2, 3); c.stroke(p); c.restore(); });
   c.filter = "none"; c.globalAlpha = .9; c.lineWidth = 1.6; chemins.forEach(p => c.stroke(p));
   c.restore();
+
+  /* 11 bis. Climats (ile.climat) : voile gris et brumes sur les îles pluvieuses, lumière chaude sur les îles ensoleillées */
+  iles.forEach((ile, i) => {
+    if (!ile.climat) return;
+    c.save(); c.clip(chemins[i]);
+    if (ile.climat === "pluvieux") {
+      c.fillStyle = "rgba(120,130,140,.22)"; c.fill(chemins[i]);
+      c.strokeStyle = "rgba(235,240,245,.35)"; c.lineCap = "round";
+      const g0 = centre(ile.forme);
+      for (let k = 0; k < 14; k++) { const x = g0[0] + (R() - .5) * 160, y = g0[1] + (R() - .5) * 180; c.lineWidth = 2 + R() * 3; c.beginPath(); c.moveTo(x - 20, y); c.quadraticCurveTo(x, y - 4, x + 22, y + 1); c.stroke(); }
+    } else if (ile.climat === "ensoleille") {
+      const g0 = centre(ile.forme), g = c.createRadialGradient(g0[0] - 30, g0[1] - 40, 10, g0[0], g0[1], 260);
+      g.addColorStop(0, "rgba(255,230,160,.28)"); g.addColorStop(1, "rgba(255,210,140,.06)");
+      c.fillStyle = g; c.fill(chemins[i]);
+    }
+    c.restore();
+  });
 
   /* 12. Papier : grain et vignettage */
   c.setTransform(1, 0, 0, 1, 0, 0);
