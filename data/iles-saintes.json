@@ -242,20 +242,20 @@
      "type": "marais",
      "poly": [
       [
-       1347,
-       778
+       1241,
+       774
       ],
       [
-       1508,
-       738
+       1402,
+       734
       ],
       [
-       1490,
-       905
+       1384,
+       902
       ],
       [
-       1375,
-       881
+       1269,
+       878
       ]
      ],
      "densite": 12
@@ -999,8 +999,8 @@
    "type": "village",
    "ile": "limehahu",
    "pos": [
-    1474,
-    859
+    1318,
+    814
    ],
    "population": "≈ 2 000 habitants",
    "climat": "Humide, brumeux",
@@ -1054,7 +1054,12 @@
    ],
    "images": [
     "images/lieux/noir-marais/principale.jpg"
-   ]
+   ],
+   "etiquette": {
+    "dx": 2,
+    "dy": 33,
+    "ancre": "middle"
+   }
   },
   {
    "id": "roncedroite",
@@ -1592,34 +1597,6 @@
  "routes": [
   {
    "de": "roche-sainte",
-   "a": "noir-marais",
-   "km": 70,
-   "type": "route",
-   "points": [
-    [
-     1517,
-     1188
-    ],
-    [
-     1476,
-     1077
-    ],
-    [
-     1482,
-     974
-    ],
-    [
-     1486,
-     901
-    ],
-    [
-     1474,
-     859
-    ]
-   ]
-  },
-  {
-   "de": "roche-sainte",
    "a": "blanchefleure",
    "km": 90,
    "type": "route",
@@ -1653,17 +1630,16 @@
   {
    "de": "noir-marais",
    "a": "blanchefleure",
-   "km": 40,
-   "type": "piste",
-   "terrain": "difficile",
+   "km": 2,
+   "type": "route",
    "points": [
     [
-     1474,
-     859
+     1318,
+     814
     ],
     [
-     1388,
-     851
+     1315,
+     812
     ],
     [
      1312,
@@ -5183,6 +5159,7 @@
   }
  ],
  "reglages": {
-  "volMaxTraiteKm": 300
+  "volMaxTraiteKm": 300,
+  "rendu": "illustre"
  }
 }

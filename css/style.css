@@ -683,3 +683,8 @@ body.vue-monde #btn-voyage, body.vue-monde #recherche { display: none; }
   paint-order: stroke; stroke: rgba(255,252,240,.7); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
 .label-voisin-sous { font-family: "EB Garamond", serif; font-style: italic; fill: #6b5b44; opacity: .6;
   paint-order: stroke; stroke: rgba(255,252,240,.6); stroke-width: 3px; pointer-events: none; }
+
+/* ── Rendu illustré (carte peinte) ── */
+.label-ile-illustre { font-family: "IM Fell English", serif; font-style: italic; fill: #3e3220; opacity: .82; letter-spacing: .12em;
+  paint-order: stroke; stroke: rgba(240,232,200,.55); stroke-width: 4px; }
+.marqueur:hover { filter: drop-shadow(0 0 3px rgba(255,236,170,.95)); }

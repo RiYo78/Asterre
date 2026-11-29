@@ -22,9 +22,14 @@ COEF = {"route": 1.0, "piste": 1.0, "montagne": 1.0, "maritime": 0.97}
 
 
 def km_par_unite(d):
-    m = [r for r in d["routes"] if r["type"] == "maritime"]
+    """Échelle actuelle : moyenne des lignes maritimes s'il y en a au moins 3 (comme le site),
+    sinon médiane de toutes les routes (plus robuste quand il y a peu de mer)."""
     L = lambda p: sum(np.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]) for i in range(len(p) - 1))
-    return float(np.mean([r["km"] / L(r["points"]) for r in m]))
+    m = [r for r in d["routes"] if r["type"] == "maritime"]
+    if len(m) >= 3:
+        return float(np.mean([r["km"] / L(r["points"]) for r in m]))
+    tous = [r["km"] / L(r["points"]) for r in d["routes"] if r["type"] != "cotier" and L(r["points"]) > 5]
+    return float(np.median(tous))
 
 
 def placer(d, k, iters=40000):
@@ -41,7 +46,11 @@ def placer(d, k, iters=40000):
             egal.append((a, b, r["km"] * COEF[r["type"]]))
     # si deux routes relient la même paire (ex. route + côtier), la terrestre fixe la distance
     paires = {(min(a, b), max(a, b)) for a, b, _ in egal}
-    maxi = [(a, b, m) for a, b, m in maxi if (min(a, b), max(a, b)) not in paires]
+    # côtier seul entre deux lieux (aucune route terrestre) : on longe la côte, ~85 % du km en ligne droite
+    seuls = [(a, b, m) for a, b, m in maxi if (min(a, b), max(a, b)) not in paires]
+    egal += [(a, b, m * 0.85) for a, b, m in seuls]
+    paires |= {(min(a, b), max(a, b)) for a, b, _ in seuls}
+    maxi = []
     # Formes des îles : deux lieux d'une même île non reliés par une route gardent leur
     # distance d'origine, mise à l'échelle de l'île (poids faible) — évite qu'une île se replie.
     forme = []
@@ -134,6 +143,9 @@ def deformer(d, ids, avant, apres, vb):
     for r in d["routes"]:
         pts = rnd(g(r["points"])); pts[0] = pos[r["de"]]; pts[-1] = pos[r["a"]]; r["points"] = pts
     for lb in d.get("labels", []): lb["pos"] = rnd(g([lb["pos"]]))[0]
+    for v in d.get("voisins", []):
+        if v.get("poly"): v["poly"] = rnd(g(v["poly"]))
+        if v.get("label"): v["label"] = rnd(g([v["label"]]))[0]
     for rg in d.get("regions_carte", []):
         if rg.get("poly"): rg["poly"] = rnd(g(rg["poly"]))
         if rg.get("polys"): rg["polys"] = [rnd(g(p)) for p in rg["polys"]]
@@ -190,7 +202,23 @@ def main():
     deplac = np.linalg.norm((apres - avant) * k, axis=1)
     print("déplacement moyen des lieux :", round(float(deplac.mean())), "km · max :", round(float(deplac.max())), "km")
     vb = (0, 0, 2000, 1500)
-    deformer(d, ids, avant, apres, vb)
+    # Un lieu ne doit pas se poser sur une autre île : on le pousse au large (avec sa petite île)
+    original = json.loads(json.dumps(d))
+    for _ in range(4):
+        d = json.loads(json.dumps(original))
+        deformer(d, ids, avant, apres, vb)
+        fautifs = [(n, ile) for n, l in enumerate(d["lieux"]) for ile in d["iles"]
+                   if ile["id"] != l.get("ile") and dans(l["pos"], ile["forme"])]
+        if not fautifs:
+            break
+        for n, ile in fautifs:
+            forme = np.asarray(ile["forme"], float); c = forme.mean(0)
+            p = apres[n].copy(); u = (p - c) / (np.linalg.norm(p - c) + 1e-9)
+            while dans(p.tolist(), ile["forme"]): p += 2 * u
+            sienne = next(i for i in original["iles"] if i["id"] == d["lieux"][n].get("ile"))
+            rayon = np.max(np.linalg.norm(np.asarray(sienne["forme"], float) - np.asarray(original["lieux"][n]["pos"], float), axis=1))
+            apres[n] = p + u * (rayon + 10)
+            print(f"{d['lieux'][n]['nom']} repoussé hors de {ile['id']}")
     # Un lieu tombé sur la côte est ramené vers l'intérieur de son île (pas de 2 unités, marge de 10)
     rentres = []
     for l in d["lieux"]:
@@ -208,6 +236,8 @@ def main():
     print("lieux ramenés dans les terres :", ", ".join(rentres) or "aucun")
     hors = [l["nom"] for l in d["lieux"] for ile in d["iles"] if ile["id"] == l.get("ile") and not dans(l["pos"], ile["forme"])]
     print("lieux hors de leur île :", hors or "aucun")
+    autre = [f"{l['nom']} (sur {ile['id']})" for l in d["lieux"] for ile in d["iles"] if ile["id"] != l.get("ile") and dans(l["pos"], ile["forme"])]
+    print("lieux posés sur une autre île :", autre or "aucun")
     open(out, "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=1))
     if "--png" in sys.argv:
         dessiner(avant_d, d, sys.argv[sys.argv.index("--png") + 1], vb)

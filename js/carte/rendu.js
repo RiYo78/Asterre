@@ -1,10 +1,11 @@
 /* ASTERRE — carte/rendu.js · Dessin SVG de la carte : mer, îles, régions, voisins, routes, portails, marqueurs, rose des vents, échelle, légende. */
-import { catmullPath, pointInPoly, scatterInPoly, wobble } from "./geometrie.js?v=16";
-import { appliquerVB } from "./vue.js?v=16";
-import { S } from "../etat.js?v=16";
-import { $, el, rng } from "../utils.js?v=16";
-import { visib } from "../visibilite.js?v=16";
-import { clicLieu } from "../voyage/ui.js?v=16";
+import { catmullPath, pointInPoly, scatterInPoly, wobble } from "./geometrie.js?v=17";
+import { appliquerVB } from "./vue.js?v=17";
+import { MARGE, imagePaysage } from "./peinture.js?v=17";
+import { S } from "../etat.js?v=17";
+import { $, el, rng } from "../utils.js?v=17";
+import { visib } from "../visibilite.js?v=17";
+import { clicLieu } from "../voyage/ui.js?v=17";
 
 /* ─────────────── Rendu de la carte ─────────────── */
 export const COULEURS = {
@@ -29,12 +30,15 @@ export function renderCarte() {
   el("stop", { offset: "100%", "stop-color": "#c8b783" }, gradIle);
 
   const M = S.monde.vueMonde.viewBox;
-  el("rect", { x: M[0] - 400, y: M[1] - 400, width: M[2] + 800, height: M[3] + 800, fill: "url(#mer-grad)" }, svg);
+  // Rendu « illustré » : le paysage est peint dans une image (carte/peinture.js) ; sinon rendu vectoriel classique
+  const illustre = !!(S.pays.reglages && S.pays.reglages.rendu === "illustre");
+  el("rect", { x: M[0] - 400, y: M[1] - 400, width: M[2] + 800, height: M[3] + 800, fill: illustre ? "#2f6b7c" : "url(#mer-grad)" }, svg);
+  if (illustre) el("image", { href: imagePaysage(S.pays, M), x: M[0] - MARGE, y: M[1] - MARGE, width: M[2] + 2 * MARGE, height: M[3] + 2 * MARGE, preserveAspectRatio: "none" }, svg);
 
   // vaguelettes éparses
   const gV = el("g", { opacity: .28, stroke: "#bcd7db", "stroke-width": 1.6, fill: "none", "stroke-linecap": "round" }, svg);
   const RV = rng(777);
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < (illustre ? 0 : 90); i++) {
     const x = M[0] + RV() * M[2], y = M[1] + RV() * M[3];
     if ((S.pays.iles || []).some(il => pointInPoly([x, y], il.forme))) continue;
     el("path", { d: `M${x},${y} q6,-4 12,0 q6,4 12,0` }, gV);
@@ -47,12 +51,24 @@ export function renderCarte() {
   const gZones = el("g", {}, svg);
   const gFleuves = el("g", {}, svg);
   const gVoies = el("g", {}, svg);
+  // En rendu illustré, les lignes maritimes ne s'affichent que sur la mer (masque des terres)
+  const gMer = el("g", illustre ? { mask: "url(#masque-mer)" } : {}, gVoies);
+  if (illustre) {
+    const mk = el("mask", { id: "masque-mer", maskUnits: "userSpaceOnUse", x: M[0] - 400, y: M[1] - 400, width: M[2] + 800, height: M[3] + 800 }, defs);
+    el("rect", { x: M[0] - 400, y: M[1] - 400, width: M[2] + 800, height: M[3] + 800, fill: "white" }, mk);
+    for (const ile of (S.pays.iles || [])) el("path", { d: catmullPath(wobble(ile.forme, ile.seed, ile.type === "ilot" ? 4 : 10, 3), true), fill: "black" }, mk);
+  }
   const gTrajet = el("g", { id: "g-trajet" }, svg);
   const gMarqueurs = el("g", { id: "g-marqueurs" }, svg);
   const gTextes = el("g", {}, svg);
 
   // ── îles + anneaux côtiers
   for (const ile of (S.pays.iles || [])) {
+    if (illustre) {
+      if (ile.nom && ile.labelPos)
+        el("text", { x: ile.labelPos[0], y: ile.labelPos[1], "text-anchor": "middle", "font-size": ile.id === "limehahu" ? 40 : 30, class: "label-ile label-ile-illustre" }, gTextes).textContent = ile.nom;
+      continue;
+    }
     const w = wobble(ile.forme, ile.seed, ile.type === "ilot" ? 4 : 10, 3);
     const d = catmullPath(w, true);
     for (const [larg, op] of [[30, .12], [18, .18], [9, .3]])
@@ -127,12 +143,13 @@ export function renderCarte() {
   for (const r of (S.pays.routes || [])) {
     const d = catmullPath(r.points, false);
     let attrs;
-    if (r.type === "route") attrs = { stroke: "#5a4326", "stroke-width": 3.2, "stroke-dasharray": "12 7" };
-    else if (r.type === "piste") attrs = { stroke: "#6b5638", "stroke-width": 2.4, "stroke-dasharray": "3 7" };
-    else if (r.type === "montagne") attrs = { stroke: "#4c3a22", "stroke-width": 2.4, "stroke-dasharray": "2 8" };
+    const fin = illustre ? .6 : 1; // routes plus fines sur la carte peinte
+    if (r.type === "route") attrs = { stroke: "#5a4326", "stroke-width": 3.2 * fin, "stroke-dasharray": illustre ? "7 4" : "12 7" };
+    else if (r.type === "piste") attrs = { stroke: "#6b5638", "stroke-width": 2.4 * fin, "stroke-dasharray": "3 7" };
+    else if (r.type === "montagne") attrs = { stroke: "#4c3a22", "stroke-width": 2.4 * fin, "stroke-dasharray": "2 8" };
     else if (r.type === "cotier") attrs = { stroke: "#dceef0", "stroke-width": 2, "stroke-dasharray": "2 9", opacity: .8 };
     else attrs = { stroke: r.danger ? "#a9c4c8" : "#cfe4e6", "stroke-width": 2.2, "stroke-dasharray": "10 12", opacity: r.danger ? .5 : .75 };
-    el("path", { d, fill: "none", "stroke-linecap": "round", ...attrs }, gVoies);
+    el("path", { d, fill: "none", "stroke-linecap": "round", ...attrs }, (r.type === "maritime" || r.type === "cotier") ? gMer : gVoies);
   }
 
   // ── vers le continent (uniquement sur la carte du pays d'où part la distance — les Îles Saintes)
@@ -171,9 +188,11 @@ export function renderCarte() {
   for (const l of (S.pays.lieux || [])) {
     if (!S.mj && !visib("lieu-" + l.id, true)) continue;
     const g = el("g", { class: "marqueur", "data-id": l.id, tabindex: 0, role: "button", "aria-label": l.nom }, gMarqueurs);
-    dessinerMarqueur(g, l);
-    const ty = l.pos[1] + (l.type === "capitale" ? 40 : 32);
-    el("text", { x: l.pos[0], y: ty, "text-anchor": "middle", "font-size": tailleLabel(l.type), class: "label-lieu" }, g).textContent = l.nom;
+    if (illustre) dessinerVignette(g, l); else dessinerMarqueur(g, l);
+    const ty = l.pos[1] + (illustre ? ({ capitale: 30, ville: 24, academie: 26, "ville-detruite": 22 }[l.type] || 17) : (l.type === "capitale" ? 40 : 32));
+    // « etiquette » (optionnel, dans les données) décale le nom quand deux lieux sont collés
+    const E = l.etiquette;
+    el("text", { x: l.pos[0] + (E ? E.dx : 0), y: E ? l.pos[1] + E.dy : ty, "text-anchor": E && E.ancre ? E.ancre : "middle", "font-size": tailleLabel(l.type), class: "label-lieu" }, g).textContent = l.nom;
     g.addEventListener("click", ev => { ev.stopPropagation(); clicLieu(l.id); });
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); clicLieu(l.id); } });
   }
@@ -274,4 +293,58 @@ export function renderLegende() {
     <div class="l"><svg width="34" height="8"><path d="M2,4 h30" stroke="#6b5638" stroke-width="2.4" stroke-dasharray="2.5 6"/></svg> Piste · col de montagne</div>
     <div class="l"><svg width="34" height="8"><path d="M2,4 h30" stroke="#7fa7ad" stroke-width="2" stroke-dasharray="2 7"/></svg> Voie côtière</div>
     <div class="l"><svg width="34" height="8"><path d="M2,4 h30" stroke="#8fb5ba" stroke-width="2.2" stroke-dasharray="8 9"/></svg> Voie maritime</div>`;
+}
+
+/* ── Vignettes illustrées (rendu « illustré ») : petites gravures colorées selon le type de lieu.
+   Dessinées en vecteur au-dessus du paysage peint ; restent nettes à tous les zooms et cliquables. */
+const ENCRE = "#3b2c1a", PIERRE = "#efe6cf", PIERRE_OMBRE = "#c9b98f", TOIT = "#b4543c", TOIT_OMBRE = "#8a3a2a", BOIS = "#8c6a42";
+function maison(g, x, y, w, h, toit = TOIT) {
+  el("rect", { x: x - w / 2, y: y - h, width: w, height: h, fill: PIERRE, stroke: ENCRE, "stroke-width": .9 }, g);
+  el("path", { d: `M${x - w / 2 - 1.2},${y - h} L${x},${y - h - w * .7} L${x + w / 2 + 1.2},${y - h} Z`, fill: toit, stroke: ENCRE, "stroke-width": .9, "stroke-linejoin": "round" }, g);
+  el("path", { d: `M${x},${y - h - w * .7} L${x + w / 2 + 1.2},${y - h} L${x + w * .05},${y - h} Z`, fill: TOIT_OMBRE, opacity: .55 }, g);
+  el("rect", { x: x - w * .12, y: y - h * .55, width: w * .24, height: h * .55, fill: BOIS }, g);
+}
+function tour(g, x, y, w, h, drapeau) {
+  el("rect", { x: x - w / 2, y: y - h, width: w, height: h, fill: PIERRE, stroke: ENCRE, "stroke-width": 1 }, g);
+  el("rect", { x: x + w * .1, y: y - h, width: w * .4, height: h, fill: PIERRE_OMBRE, opacity: .6 }, g);
+  for (let i = 0; i < 3; i++) el("rect", { x: x - w / 2 + i * w / 2.5, y: y - h - 2.4, width: w / 4.2, height: 2.4, fill: PIERRE, stroke: ENCRE, "stroke-width": .8 }, g);
+  el("path", { d: `M${x - w / 2 - 1},${y - h - 2.4} L${x},${y - h - w * 1.1} L${x + w / 2 + 1},${y - h - 2.4} Z`, fill: "#4d6a8a", stroke: ENCRE, "stroke-width": .9 }, g);
+  if (drapeau) {
+    el("line", { x1: x, y1: y - h - w * 1.1, x2: x, y2: y - h - w * 1.1 - 7, stroke: ENCRE, "stroke-width": .8 }, g);
+    el("path", { d: `M${x},${y - h - w * 1.1 - 7} l6,1.8 l-6,1.8 Z`, fill: "#d9b45c", stroke: ENCRE, "stroke-width": .5 }, g);
+  }
+}
+export function dessinerVignette(g, l) {
+  const [x, y] = l.pos, t = l.type;
+  el("ellipse", { cx: x + 2, cy: y + 1.5, rx: t === "capitale" ? 22 : t === "ville" ? 17 : 11, ry: t === "capitale" ? 6 : 4.5, fill: "rgba(40,30,15,.28)", class: "socle" }, g);
+  if (t === "capitale") {
+    el("path", { d: `M${x - 18},${y} v-10 h36 v10 Z`, fill: PIERRE, stroke: ENCRE, "stroke-width": 1 }, g);
+    for (let i = -18; i < 18; i += 4.5) el("rect", { x: x + i, y: y - 12, width: 2.6, height: 2.2, fill: PIERRE, stroke: ENCRE, "stroke-width": .6 }, g);
+    maison(g, x - 9, y - 10, 7, 5); maison(g, x + 9, y - 10, 7, 5);
+    tour(g, x - 15, y, 6, 15); tour(g, x + 15, y, 6, 15);
+    tour(g, x, y - 6, 8.5, 18, true);
+    el("path", { d: `M${x - 3},${y} v-5 a3,3 0 0 1 6,0 v5 Z`, fill: BOIS, stroke: ENCRE, "stroke-width": .7 }, g);
+  } else if (t === "ville") {
+    el("path", { d: `M${x - 14},${y} v-6 h28 v6 Z`, fill: PIERRE, stroke: ENCRE, "stroke-width": .9 }, g);
+    maison(g, x - 8, y - 6, 6.5, 5); maison(g, x + 7, y - 6, 7, 6); maison(g, x - 1, y - 9, 6, 5, "#c06a45");
+    tour(g, x + 13, y, 5, 12);
+  } else if (t === "village" || t === "lieu-dit") {
+    maison(g, x - 5, y, 6, 4.5); maison(g, x + 4, y + 1, 5.5, 4, "#c06a45");
+    if (t === "village") maison(g, x, y - 4, 5, 4);
+  } else if (t === "academie") {
+    el("path", { d: `M${x - 10},${y} v-7 h20 v7 Z`, fill: PIERRE, stroke: ENCRE, "stroke-width": .9 }, g);
+    tour(g, x, y - 5, 7, 22, true);
+    el("circle", { cx: x, cy: y - 18, r: 1.6, fill: "#8fd0e0", stroke: ENCRE, "stroke-width": .5 }, g);
+  } else if (t === "ville-detruite") {
+    el("path", { d: `M${x - 13},${y} v-7 l3,-3 l2,4 l3,-6 v12 Z M${x + 1},${y} v-10 l4,3 l2,-5 l3,4 v8 Z`, fill: "#d8cdb4", stroke: ENCRE, "stroke-width": .9, "stroke-linejoin": "round" }, g);
+    el("path", { d: `M${x - 6},${y - 14} q-4,-6 1,-10 q5,-4 2,-10`, fill: "none", stroke: "rgba(90,80,70,.55)", "stroke-width": 2.2, "stroke-linecap": "round" }, g);
+  } else if (t === "danger") {
+    el("circle", { cx: x, cy: y - 7, r: 7, fill: "#f2ede0", stroke: ENCRE, "stroke-width": 1.1 }, g);
+    el("circle", { cx: x - 2.6, cy: y - 8, r: 1.6, fill: ENCRE }, g); el("circle", { cx: x + 2.6, cy: y - 8, r: 1.6, fill: ENCRE }, g);
+    el("path", { d: `M${x - 3},${y - 2} h6`, stroke: ENCRE, "stroke-width": 1.2 }, g);
+  } else {
+    el("circle", { cx: x, cy: y - 4, r: 4, fill: PIERRE, stroke: ENCRE, "stroke-width": 1 }, g);
+  }
+  // zone de clic généreuse et invisible
+  el("circle", { cx: x, cy: y - 6, r: t === "capitale" ? 24 : 16, fill: "transparent" }, g);
 }
