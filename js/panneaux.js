@@ -1,11 +1,11 @@
 /* ASTERRE — panneaux.js · Panneau latéral : fiches de lieu, lieu notable, personnage, famille. */
-import { zoomVers } from "./carte/vue.js?v=24";
-import { S } from "./etat.js?v=24";
-import { ouvrirGroupe, renderLignees } from "./lignees.js?v=24";
-import { imagesDe } from "./seance.js?v=24";
-import { montrerVue } from "./ui.js?v=24";
-import { $, esc, imgHTML } from "./utils.js?v=24";
-import { blocMJ, cocheMJ, detailsHTML, estRevele, secretsHTML, visib } from "./visibilite.js?v=24";
+import { zoomVers } from "./carte/vue.js?v=25";
+import { S } from "./etat.js?v=25";
+import { ouvrirGroupe, renderLignees } from "./lignees.js?v=25";
+import { imagesDe } from "./seance.js?v=25";
+import { montrerVue } from "./ui.js?v=25";
+import { $, esc, imgHTML } from "./utils.js?v=25";
+import { blocMJ, cocheMJ, detailsHTML, estRevele, secretsHTML, visib } from "./visibilite.js?v=25";
 
 /* ─────────────── Fiches de lieux (panneau) ─────────────── */
 export const NOMS_TYPES = { continent: "Continent", forteresse: "Forteresse", temple: "Lieu de prière", pouvoir: "Siège du pouvoir", residence: "Résidence", banque: "Banque", forge: "Forge", bibliotheque: "Bibliothèque", capitale: "Capitale", ville: "Ville", "ville-detruite": "Ville détruite", village: "Village", academie: "Académie", "lieu-dit": "Lieu-dit", danger: "Zone mortelle", "lieu-saint": "Lieu saint", prison: "Prison", palais: "Palais", port: "Port", caserne: "Caserne", auberge: "Auberge", taverne: "Taverne", commerce: "Commerce", illegal: "Activité illégale", mystere: "Mystère", monument: "Monument" };
@@ -27,6 +27,7 @@ export function ouvrirLieu(id) {
     ${cocheMJ("lieu-" + l.id, true, "Lieu visible sur la carte des joueurs")}</div>`;
   html += blocMJ("desc-lieu-" + l.id, true, `<p>${esc(l.description)}</p>`, "Description visible");
   if (l.histoire) html += blocMJ("hist-lieu-" + l.id, true, `<h3>Histoire</h3><p>${esc(l.histoire)}</p>`, "Histoire visible");
+  if ((l.images || []).length > 1) html += `<h3>Galerie</h3>` + l.images.slice(1).map(src => imgHTML(src, l.nom)).join("");
   if (l.lieuxNotables && l.lieuxNotables.length) {
     const lis = l.lieuxNotables.filter(sl => S.mj || visib("sl-" + sl.id, true))
       .map(sl => `<li data-sl="${sl.id}" class="${visib("sl-" + sl.id, true) ? "" : "pt-cache"}"><b>${visib("sl-" + sl.id, true) ? "" : "🔒 "}${esc(sl.nom)}</b><small>${esc(NOMS_TYPES[sl.type] || "")}${sl.utilite ? " · " + esc(sl.utilite) : ""}</small></li>`).join("");

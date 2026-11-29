@@ -1,8 +1,8 @@
 /* ASTERRE — joueur.js · Espace Joueur : fiche, inventaire, quêtes, entraînement, journal, export/import. */
-import { S } from "./etat.js?v=24";
-import { pnj } from "./panneaux.js?v=24";
-import { $, esc, toast } from "./utils.js?v=24";
-import { visib } from "./visibilite.js?v=24";
+import { S } from "./etat.js?v=25";
+import { pnj } from "./panneaux.js?v=25";
+import { $, esc, toast } from "./utils.js?v=25";
+import { visib } from "./visibilite.js?v=25";
 
 export const STATS_DEF = [
   { id: "vitalite", nom: "Vitalité", max: 100, color: "#7e2a2a" },

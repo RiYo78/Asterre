@@ -1827,7 +1827,8 @@
    "secrets": [],
    "tensions": [],
    "images": [
-    "images/lieux/vanhille/principale.jpg"
+    "images/lieux/vanhille/principale.jpg",
+    "images/lieux/vanhille/pluie.jpg"
    ],
    "paysage": [
     "port"
