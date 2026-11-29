@@ -1,9 +1,17 @@
 /* ASTERRE — carte/vue.js · Vue de la carte : viewBox, zoom, animation, coordonnées souris. */
-import { S } from "../etat.js?v=17";
-import { $ } from "../utils.js?v=17";
+import { S } from "../etat.js?v=18";
+import { $ } from "../utils.js?v=18";
 
 /* ─────────────── Vue / pan / zoom ─────────────── */
-export function appliquerVB() { $("#carte").setAttribute("viewBox", `${S.vb.x} ${S.vb.y} ${S.vb.w} ${S.vb.h}`); }
+export const SEUIL_ZOOM_PROCHE = 560; // largeur de vue (unités) sous laquelle les lieux notables apparaissent
+export function appliquerVB() {
+  const svg = $("#carte");
+  svg.setAttribute("viewBox", `${S.vb.x} ${S.vb.y} ${S.vb.w} ${S.vb.h}`);
+  svg.classList.toggle("zoom-proche", S.vb.w < SEUIL_ZOOM_PROCHE);
+  svg.classList.toggle("zoom-tres-proche", S.vb.w < 300);
+  // les noms des lieux rétrécissent en zoomant (sinon ils deviennent énormes à l'écran)
+  svg.style.setProperty("--zl", Math.max(.32, Math.min(1, S.vb.w / 2000 * 1.8)).toFixed(3));
+}
 export function zoomer(f, cx, cy) {
   const v = S.vb;
   const nw = Math.min(2600, Math.max(130, v.w * f));

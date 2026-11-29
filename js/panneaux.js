@@ -1,11 +1,11 @@
 /* ASTERRE — panneaux.js · Panneau latéral : fiches de lieu, lieu notable, personnage, famille. */
-import { zoomVers } from "./carte/vue.js?v=17";
-import { S } from "./etat.js?v=17";
-import { ouvrirGroupe, renderLignees } from "./lignees.js?v=17";
-import { imagesDe } from "./seance.js?v=17";
-import { montrerVue } from "./ui.js?v=17";
-import { $, esc, imgHTML } from "./utils.js?v=17";
-import { blocMJ, cocheMJ, detailsHTML, estRevele, secretsHTML, visib } from "./visibilite.js?v=17";
+import { zoomVers } from "./carte/vue.js?v=18";
+import { S } from "./etat.js?v=18";
+import { ouvrirGroupe, renderLignees } from "./lignees.js?v=18";
+import { imagesDe } from "./seance.js?v=18";
+import { montrerVue } from "./ui.js?v=18";
+import { $, esc, imgHTML } from "./utils.js?v=18";
+import { blocMJ, cocheMJ, detailsHTML, estRevele, secretsHTML, visib } from "./visibilite.js?v=18";
 
 /* ─────────────── Fiches de lieux (panneau) ─────────────── */
 export const NOMS_TYPES = { continent: "Continent", forteresse: "Forteresse", temple: "Lieu de prière", pouvoir: "Siège du pouvoir", residence: "Résidence", banque: "Banque", forge: "Forge", bibliotheque: "Bibliothèque", capitale: "Capitale", ville: "Ville", "ville-detruite": "Ville détruite", village: "Village", academie: "Académie", "lieu-dit": "Lieu-dit", danger: "Zone mortelle", "lieu-saint": "Lieu saint", prison: "Prison", palais: "Palais", port: "Port", caserne: "Caserne", auberge: "Auberge", taverne: "Taverne", commerce: "Commerce", illegal: "Activité illégale", mystere: "Mystère" };
@@ -64,7 +64,7 @@ export function ouvrirSousLieu(sid) {
   if (sl.pnj && sl.pnj.length) html += `<h3>PNJ présents</h3><div class="chips">` +
     sl.pnj.map(id2 => { const pn = pnj(id2); return pn ? `<span class="chip" data-pnj="${id2}">${esc(pn.nom)}</span>` : ""; }).join("") + `</div>`;
   html += secretsHTML(sl.secrets);
-  p.innerHTML = html; p.scrollTop = 0;
+  p.innerHTML = html; p.classList.add("ouvert"); p.scrollTop = 0; // ouvrable aussi depuis la carte
   p.querySelector(".fermer").addEventListener("click", fermerPanneau);
   p.querySelector(".retour").addEventListener("click", () => ouvrirLieu(parent.id));
   brancherChips(p, parent.id);

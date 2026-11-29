@@ -1,11 +1,12 @@
 /* ASTERRE — carte/rendu.js · Dessin SVG de la carte : mer, îles, régions, voisins, routes, portails, marqueurs, rose des vents, échelle, légende. */
-import { catmullPath, pointInPoly, scatterInPoly, wobble } from "./geometrie.js?v=17";
-import { appliquerVB } from "./vue.js?v=17";
-import { MARGE, imagePaysage } from "./peinture.js?v=17";
-import { S } from "../etat.js?v=17";
-import { $, el, rng } from "../utils.js?v=17";
-import { visib } from "../visibilite.js?v=17";
-import { clicLieu } from "../voyage/ui.js?v=17";
+import { catmullPath, pointInPoly, scatterInPoly, wobble } from "./geometrie.js?v=18";
+import { appliquerVB } from "./vue.js?v=18";
+import { MARGE, imagePaysage } from "./peinture.js?v=18";
+import { S } from "../etat.js?v=18";
+import { $, el, rng } from "../utils.js?v=18";
+import { visib } from "../visibilite.js?v=18";
+import { clicLieu } from "../voyage/ui.js?v=18";
+import { ouvrirSousLieu } from "../panneaux.js?v=18";
 
 /* ─────────────── Rendu de la carte ─────────────── */
 export const COULEURS = {
@@ -60,6 +61,7 @@ export function renderCarte() {
   }
   const gTrajet = el("g", { id: "g-trajet" }, svg);
   const gMarqueurs = el("g", { id: "g-marqueurs" }, svg);
+  const gNotables = el("g", { class: "couche-notables" }, svg);
   const gTextes = el("g", {}, svg);
 
   // ── îles + anneaux côtiers
@@ -192,10 +194,11 @@ export function renderCarte() {
     const ty = l.pos[1] + (illustre ? ({ capitale: 30, ville: 24, academie: 26, "ville-detruite": 22 }[l.type] || 17) : (l.type === "capitale" ? 40 : 32));
     // « etiquette » (optionnel, dans les données) décale le nom quand deux lieux sont collés
     const E = l.etiquette;
-    el("text", { x: l.pos[0] + (E ? E.dx : 0), y: E ? l.pos[1] + E.dy : ty, "text-anchor": E && E.ancre ? E.ancre : "middle", "font-size": tailleLabel(l.type), class: "label-lieu" }, g).textContent = l.nom;
+    el("text", { x: l.pos[0] + (E ? E.dx : 0), y: E ? l.pos[1] + E.dy : ty, "text-anchor": E && E.ancre ? E.ancre : "middle", "font-size": tailleLabel(l.type), style: `--t:${tailleLabel(l.type)}`, class: "label-lieu" }, g).textContent = l.nom;
     g.addEventListener("click", ev => { ev.stopPropagation(); clicLieu(l.id); });
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); clicLieu(l.id); } });
   }
+  dessinerNotables(gNotables);
 }
 export function tailleLabel(type) { return { capitale: 22, ville: 18, "ville-detruite": 18, academie: 17, village: 14, "lieu-dit": 13, danger: 15 }[type] || 14; }
 
@@ -347,4 +350,76 @@ export function dessinerVignette(g, l) {
   }
   // zone de clic généreuse et invisible
   el("circle", { cx: x, cy: y - 6, r: t === "capitale" ? 24 : 16, fill: "transparent" }, g);
+}
+
+/* ── Lieux notables : visibles seulement en zoomant (classe .zoom-proche sur la carte).
+   Disposés en couronne autour de leur ville (position illustrative, pas géographique) ;
+   un champ « pos » dans les données, s'il existe, prime sur ce placement automatique. */
+function placerNotables(l, liste) {
+  const ile = (S.pays.iles || []).find(i => pointInPoly(l.pos, i.forme));
+  // couronne d'autant plus large qu'il y a de lieux (≈ 16 unités d'arc par pictogramme)
+  const r0 = Math.max({ capitale: 30, ville: 24, academie: 22, "ville-detruite": 22 }[l.type] || 18, liste.length * 16 / (2 * Math.PI) + 12);
+  return liste.map((sl, i) => {
+    if (sl.pos) return sl.pos;
+    const n = liste.length;
+    for (let essai = 0; essai < 12; essai++) {
+      // on laisse libre un secteur de 80° sous la ville, où s'écrit son nom
+      const a = Math.PI / 2 + .7 + (i + .5 + essai * .37) * (2 * Math.PI - 1.4) / n;
+      const r = r0 + (i % 2) * 13 + essai * 3;
+      const p = [l.pos[0] + Math.cos(a) * r, l.pos[1] + Math.sin(a) * r * .8];
+      if (!ile || pointInPoly(p, ile.forme)) return p;
+    }
+    return [l.pos[0], l.pos[1] + r0];
+  });
+}
+function dessinerNotables(couche) {
+  for (const l of (S.pays.lieux || [])) {
+    if (!S.mj && !visib("lieu-" + l.id, true)) continue;
+    const liste = (l.lieuxNotables || []).filter(sl => S.mj || visib("sl-" + sl.id, true));
+    if (!liste.length) continue;
+    placerNotables(l, liste).forEach((p, i) => {
+      const sl = liste[i];
+      const g = el("g", { class: "notable" + (visib("sl-" + sl.id, true) ? "" : " notable-mj"), "data-sl": sl.id, tabindex: 0, role: "button", "aria-label": sl.nom }, couche);
+      el("line", { x1: l.pos[0], y1: l.pos[1] - 4, x2: p[0], y2: p[1], class: "notable-lien" }, g);
+      iconeNotable(g, sl.type, p[0], p[1]);
+      el("text", { x: p[0], y: p[1] + 9, "text-anchor": "middle", class: "label-notable" }, g).textContent = sl.nom;
+      el("title", {}, g).textContent = sl.nom + (sl.utilite ? " — " + sl.utilite : "");
+      g.addEventListener("click", ev => { ev.stopPropagation(); ouvrirSousLieu(sl.id); });
+      g.addEventListener("keydown", e => { if (e.key === "Enter") ouvrirSousLieu(sl.id); });
+    });
+  }
+}
+/* Pictogrammes : aucune iconographie religieuse (lieux de culte = colonnes et dôme, sans croix) */
+function iconeNotable(g, type, x, y) {
+  const E = "#3b2c1a", P = "#f4ecd6", T = "#b4543c", B = "#8c6a42", s = 1;
+  el("circle", { cx: x, cy: y - 2, r: 6.2, fill: "rgba(250,244,225,.92)", stroke: E, "stroke-width": .6, class: "socle" }, g);
+  const ch = (d, f = P) => el("path", { d, fill: f, stroke: E, "stroke-width": .55, "stroke-linejoin": "round" }, g);
+  switch (type) {
+    case "temple": case "lieu-saint":
+      ch(`M${x - 3.5},${y + 1} v-4 h7 v4 Z`); ch(`M${x - 3.5},${y - 3} a3.5,3 0 0 1 7,0 Z`, "#d9c690");
+      for (const dx of [-2.2, 0, 2.2]) el("line", { x1: x + dx, y1: y - 3, x2: x + dx, y2: y + 1, stroke: E, "stroke-width": .4 }, g); break;
+    case "palais": case "residence": case "pouvoir":
+      ch(`M${x - 4},${y + 1} v-4 h8 v4 Z`); ch(`M${x - 4.4},${y - 3} L${x},${y - 6} L${x + 4.4},${y - 3} Z`, T); ch(`M${x - .8},${y + 1} v-2 h1.6 v2 Z`, B); break;
+    case "prison":
+      ch(`M${x - 3},${y + 1} v-7 h6 v7 Z`, "#d8d0bd"); for (const dx of [-1.5, 0, 1.5]) el("line", { x1: x + dx, y1: y - 5, x2: x + dx, y2: y - 1, stroke: E, "stroke-width": .5 }, g); break;
+    case "port":
+      el("path", { d: `M${x},${y - 6} v6.5 M${x - 3.5},${y - 1.5} q3.5,4 7,0 M${x - 2},${y - 4.5} h4`, fill: "none", stroke: E, "stroke-width": .9, "stroke-linecap": "round" }, g); break;
+    case "caserne": case "forteresse":
+      ch(`M${x - 3.5},${y - 5} h7 v3 q0,3.5 -3.5,5 q-3.5,-1.5 -3.5,-5 Z`, "#8fa3c0"); el("line", { x1: x, y1: y - 5, x2: x, y2: y + 2.5, stroke: E, "stroke-width": .5 }, g); break;
+    case "auberge": case "taverne":
+      ch(`M${x - 3},${y - 5} h4.5 v5.5 q0,1 -1,1 h-2.5 q-1,0 -1,-1 Z`, "#e3b862"); el("path", { d: `M${x + 1.5},${y - 4} q2.5,0 2.5,2 q0,2 -2.5,2`, fill: "none", stroke: E, "stroke-width": .6 }, g);
+      el("path", { d: `M${x - 3},${y - 5} q2.2,-1.6 4.5,0`, fill: P, stroke: E, "stroke-width": .5 }, g); break;
+    case "commerce": case "banque":
+      ch(`M${x - 4},${y - 3} h8 l-1,-2.5 h-6 Z`, T); ch(`M${x - 3.5},${y + 1} v-4 h7 v4 Z`); break;
+    case "forge":
+      ch(`M${x - 4},${y - 2} h6 q1.5,0 2,-1.2 h-1 v-1 h-7 Z`, "#6c6c70"); ch(`M${x - 1.5},${y - 2} v3 h3 v-3 Z`, "#6c6c70"); break;
+    case "bibliotheque":
+      ch(`M${x - 4},${y - 4} q2,-1 4,0 v5 q-2,-1 -4,0 Z`); ch(`M${x},${y - 4} q2,-1 4,0 v5 q-2,-1 -4,0 Z`); break;
+    case "illegal":
+      ch(`M${x - 3},${y + 1} q0,-6 3,-7 q3,1 3,7 Z`, "#4a4238"); el("circle", { cx: x - 1, cy: y - 3, r: .45, fill: "#e8d27a" }, g); el("circle", { cx: x + 1, cy: y - 3, r: .45, fill: "#e8d27a" }, g); break;
+    case "mystere":
+      el("path", { d: `M${x - 4},${y - 2} q4,-4.5 8,0 q-4,4.5 -8,0 Z`, fill: P, stroke: E, "stroke-width": .6 }, g); el("circle", { cx: x, cy: y - 2, r: 1.3, fill: "#5b3f7a" }, g); break;
+    default:
+      ch(`M${x - 1.6},${y + 1} l.6,-6 h2 l.6,6 Z`, "#cfc6b0");
+  }
 }

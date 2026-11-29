@@ -1,6 +1,6 @@
 /* ASTERRE — musique.js · Lecteur de musique d'ambiance. */
-import { S } from "./etat.js?v=17";
-import { $, esc, toast } from "./utils.js?v=17";
+import { S } from "./etat.js?v=18";
+import { $, esc, toast } from "./utils.js?v=18";
 
 /* ── Musique d'ambiance ── */
 export let AUDIO = null;

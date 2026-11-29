@@ -688,3 +688,15 @@ body.vue-monde #btn-voyage, body.vue-monde #recherche { display: none; }
 .label-ile-illustre { font-family: "IM Fell English", serif; font-style: italic; fill: #3e3220; opacity: .82; letter-spacing: .12em;
   paint-order: stroke; stroke: rgba(240,232,200,.55); stroke-width: 4px; }
 .marqueur:hover { filter: drop-shadow(0 0 3px rgba(255,236,170,.95)); }
+
+/* ── Lieux notables : apparaissent en zoomant ── */
+.couche-notables { display: none; }
+#carte.zoom-proche .couche-notables { display: inline; }
+.notable { cursor: pointer; }
+.notable-lien { stroke: rgba(59,44,26,.35); stroke-width: .5; stroke-dasharray: 1.2 1.4; }
+.label-notable { display: none; font-family: "EB Garamond", serif; font-size: 4.6px; font-style: italic; fill: #2e2314;
+  paint-order: stroke; stroke: rgba(246,238,214,.92); stroke-width: 1.6px; stroke-linejoin: round; }
+.notable:hover .socle { fill: #ffe6a6; }
+.notable-mj .socle { stroke: #8a1f1f; stroke-dasharray: 1 1; }
+#carte.zoom-tres-proche .label-notable, .notable:hover .label-notable, .notable:focus .label-notable { display: inline; }
+.label-lieu[style*="--t"] { font-size: calc(var(--t) * var(--zl, 1) * 1px); }
