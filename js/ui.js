@@ -1,17 +1,17 @@
 /* ASTERRE — ui.js · Interface générale : navigation entre onglets, mode MJ, recherche, branchement des contrôles. */
-import { renderCarte } from "./carte/rendu.js?v=18";
-import { animerVB, appliquerVB, coordsSouris, zoomer } from "./carte/vue.js?v=18";
-import { renderChapitre } from "./codex.js?v=18";
-import { chargerPays, deverrouillerMJ } from "./donnees.js?v=18";
-import { S } from "./etat.js?v=18";
-import { renderJoueur } from "./joueur.js?v=18";
-import { renderLignees } from "./lignees.js?v=18";
-import { renderMeca } from "./meca/alchimie.js?v=18";
-import { fermerPanneau } from "./panneaux.js?v=18";
-import { renderSeance } from "./seance.js?v=18";
-import { $, esc, toast } from "./utils.js?v=18";
-import { majBoutonMJ, visib } from "./visibilite.js?v=18";
-import { clicLibre, clicLieu, toggleVoyage } from "./voyage/ui.js?v=18";
+import { renderCarte } from "./carte/rendu.js?v=19";
+import { animerVB, appliquerVB, coordsSouris, zoomer } from "./carte/vue.js?v=19";
+import { renderChapitre } from "./codex.js?v=19";
+import { chargerPays, deverrouillerMJ } from "./donnees.js?v=19";
+import { S } from "./etat.js?v=19";
+import { renderJoueur } from "./joueur.js?v=19";
+import { renderLignees } from "./lignees.js?v=19";
+import { renderMeca } from "./meca/alchimie.js?v=19";
+import { fermerPanneau } from "./panneaux.js?v=19";
+import { renderSeance } from "./seance.js?v=19";
+import { $, esc, toast } from "./utils.js?v=19";
+import { majBoutonMJ, visib } from "./visibilite.js?v=19";
+import { clicLibre, clicLieu, toggleVoyage } from "./voyage/ui.js?v=19";
 
 /* ─────────────── UI générale ─────────────── */
 export function montrerVue(v) {

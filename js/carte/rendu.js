@@ -1,12 +1,12 @@
 /* ASTERRE — carte/rendu.js · Dessin SVG de la carte : mer, îles, régions, voisins, routes, portails, marqueurs, rose des vents, échelle, légende. */
-import { catmullPath, pointInPoly, scatterInPoly, wobble } from "./geometrie.js?v=18";
-import { appliquerVB } from "./vue.js?v=18";
-import { MARGE, imagePaysage } from "./peinture.js?v=18";
-import { S } from "../etat.js?v=18";
-import { $, el, rng } from "../utils.js?v=18";
-import { visib } from "../visibilite.js?v=18";
-import { clicLieu } from "../voyage/ui.js?v=18";
-import { ouvrirSousLieu } from "../panneaux.js?v=18";
+import { catmullPath, pointInPoly, scatterInPoly, wobble } from "./geometrie.js?v=19";
+import { appliquerVB } from "./vue.js?v=19";
+import { MARGE, imagePaysage } from "./peinture.js?v=19";
+import { S } from "../etat.js?v=19";
+import { $, el, rng } from "../utils.js?v=19";
+import { visib } from "../visibilite.js?v=19";
+import { clicLieu } from "../voyage/ui.js?v=19";
+import { ouvrirSousLieu } from "../panneaux.js?v=19";
 
 /* ─────────────── Rendu de la carte ─────────────── */
 export const COULEURS = {
@@ -355,22 +355,63 @@ export function dessinerVignette(g, l) {
 /* ── Lieux notables : visibles seulement en zoomant (classe .zoom-proche sur la carte).
    Disposés en couronne autour de leur ville (position illustrative, pas géographique) ;
    un champ « pos » dans les données, s'il existe, prime sur ce placement automatique. */
+/* Où un lieu notable doit-il se trouver ? (règles de bon sens, lues dans son type et son nom) */
+function terrainVoulu(sl) {
+  const t = `${sl.nom} ${sl.utilite || ""}`.toLowerCase();
+  if (sl.type === "port" || /\b(port|phare|jetée|quai|marins?|pêcheurs?)\b/.test(t)) return "cote";
+  if (/ligne grise|\b(bosquet|bois|forêt)\b/.test(t)) return "foret";
+  return null;
+}
+function pointsCote(ile) {
+  // contour tel qu'il est peint (même ondulation que la peinture), densifié
+  const w = wobble(ile.forme, ile.seed, ile.type === "ilot" ? 4 : 10, 3), out = [];
+  for (let i = 0; i < w.length; i++) {
+    const a = w[i], b = w[(i + 1) % w.length];
+    for (let k = 0; k < 4; k++) out.push([a[0] + (b[0] - a[0]) * k / 4, a[1] + (b[1] - a[1]) * k / 4]);
+  }
+  return out;
+}
 function placerNotables(l, liste) {
   const ile = (S.pays.iles || []).find(i => pointInPoly(l.pos, i.forme));
-  // couronne d'autant plus large qu'il y a de lieux (≈ 16 unités d'arc par pictogramme)
-  const r0 = Math.max({ capitale: 30, ville: 24, academie: 22, "ville-detruite": 22 }[l.type] || 18, liste.length * 16 / (2 * Math.PI) + 12);
-  return liste.map((sl, i) => {
-    if (sl.pos) return sl.pos;
-    const n = liste.length;
-    for (let essai = 0; essai < 12; essai++) {
-      // on laisse libre un secteur de 80° sous la ville, où s'écrit son nom
-      const a = Math.PI / 2 + .7 + (i + .5 + essai * .37) * (2 * Math.PI - 1.4) / n;
-      const r = r0 + (i % 2) * 13 + essai * 3;
-      const p = [l.pos[0] + Math.cos(a) * r, l.pos[1] + Math.sin(a) * r * .8];
-      if (!ile || pointInPoly(p, ile.forme)) return p;
+  const pos = new Array(liste.length), pris = [];
+  const libre = (p, d = 13) => pris.every(q => Math.hypot(p[0] - q[0], p[1] - q[1]) >= d);
+  // 1. côte : le point du rivage le plus proche de la ville, puis les suivants espacés le long de la côte
+  if (ile) {
+    const cote = pointsCote(ile).sort((a, b) => Math.hypot(a[0] - l.pos[0], a[1] - l.pos[1]) - Math.hypot(b[0] - l.pos[0], b[1] - l.pos[1]));
+    liste.forEach((sl, i) => {
+      if (sl.pos || terrainVoulu(sl) !== "cote") return;
+      const p = cote.find(q => libre(q) && Math.hypot(q[0] - l.pos[0], q[1] - l.pos[1]) < 140);
+      if (p) { pos[i] = p; pris.push(p); }
+    });
+  }
+  // 2. forêt : on avance de la ville vers la forêt la plus proche jusqu'à y entrer
+  const forets = ile ? (ile.zones || []).filter(z => z.type.startsWith("foret")) : [];
+  liste.forEach((sl, i) => {
+    if (sl.pos || pos[i] || terrainVoulu(sl) !== "foret" || !forets.length) return;
+    const c = z => { let x = 0, y = 0; z.poly.forEach(p => { x += p[0]; y += p[1]; }); return [x / z.poly.length, y / z.poly.length]; };
+    const z = forets.map(z => ({ z, c: c(z) })).sort((a, b) => Math.hypot(a.c[0] - l.pos[0], a.c[1] - l.pos[1]) - Math.hypot(b.c[0] - l.pos[0], b.c[1] - l.pos[1]))[0];
+    const d = Math.hypot(z.c[0] - l.pos[0], z.c[1] - l.pos[1]) || 1, u = [(z.c[0] - l.pos[0]) / d, (z.c[1] - l.pos[1]) / d];
+    for (let r = 14; r < Math.min(d, 160); r += 2) {
+      const p = [l.pos[0] + u[0] * r, l.pos[1] + u[1] * r];
+      if (pointInPoly(p, z.z.poly)) { const q = [p[0] + u[0] * 8, p[1] + u[1] * 8]; if (libre(q)) { pos[i] = q; pris.push(q); } break; }
     }
-    return [l.pos[0], l.pos[1] + r0];
   });
+  // 3. le reste : en couronne autour de la ville, sur la terre, en évitant ceux déjà placés
+  const reste = liste.map((sl, i) => i).filter(i => !pos[i] && !liste[i].pos);
+  // couronne d'autant plus large qu'il y a de lieux (≈ 16 unités d'arc par pictogramme)
+  const r0 = Math.max({ capitale: 30, ville: 24, academie: 22, "ville-detruite": 22 }[l.type] || 18, reste.length * 16 / (2 * Math.PI) + 12);
+  reste.forEach((i, rang) => {
+    const n = reste.length;
+    for (let essai = 0; essai < 14; essai++) {
+      // on laisse libre un secteur de 80° sous la ville, où s'écrit son nom
+      const a = Math.PI / 2 + .7 + (rang + .5 + essai * .37) * (2 * Math.PI - 1.4) / n;
+      const r = r0 + (rang % 2) * 13 + essai * 3;
+      const p = [l.pos[0] + Math.cos(a) * r, l.pos[1] + Math.sin(a) * r * .8];
+      if ((!ile || pointInPoly(p, ile.forme)) && libre(p, 11)) { pos[i] = p; pris.push(p); return; }
+    }
+    pos[i] = [l.pos[0], l.pos[1] - r0];
+  });
+  return liste.map((sl, i) => sl.pos || pos[i]);
 }
 function dessinerNotables(couche) {
   for (const l of (S.pays.lieux || [])) {

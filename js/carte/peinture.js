@@ -2,8 +2,8 @@
    Le paysage est peint UNE fois dans un canvas (mer, hauts-fonds, côtes, biomes, relief, forêts, champs,
    rivières, texture de papier), puis posé comme image sous la couche vectorielle (routes, lieux, noms).
    Tout est déterministe : même pays → même image. Activé par reglages.rendu = "illustre" dans le fichier pays. */
-import { catmullPath, pointInPoly, wobble } from "./geometrie.js?v=18";
-import { rng } from "../utils.js?v=18";
+import { catmullPath, pointInPoly, wobble } from "./geometrie.js?v=19";
+import { rng } from "../utils.js?v=19";
 
 const ECHELLE = 1.1;                 // pixels de l'image par unité de carte
 export const MARGE = 400;            // la peinture déborde du cadre (pas de couture visible en se déplaçant)
