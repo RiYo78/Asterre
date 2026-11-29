@@ -1,12 +1,12 @@
 /* ASTERRE — carte/rendu.js · Dessin SVG de la carte : mer, îles, régions, voisins, routes, portails, marqueurs, rose des vents, échelle, légende. */
-import { catmullPath, pointInPoly, scatterInPoly, wobble } from "./geometrie.js?v=20";
-import { appliquerVB } from "./vue.js?v=20";
-import { MARGE, imagePaysage } from "./peinture.js?v=20";
-import { S } from "../etat.js?v=20";
-import { $, el, rng } from "../utils.js?v=20";
-import { visib } from "../visibilite.js?v=20";
-import { clicLieu } from "../voyage/ui.js?v=20";
-import { ouvrirSousLieu } from "../panneaux.js?v=20";
+import { catmullPath, pointInPoly, scatterInPoly, wobble } from "./geometrie.js?v=22";
+import { appliquerVB } from "./vue.js?v=22";
+import { MARGE, imagePaysage } from "./peinture.js?v=22";
+import { S } from "../etat.js?v=22";
+import { $, el, rng } from "../utils.js?v=22";
+import { visib } from "../visibilite.js?v=22";
+import { clicLieu } from "../voyage/ui.js?v=22";
+import { ouvrirSousLieu } from "../panneaux.js?v=22";
 
 /* ─────────────── Rendu de la carte ─────────────── */
 export const COULEURS = {
@@ -93,9 +93,11 @@ export function renderCarte() {
   for (const v of (S.pays.voisins || [])) {
     const g = el("g", { class: "voisin" }, gRegions);
     const d = catmullPath(wobble(v.poly, 41, 8, 2), true);
-    el("path", { d, fill: v.couleur, opacity: .3, stroke: "none" }, g);
-    el("path", { d, fill: "none", stroke: "#5c4b34", "stroke-width": 2.4, "stroke-dasharray": "3 9",
-      "stroke-linecap": "round", opacity: .6 }, g);
+    if (!illustre) { // en rendu illustré, les voisins sont peints (voile pâle + frontière)
+      el("path", { d, fill: v.couleur, opacity: .3, stroke: "none" }, g);
+      el("path", { d, fill: "none", stroke: "#5c4b34", "stroke-width": 2.4, "stroke-dasharray": "3 9",
+        "stroke-linecap": "round", opacity: .6 }, g);
+    }
     if (v.label) {
       const la = { x: v.label[0], y: v.label[1], "text-anchor": "middle", "font-size": v.taille || 16, class: "label-voisin" };
       if (v.angle) la.transform = `rotate(${v.angle} ${v.label[0]} ${v.label[1]})`;
@@ -118,7 +120,7 @@ export function renderCarte() {
       if (cliq) attrs["data-allerpays"] = rg.pays;
       const g = el("g", attrs, gRegions);
       const polys = rg.polys || (rg.poly ? [rg.poly] : []);
-      for (const poly of polys) {
+      for (const poly of (illustre ? [] : polys)) { // en rendu illustré, seuls les noms de régions restent
         const w = wobble(poly, (rg.id.length * 7) + 3, 7, 2);
         const d = catmullPath(w, true);
         el("path", { d, fill: rg.couleur, opacity: .5, stroke: "none" }, g);

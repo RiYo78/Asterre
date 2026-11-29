@@ -126,8 +126,8 @@ def deformer(d, ids, avant, apres, vb):
     pos = {i: [round(float(p[0])), round(float(p[1]))] for i, p in zip(ids, apres)}
     for ile in d.get("iles", []):
         membres = [ix[l["id"]] for l in d["lieux"] if l.get("ile") == ile["id"]]
-        if not membres:
-            continue  # îlot sans lieu : ne bouge pas
+        if not membres or ile.get("fixe"):
+            continue  # îlot sans lieu, ou côte figée (continent) : ne bouge pas
         S = similitude(avant[membres], apres[membres])
         contour = np.asarray(ile["forme"], float)
         # contrôle : les lieux exactement à leur place, le contour suit la similitude
@@ -144,6 +144,7 @@ def deformer(d, ids, avant, apres, vb):
         pts = rnd(g(r["points"])); pts[0] = pos[r["de"]]; pts[-1] = pos[r["a"]]; r["points"] = pts
     for lb in d.get("labels", []): lb["pos"] = rnd(g([lb["pos"]]))[0]
     for v in d.get("voisins", []):
+        if v.get("fixe"): continue
         if v.get("poly"): v["poly"] = rnd(g(v["poly"]))
         if v.get("label"): v["label"] = rnd(g([v["label"]]))[0]
     for rg in d.get("regions_carte", []):

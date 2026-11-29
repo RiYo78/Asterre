@@ -2,8 +2,8 @@
    Le paysage est peint UNE fois dans un canvas (mer, hauts-fonds, côtes, biomes, relief, forêts, champs,
    rivières, texture de papier), puis posé comme image sous la couche vectorielle (routes, lieux, noms).
    Tout est déterministe : même pays → même image. Activé par reglages.rendu = "illustre" dans le fichier pays. */
-import { catmullPath, pointInPoly, wobble } from "./geometrie.js?v=20";
-import { rng } from "../utils.js?v=20";
+import { catmullPath, pointInPoly, wobble } from "./geometrie.js?v=22";
+import { rng } from "../utils.js?v=22";
 
 const ECHELLE = 1.1;                 // pixels de l'image par unité de carte
 export const MARGE = 400;            // la peinture déborde du cadre (pas de couture visible en se déplaçant)
@@ -25,7 +25,7 @@ const PALETTE = {
   merProfonde: "#2f6b7c", merMoyenne: "#3f8597", hautFond: "#8fd0d0", ecume: "#e9f6f2",
   sable: "#e9dcab", terre: "#c9cf93", coteTrait: "#4c3d27",
   prairie: "#b4cb7c", colline: "#c7bf84", marais: "#8fa27e", foret: "#5f8a52", "foret-neige": "#8ea596",
-  "montagne-neige": "#c9c6bd", ville: "#d8c79c", champs: ["#d9cf86", "#c9d27d", "#e3d79a", "#b9c873", "#d5c27a"]
+  "montagne-neige": "#c9c6bd", ville: "#d8c79c", desert: "#e3cf96", brume: "#6f7d72", "montagne-voisine": "#c9c6bd", volcan: "#7d6a5c", champs: ["#d9cf86", "#c9d27d", "#e3d79a", "#b9c873", "#d5c27a"]
 };
 
 function cheminIle(ile) {
@@ -34,9 +34,18 @@ function cheminIle(ile) {
 }
 
 /* Biome d'un point : zone qui le contient, avec des bords « froissés » par le bruit pour un tracé organique */
-function biomeEn(ile, x, y, N) {
+function biomeEn(ile, x, y, N, P) {
   const dx = (N(x / 60, y / 60) - .5) * 60, dy = (N(x / 60 + 40, y / 60 + 40) - .5) * 60;
   for (const z of (ile.zones || [])) if (pointInPoly([x + dx, y + dy], z.poly)) return z.type;
+  // Pays sans zones dessinées : on lit le terrain des régions (biomesRegions) et des pays voisins
+  if (P && P.biomesRegions) {
+    for (const v of (P.voisins || [])) if (v.biome && pointInPoly([x + dx * 1.4, y + dy * 1.4], v.poly)) return v.biome === "montagne-neige" ? "montagne-voisine" : v.biome;
+    let best = null, bd = 1e9;
+    for (const l of (P.lieux || [])) { const d2 = (l.pos[0] - x - dx) ** 2 + (l.pos[1] - y - dy) ** 2; if (d2 < bd) { bd = d2; best = l; } }
+    // le terrain d'une région s'étend autour de ses lieux, avec un bord irrégulier (bruit), pas sur tout le pays
+    const portee = 70 + 75 * N(x / 90 + 5, y / 90 + 5);
+    if (best && bd < portee * portee) return P.biomesRegions[best.region] || "terre";
+  }
   return "terre";
 }
 
@@ -90,13 +99,13 @@ export function imagePaysage(pays, viewBox) {
   const PAS = 9;
   const cellules = [];
   iles.forEach((ile, i) => {
-    if (!(ile.zones || []).length) return;
+    if (!(ile.zones || []).length && !pays.biomesRegions) return;
     const xs = ile.forme.map(p => p[0]), ys = ile.forme.map(p => p[1]);
     for (let x = Math.min(...xs); x < Math.max(...xs); x += PAS)
       for (let y = Math.min(...ys); y < Math.max(...ys); y += PAS) {
         const jx = x + (R() - .5) * PAS, jy = y + (R() - .5) * PAS;
         if (!pointInPoly([jx, jy], ile.forme)) continue;
-        cellules.push({ x: jx, y: jy, b: biomeEn(ile, jx, jy, N), ile: i });
+        cellules.push({ x: jx, y: jy, b: biomeEn(ile, jx, jy, N, pays), ile: i });
       }
   });
   /* Les taches sont peintes sur une toile basse résolution puis agrandies en une fois :
@@ -137,7 +146,7 @@ export function imagePaysage(pays, viewBox) {
       const a = R() * 6.283, r = ray * (.35 + .65 * Math.sqrt(R()));
       const x = l.pos[0] + Math.cos(a) * r, y = l.pos[1] + Math.sin(a) * r;
       const ile = iles.find(i => pointInPoly([x, y], i.forme)); if (!ile) continue;
-      const b = biomeEn(ile, x, y, N); if (["foret", "foret-neige", "montagne-neige", "marais"].includes(b)) continue;
+      const b = biomeEn(ile, x, y, N, pays); if (["foret", "foret-neige", "montagne-neige", "marais"].includes(b)) continue;
       c.save(); c.translate(x, y); c.rotate(a + (R() - .5) * .6);
       c.globalAlpha = .75; c.fillStyle = PALETTE.champs[Math.floor(R() * PALETTE.champs.length)];
       const w = 14 + R() * 14, h = 8 + R() * 9; c.fillRect(-w / 2, -h / 2, w, h);
@@ -202,6 +211,8 @@ export function imagePaysage(pays, viewBox) {
   /* 7. Collines et herbes */
   for (const ce of cellules) {
     if (ce.b === "colline" && R() < .16) colline(c, ce.x, ce.y, 8 + R() * 7);
+    else if (ce.b === "brume" && R() < .14) colline(c, ce.x, ce.y, 9 + R() * 8);
+    else if (ce.b === "desert" && R() < .22) dune(c, ce.x, ce.y, 8 + R() * 10);
     else if ((ce.b === "prairie" || ce.b === "terre") && R() < .05) herbe(c, ce.x, ce.y);
     else if (ce.b === "marais" && R() < .25) roseaux(c, ce.x, ce.y);
   }
@@ -213,6 +224,7 @@ export function imagePaysage(pays, viewBox) {
     if ((ce.b === "terre" || ce.b === "prairie" || ce.b === "colline") && N(ce.x / 70 + 9, ce.y / 70 + 9, 3) > .66 && R() < .55)
       for (let k = 0; k < 2; k++) arbres.push({ x: ce.x + (R() - .5) * PAS * 1.4, y: ce.y + (R() - .5) * PAS * 1.4, t: "feuillu", s: 3.8 + R() * 2.5 });
     if (ce.b === "foret") for (let k = 0; k < 3; k++) arbres.push({ x: ce.x + (R() - .5) * PAS * 1.4, y: ce.y + (R() - .5) * PAS * 1.4, t: "feuillu", s: 4.5 + R() * 3 });
+    if (ce.b === "brume" && R() < .55) arbres.push({ x: ce.x + (R() - .5) * PAS, y: ce.y + (R() - .5) * PAS, t: "sapin", s: 4 + R() * 3, sombre: true });
     if (ce.b === "foret-neige") for (let k = 0; k < 2; k++) arbres.push({ x: ce.x + (R() - .5) * PAS * 1.4, y: ce.y + (R() - .5) * PAS * 1.4, t: "sapin", s: 5 + R() * 3.5 });
   }
   // îlots sans zone : quelques arbres et rochers pour ne pas laisser d'aplat
@@ -225,10 +237,12 @@ export function imagePaysage(pays, viewBox) {
       else { c.fillStyle = "#a59f92"; c.strokeStyle = "rgba(60,50,40,.6)"; c.lineWidth = .5; c.beginPath(); c.ellipse(x, y, 2.2 + R() * 2, 1.4 + R(), R(), 0, 7); c.fill(); c.stroke(); }
     }
   });
-  arbres.filter(a => surTerre(a.x, a.y)).sort((a, b) => a.y - b.y).forEach(a => a.t === "sapin" ? sapin(c, a.x, a.y, a.s) : feuillu(c, a.x, a.y, a.s, R));
+  arbres.filter(a => surTerre(a.x, a.y)).sort((a, b) => a.y - b.y).forEach(a => a.t === "sapin" ? sapin(c, a.x, a.y, a.s, a.sombre) : feuillu(c, a.x, a.y, a.s, R));
 
   /* 9. Montagnes : pics ombrés, éclairés du nord-ouest */
-  const pics = cellules.filter(ce => ce.b === "montagne-neige" && R() < .3).map(ce => ({ x: ce.x, y: ce.y, s: 11 + R() * 12 }));
+  // volcans : un seul grand cône au centre des cellules « volcan » de chaque île
+  iles.forEach((ile, i) => { const v = cellules.filter(ce => ce.ile === i && ce.b === "volcan"); if (v.length) volcan(c, centre(v.map(ce => [ce.x, ce.y])), 26); });
+  const pics = cellules.filter(ce => (ce.b === "montagne-neige" && R() < .3) || (ce.b === "montagne-voisine" && R() < .09)).map(ce => ({ x: ce.x, y: ce.y, s: 11 + R() * 12 }));
   pics.sort((a, b) => a.y - b.y).forEach(p => montagne(c, p.x, p.y, p.s, R));
 
   /* 9 bis. Fumées des forges (lieux « forges ») */
@@ -274,6 +288,19 @@ export function imagePaysage(pays, viewBox) {
     c.restore();
   });
 
+  /* 11 ter. Brume des vallées (biome « brume ») */
+  if (cellules.some(ce => ce.b === "brume")) aquarelle(lc => {
+    for (const ce of cellules) if (ce.b === "brume" && N(ce.x / 45, ce.y / 45) > .6) { lc.fillStyle = "rgba(225,230,232,.12)"; lc.beginPath(); lc.arc(ce.x, ce.y, PAS * 1.4, 0, 7); lc.fill(); }
+  });
+
+  /* 11 quater. Pays voisins : voile pâle et frontière en pointillés (ce n'est plus le pays affiché) */
+  for (const v of (pays.voisins || [])) {
+    if (!v.biome) continue;
+    const pv = new Path2D(catmullPath(wobble(v.poly, 41, 8, 2), true));
+    c.save(); c.clip(terres); c.fillStyle = "rgba(246,240,224,.42)"; c.fill(pv);
+    c.strokeStyle = "rgba(70,55,35,.75)"; c.lineWidth = 1.6; c.setLineDash([7, 5]); c.stroke(pv); c.restore();
+  }
+
   /* 12. Papier : grain et vignettage */
   c.setTransform(1, 0, 0, 1, 0, 0);
   const grain = c.createImageData(cv.width, cv.height), Rg = rng(99);
@@ -299,11 +326,11 @@ function feuillu(c, x, y, s, R) {
   c.fillStyle = `rgba(190,215,130,.55)`; c.beginPath(); c.arc(x - s * .25, y - s * .95, s * .35, 0, 7); c.fill();
   c.strokeStyle = "rgba(35,50,25,.6)"; c.lineWidth = .5; c.beginPath(); c.arc(x, y - s * .7, s * .75, 0, 7); c.stroke();
 }
-function sapin(c, x, y, s) {
+function sapin(c, x, y, s, sombre) {
   c.fillStyle = "rgba(40,50,45,.3)"; c.beginPath(); c.ellipse(x + s * .3, y + s * .1, s * .6, s * .3, 0, 0, 7); c.fill();
-  c.fillStyle = "#35553f"; c.beginPath(); c.moveTo(x, y - s * 1.9); c.lineTo(x + s * .6, y); c.lineTo(x - s * .6, y); c.closePath(); c.fill();
+  c.fillStyle = sombre ? "#2c3b34" : "#35553f"; c.beginPath(); c.moveTo(x, y - s * 1.9); c.lineTo(x + s * .6, y); c.lineTo(x - s * .6, y); c.closePath(); c.fill();
   c.fillStyle = "#4f7559"; c.beginPath(); c.moveTo(x, y - s * 1.9); c.lineTo(x - s * .6, y); c.lineTo(x - s * .05, y); c.closePath(); c.fill();
-  c.fillStyle = "rgba(245,248,246,.9)"; c.beginPath(); c.moveTo(x, y - s * 1.9); c.lineTo(x + s * .25, y - s * 1.2); c.lineTo(x - s * .25, y - s * 1.2); c.closePath(); c.fill();
+  if (!sombre) { c.fillStyle = "rgba(245,248,246,.9)"; c.beginPath(); c.moveTo(x, y - s * 1.9); c.lineTo(x + s * .25, y - s * 1.2); c.lineTo(x - s * .25, y - s * 1.2); c.closePath(); c.fill(); }
 }
 function montagne(c, x, y, s, R) {
   const h = s * (1.3 + R() * .5), l = s * (1 + R() * .3);
@@ -326,4 +353,17 @@ function herbe(c, x, y) {
 function roseaux(c, x, y) {
   c.strokeStyle = "rgba(70,95,80,.6)"; c.lineWidth = .7; c.beginPath();
   c.moveTo(x - 3, y); c.lineTo(x + 3, y); for (const d of [-2, 0, 2]) { c.moveTo(x + d, y); c.lineTo(x + d, y - 4 - Math.abs(d)); } c.stroke();
+}
+
+function dune(c, x, y, s) {
+  c.strokeStyle = "rgba(150,115,60,.45)"; c.lineWidth = .8; c.beginPath(); c.moveTo(x - s, y); c.quadraticCurveTo(x, y - s * .55, x + s, y); c.stroke();
+  c.fillStyle = "rgba(255,245,210,.35)"; c.beginPath(); c.moveTo(x - s, y); c.quadraticCurveTo(x - s * .2, y - s * .5, x, y - s * .2); c.lineTo(x - s * .2, y); c.fill();
+}
+function volcan(c, [x, y], s) {
+  c.fillStyle = "rgba(40,30,25,.3)"; c.beginPath(); c.ellipse(x + 6, y + 3, s * 1.4, s * .4, 0, 0, 7); c.fill();
+  c.fillStyle = "#6e5a4c"; c.beginPath(); c.moveTo(x - s * 1.3, y); c.lineTo(x - s * .3, y - s * 1.2); c.lineTo(x + s * .3, y - s * 1.2); c.lineTo(x + s * 1.3, y); c.closePath(); c.fill();
+  c.fillStyle = "#4b3d33"; c.beginPath(); c.moveTo(x, y - s * 1.2); c.lineTo(x + s * .3, y - s * 1.2); c.lineTo(x + s * 1.3, y); c.lineTo(x + s * .2, y); c.closePath(); c.fill();
+  c.fillStyle = "#d9542c"; c.beginPath(); c.ellipse(x, y - s * 1.2, s * .3, s * .1, 0, 0, 7); c.fill();
+  c.strokeStyle = "rgba(217,84,44,.7)"; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x + s * .1, y - s * 1.15); c.quadraticCurveTo(x + s * .35, y - s * .6, x + s * .2, y - s * .1); c.stroke();
+  for (let e = 0; e < 6; e++) { c.fillStyle = `rgba(90,85,80,${.25 - e * .035})`; c.beginPath(); c.arc(x + e * 3, y - s * 1.35 - e * 4.5, 3 + e * 1.6, 0, 7); c.fill(); }
 }

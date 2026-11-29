@@ -3,7 +3,8 @@
  "nom": "L'Empire de Drémora",
  "version": "1.6",
  "reglages": {
-  "volMaxTraiteKm": 300
+  "volMaxTraiteKm": 300,
+  "rendu": "illustre"
  },
  "transports": null,
  "modificateurs": null,
@@ -21,80 +22,80 @@
    "description": "Le nord du Continent : sept régions, chacune à une race, autour d'une capitale mixte.",
    "forme": [
     [
-     430,
-     300
+     200,
+     -400
     ],
     [
-     560,
-     215
+     2400,
+     -400
     ],
     [
-     760,
-     175
+     2400,
+     950
     ],
     [
-     990,
-     160
+     1900,
+     960
     ],
     [
-     1210,
-     185
-    ],
-    [
-     1380,
-     255
-    ],
-    [
-     1480,
-     370
-    ],
-    [
-     1510,
-     520
-    ],
-    [
-     1495,
-     690
-    ],
-    [
-     1470,
-     860
-    ],
-    [
-     1385,
-     1010
-    ],
-    [
-     1250,
-     1105
-    ],
-    [
-     1060,
-     1160
-    ],
-    [
-     860,
-     1155
-    ],
-    [
-     680,
-     1105
-    ],
-    [
-     545,
+     1650,
      1000
     ],
     [
-     455,
-     855
+     1520,
+     1060
     ],
     [
-     410,
-     680
+     1460,
+     1150
     ],
     [
-     400,
-     470
+     1470,
+     1300
+    ],
+    [
+     1430,
+     1420
+    ],
+    [
+     1400,
+     1900
+    ],
+    [
+     820,
+     1900
+    ],
+    [
+     820,
+     1500
+    ],
+    [
+     650,
+     1300
+    ],
+    [
+     450,
+     1180
+    ],
+    [
+     330,
+     1000
+    ],
+    [
+     300,
+     800
+    ],
+    [
+     320,
+     550
+    ],
+    [
+     260,
+     380
+    ],
+    [
+     230,
+     100
     ]
    ],
    "fleuves": [
@@ -135,140 +136,8 @@
      ]
     }
    ],
-   "zones": [
-    {
-     "type": "foret",
-     "poly": [
-      [
-       420,
-       220
-      ],
-      [
-       810,
-       200
-      ],
-      [
-       800,
-       440
-      ],
-      [
-       430,
-       420
-      ]
-     ],
-     "densite": 38
-    },
-    {
-     "type": "montagne-neige",
-     "poly": [
-      [
-       1010,
-       190
-      ],
-      [
-       1450,
-       260
-      ],
-      [
-       1430,
-       500
-      ],
-      [
-       1050,
-       450
-      ]
-     ],
-     "densite": 16
-    },
-    {
-     "type": "colline",
-     "poly": [
-      [
-       790,
-       190
-      ],
-      [
-       1000,
-       180
-      ],
-      [
-       1050,
-       500
-      ],
-      [
-       810,
-       510
-      ]
-     ],
-     "densite": 9
-    },
-    {
-     "type": "foret",
-     "poly": [
-      [
-       420,
-       450
-      ],
-      [
-       700,
-       480
-      ],
-      [
-       690,
-       800
-      ],
-      [
-       430,
-       790
-      ]
-     ],
-     "densite": 22
-    },
-    {
-     "type": "foret",
-     "poly": [
-      [
-       1100,
-       540
-      ],
-      [
-       1490,
-       540
-      ],
-      [
-       1460,
-       830
-      ],
-      [
-       1130,
-       820
-      ]
-     ],
-     "densite": 20
-    },
-    {
-     "type": "prairie",
-     "poly": [
-      [
-       580,
-       830
-      ],
-      [
-       1250,
-       850
-      ],
-      [
-       1200,
-       1120
-      ],
-      [
-       600,
-       1090
-      ]
-     ],
-     "densite": 10
-    }
-   ]
+   "zones": [],
+   "fixe": true
   },
   {
    "id": "lituania",
@@ -277,72 +146,49 @@
    "population": "≈ 400 000",
    "seed": 33,
    "labelPos": [
-    1750,
-    1075
+    1699,
+    1037
    ],
    "description": "Une île, trois peuples : Vhalkir (Humains), Mornhal (Garous), Pourpre-Rive (Vampires).",
    "forme": [
     [
-     1615,
-     1120
+     1516,
+     1082
     ],
     [
-     1720,
-     1085
+     1638,
+     1049
     ],
     [
-     1840,
-     1105
+     1773,
+     1080
     ],
     [
-     1905,
-     1180
+     1842,
+     1170
     ],
     [
-     1900,
-     1290
+     1829,
+     1295
     ],
     [
-     1810,
-     1355
+     1722,
+     1363
     ],
     [
-     1680,
-     1345
+     1575,
+     1343
     ],
     [
-     1605,
-     1265
+     1495,
+     1247
     ],
     [
-     1590,
-     1185
+     1483,
+     1154
     ]
    ],
-   "zones": [
-    {
-     "type": "foret",
-     "poly": [
-      [
-       1610,
-       1120
-      ],
-      [
-       1720,
-       1100
-      ],
-      [
-       1730,
-       1250
-      ],
-      [
-       1615,
-       1255
-      ]
-     ],
-     "densite": 8
-    }
-   ]
+   "zones": []
   },
   {
    "id": "ile-volcanique",
@@ -351,60 +197,37 @@
    "population": "—",
    "seed": 40,
    "labelPos": [
-    1508,
-    1310
+    1904,
+    1177
    ],
    "description": "Réservée aux adeptes de l'Église du Feu.",
    "forme": [
     [
-     1470,
-     1330
+     1866,
+     1197
     ],
     [
-     1520,
-     1315
+     1916,
+     1182
     ],
     [
-     1560,
-     1345
+     1956,
+     1212
     ],
     [
-     1545,
-     1395
+     1941,
+     1262
     ],
     [
-     1490,
-     1400
+     1886,
+     1267
     ],
     [
-     1455,
-     1370
+     1851,
+     1237
     ]
    ],
-   "zones": [
-    {
-     "type": "montagne-neige",
-     "poly": [
-      [
-       1465,
-       1330
-      ],
-      [
-       1550,
-       1330
-      ],
-      [
-       1550,
-       1390
-      ],
-      [
-       1465,
-       1390
-      ]
-     ],
-     "densite": 2
-    }
-   ]
+   "zones": []
   }
  ],
  "lieux": [
@@ -414,8 +237,8 @@
    "type": "capitale",
    "ile": "dremora",
    "pos": [
-    888,
-    660
+    989,
+    830
    ],
    "population": "~80 000 (très dense)",
    "climat": "Plaine centrale",
@@ -528,8 +351,8 @@
    "type": "ville",
    "ile": "dremora",
    "pos": [
-    902,
-    948
+    880,
+    924
    ],
    "population": "~45 000",
    "climat": "Plaines · collines · rivières",
@@ -582,8 +405,8 @@
    "type": "ville",
    "ile": "dremora",
    "pos": [
-    1005,
-    995
+    988,
+    1054
    ],
    "population": "~20 000",
    "climat": "Plaines · collines · rivières",
@@ -607,8 +430,8 @@
    "type": "ville",
    "ile": "dremora",
    "pos": [
-    936,
-    1000
+    975,
+    1098
    ],
    "population": "~15 000",
    "climat": "Plaines · collines · rivières",
@@ -632,8 +455,8 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    894,
-    1047
+    911,
+    983
    ],
    "population": "",
    "climat": "Plaines · collines · rivières",
@@ -657,8 +480,8 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    860,
-    995
+    889,
+    1020
    ],
    "population": "",
    "climat": "Plaines · collines · rivières",
@@ -682,8 +505,8 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    793,
-    982
+    819,
+    1029
    ],
    "population": "",
    "climat": "Plaines · collines · rivières",
@@ -707,8 +530,8 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    834,
-    935
+    839,
+    979
    ],
    "population": "",
    "climat": "Plaines · collines · rivières",
@@ -732,8 +555,8 @@
    "type": "lieu-dit",
    "ile": "dremora",
    "pos": [
-    820,
-    877
+    814,
+    920
    ],
    "population": "",
    "climat": "Plaines · collines · rivières",
@@ -757,8 +580,8 @@
    "type": "lieu-dit",
    "ile": "dremora",
    "pos": [
-    887,
-    890
+    865,
+    976
    ],
    "population": "",
    "climat": "Plaines · collines · rivières",
@@ -782,8 +605,8 @@
    "type": "lieu-dit",
    "ile": "dremora",
    "pos": [
-    943,
-    855
+    957,
+    900
    ],
    "population": "",
    "climat": "Plaines · collines · rivières",
@@ -807,8 +630,8 @@
    "type": "lieu-dit",
    "ile": "dremora",
    "pos": [
-    958,
-    912
+    980,
+    956
    ],
    "population": "",
    "climat": "Plaines · collines · rivières",
@@ -832,8 +655,8 @@
    "type": "ville",
    "ile": "dremora",
    "pos": [
-    541,
-    619
+    559,
+    623
    ],
    "population": "~35 000",
    "climat": "Forêts profondes · clairières · rivières",
@@ -886,8 +709,8 @@
    "type": "ville",
    "ile": "dremora",
    "pos": [
-    628,
-    659
+    591,
+    751
    ],
    "population": "~20 000",
    "climat": "Forêts profondes · clairières · rivières",
@@ -911,8 +734,8 @@
    "type": "ville",
    "ile": "dremora",
    "pos": [
-    563,
-    666
+    443,
+    752
    ],
    "population": "~15 000",
    "climat": "Forêts profondes · clairières · rivières",
@@ -936,8 +759,8 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    510,
-    699
+    526,
+    659
    ],
    "population": "",
    "climat": "Forêts profondes · clairières · rivières",
@@ -961,7 +784,7 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    490,
+    479,
     645
    ],
    "population": "",
@@ -986,8 +809,8 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    443,
-    606
+    437,
+    615
    ],
    "population": "",
    "climat": "Forêts profondes · clairières · rivières",
@@ -1011,8 +834,8 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    502,
-    581
+    468,
+    577
    ],
    "population": "",
    "climat": "Forêts profondes · clairières · rivières",
@@ -1036,8 +859,8 @@
    "type": "lieu-dit",
    "ile": "dremora",
    "pos": [
-    539,
-    535
+    513,
+    541
    ],
    "population": "",
    "climat": "Forêts profondes · clairières · rivières",
@@ -1061,8 +884,8 @@
    "type": "lieu-dit",
    "ile": "dremora",
    "pos": [
-    578,
-    579
+    525,
+    578
    ],
    "population": "",
    "climat": "Forêts profondes · clairières · rivières",
@@ -1086,8 +909,8 @@
    "type": "lieu-dit",
    "ile": "dremora",
    "pos": [
-    638,
-    602
+    612,
+    615
    ],
    "population": "Abandonné",
    "climat": "Forêts profondes · clairières · rivières",
@@ -1111,8 +934,8 @@
    "type": "ville",
    "ile": "dremora",
    "pos": [
-    901,
-    357
+    887,
+    387
    ],
    "population": "~28 000",
    "climat": "Vallées brumeuses · falaises · forêts sombres",
@@ -1165,8 +988,8 @@
    "type": "ville",
    "ile": "dremora",
    "pos": [
-    961,
-    385
+    994,
+    326
    ],
    "population": "~18 000",
    "climat": "Vallées brumeuses · falaises · forêts sombres",
@@ -1190,8 +1013,8 @@
    "type": "caserne",
    "ile": "dremora",
    "pos": [
-    913,
-    390
+    974,
+    260
    ],
    "population": "~14 000",
    "climat": "Vallées brumeuses · falaises · forêts sombres",
@@ -1215,8 +1038,8 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    869,
-    408
+    887,
+    361
    ],
    "population": "",
    "climat": "Vallées brumeuses · falaises · forêts sombres",
@@ -1240,8 +1063,8 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    862,
-    367
+    874,
+    331
    ],
    "population": "",
    "climat": "Vallées brumeuses · falaises · forêts sombres",
@@ -1265,8 +1088,8 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    842,
-    329
+    850,
+    301
    ],
    "population": "",
    "climat": "Vallées brumeuses · falaises · forêts sombres",
@@ -1290,8 +1113,8 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    890,
-    324
+    900,
+    256
    ],
    "population": "",
    "climat": "Vallées brumeuses · falaises · forêts sombres",
@@ -1315,8 +1138,8 @@
    "type": "lieu-dit",
    "ile": "dremora",
    "pos": [
-    934,
-    306
+    919,
+    321
    ],
    "population": "",
    "climat": "Vallées brumeuses · falaises · forêts sombres",
@@ -1340,8 +1163,8 @@
    "type": "lieu-dit",
    "ile": "dremora",
    "pos": [
-    940,
-    347
+    943,
+    326
    ],
    "population": "",
    "climat": "Vallées brumeuses · falaises · forêts sombres",
@@ -1365,8 +1188,8 @@
    "type": "ville",
    "ile": "dremora",
    "pos": [
-    1222,
-    342
+    1307,
+    1320
    ],
    "population": "~30 000",
    "climat": "Montagnes · contreforts · vallées minérales",
@@ -1419,8 +1242,8 @@
    "type": "ville",
    "ile": "dremora",
    "pos": [
-    1319,
-    387
+    1399,
+    1353
    ],
    "population": "~18 000",
    "climat": "Montagnes · contreforts · vallées minérales",
@@ -1444,8 +1267,8 @@
    "type": "ville",
    "ile": "dremora",
    "pos": [
-    1251,
-    393
+    1387,
+    1429
    ],
    "population": "~12 000",
    "climat": "Montagnes · contreforts · vallées minérales",
@@ -1469,8 +1292,8 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    1202,
-    434
+    1315,
+    1381
    ],
    "population": "",
    "climat": "Montagnes · contreforts · vallées minérales",
@@ -1494,8 +1317,8 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    1175,
-    381
+    1271,
+    1378
    ],
    "population": "",
    "climat": "Montagnes · contreforts · vallées minérales",
@@ -1519,8 +1342,8 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    1114,
-    354
+    1271,
+    1322
    ],
    "population": "",
    "climat": "Montagnes · contreforts · vallées minérales",
@@ -1544,8 +1367,8 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    1165,
-    316
+    1294,
+    1307
    ],
    "population": "",
    "climat": "Montagnes · contreforts · vallées minérales",
@@ -1569,8 +1392,8 @@
    "type": "lieu-dit",
    "ile": "dremora",
    "pos": [
-    1175,
-    258
+    1286,
+    1240
    ],
    "population": "",
    "climat": "Montagnes · contreforts · vallées minérales",
@@ -1594,8 +1417,8 @@
    "type": "lieu-dit",
    "ile": "dremora",
    "pos": [
-    1235,
-    287
+    1340,
+    1273
    ],
    "population": "",
    "climat": "Montagnes · contreforts · vallées minérales",
@@ -1619,8 +1442,8 @@
    "type": "lieu-dit",
    "ile": "dremora",
    "pos": [
-    1302,
-    278
+    1422,
+    1287
    ],
    "population": "",
    "climat": "Montagnes · contreforts · vallées minérales",
@@ -1644,8 +1467,8 @@
    "type": "lieu-dit",
    "ile": "dremora",
    "pos": [
-    1288,
-    335
+    1375,
+    1332
    ],
    "population": "",
    "climat": "Montagnes · contreforts · vallées minérales",
@@ -1669,8 +1492,8 @@
    "type": "ville",
    "ile": "dremora",
    "pos": [
-    1288,
-    679
+    1421,
+    633
    ],
    "population": "~15 000",
    "climat": "Forêts anciennes · clairières sacrées",
@@ -1723,8 +1546,8 @@
    "type": "ville",
    "ile": "dremora",
    "pos": [
-    1391,
-    727
+    1504,
+    694
    ],
    "population": "~9 000",
    "climat": "Forêts anciennes · clairières sacrées",
@@ -1748,8 +1571,8 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    1289,
-    739
+    1412,
+    675
    ],
    "population": "",
    "climat": "Forêts anciennes · clairières sacrées",
@@ -1773,8 +1596,8 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    1187,
-    731
+    1354,
+    671
    ],
    "population": "",
    "climat": "Forêts anciennes · clairières sacrées",
@@ -1798,8 +1621,8 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    1226,
-    650
+    1368,
+    626
    ],
    "population": "",
    "climat": "Forêts anciennes · clairières sacrées",
@@ -1823,8 +1646,8 @@
    "type": "lieu-dit",
    "ile": "dremora",
    "pos": [
-    1285,
-    579
+    1401,
+    577
    ],
    "population": "",
    "climat": "Forêts anciennes · clairières sacrées",
@@ -1848,8 +1671,8 @@
    "type": "lieu-dit",
    "ile": "dremora",
    "pos": [
-    1348,
-    648
+    1483,
+    630
    ],
    "population": "",
    "climat": "Forêts anciennes · clairières sacrées",
@@ -1873,8 +1696,8 @@
    "type": "ville",
    "ile": "dremora",
    "pos": [
-    615,
-    340
+    568,
+    268
    ],
    "population": "",
    "climat": "Vallées · collines boisées · dans la Forêt Infinie (partie drémorienne)",
@@ -1913,8 +1736,8 @@
    "type": "ville",
    "ile": "dremora",
    "pos": [
-    696,
-    378
+    668,
+    323
    ],
    "population": "",
    "climat": "Vallées · collines boisées · dans la Forêt Infinie (partie drémorienne)",
@@ -1938,8 +1761,8 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    635,
-    384
+    580,
+    294
    ],
    "population": "",
    "climat": "Vallées · collines boisées · dans la Forêt Infinie (partie drémorienne)",
@@ -1963,8 +1786,8 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    586,
-    414
+    563,
+    346
    ],
    "population": "",
    "climat": "Vallées · collines boisées · dans la Forêt Infinie (partie drémorienne)",
@@ -1988,8 +1811,8 @@
    "type": "village",
    "ile": "dremora",
    "pos": [
-    568,
-    364
+    560,
+    311
    ],
    "population": "",
    "climat": "Vallées · collines boisées · dans la Forêt Infinie (partie drémorienne)",
@@ -2013,8 +1836,8 @@
    "type": "lieu-dit",
    "ile": "dremora",
    "pos": [
-    524,
-    328
+    467,
+    273
    ],
    "population": "",
    "climat": "Vallées · collines boisées · dans la Forêt Infinie (partie drémorienne)",
@@ -2038,8 +1861,8 @@
    "type": "lieu-dit",
    "ile": "dremora",
    "pos": [
-    578,
-    305
+    516,
+    244
    ],
    "population": "",
    "climat": "Vallées · collines boisées · dans la Forêt Infinie (partie drémorienne)",
@@ -2063,8 +1886,8 @@
    "type": "lieu-dit",
    "ile": "dremora",
    "pos": [
-    613,
-    262
+    571,
+    190
    ],
    "population": "",
    "climat": "Vallées · collines boisées · dans la Forêt Infinie (partie drémorienne)",
@@ -2088,8 +1911,8 @@
    "type": "lieu-dit",
    "ile": "dremora",
    "pos": [
-    650,
-    303
+    595,
+    281
    ],
    "population": "",
    "climat": "Vallées · collines boisées · dans la Forêt Infinie (partie drémorienne)",
@@ -2113,8 +1936,8 @@
    "type": "lieu-dit",
    "ile": "dremora",
    "pos": [
-    705,
-    325
+    641,
+    287
    ],
    "population": "",
    "climat": "Vallées · collines boisées · dans la Forêt Infinie (partie drémorienne)",
@@ -2138,8 +1961,8 @@
    "type": "port",
    "ile": "dremora",
    "pos": [
-    1180,
-    1090
+    1361,
+    1087
    ],
    "population": "",
    "climat": "",
@@ -2163,8 +1986,8 @@
    "type": "ville",
    "ile": "lituania",
    "pos": [
-    1797,
-    1160
+    1677,
+    1092
    ],
    "population": "~40 000",
    "climat": "",
@@ -2222,8 +2045,8 @@
    "type": "port",
    "ile": "lituania",
    "pos": [
-    1831,
-    1176
+    1793,
+    1161
    ],
    "population": "~22 000",
    "climat": "",
@@ -2247,8 +2070,8 @@
    "type": "ville",
    "ile": "lituania",
    "pos": [
-    1804,
-    1179
+    1770,
+    1135
    ],
    "population": "~16 000",
    "climat": "",
@@ -2272,8 +2095,8 @@
    "type": "village",
    "ile": "lituania",
    "pos": [
-    1778,
-    1189
+    1707,
+    1111
    ],
    "population": "",
    "climat": "",
@@ -2297,8 +2120,8 @@
    "type": "village",
    "ile": "lituania",
    "pos": [
-    1775,
-    1166
+    1739,
+    1087
    ],
    "population": "",
    "climat": "",
@@ -2322,8 +2145,8 @@
    "type": "village",
    "ile": "lituania",
    "pos": [
-    1763,
-    1144
+    1723,
+    1080
    ],
    "population": "",
    "climat": "",
@@ -2347,8 +2170,8 @@
    "type": "village",
    "ile": "lituania",
    "pos": [
-    1790,
-    1141
+    1768,
+    1091
    ],
    "population": "",
    "climat": "",
@@ -2372,8 +2195,8 @@
    "type": "lieu-dit",
    "ile": "lituania",
    "pos": [
-    1816,
-    1131
+    1789,
+    1120
    ],
    "population": "",
    "climat": "",
@@ -2397,8 +2220,8 @@
    "type": "lieu-dit",
    "ile": "lituania",
    "pos": [
-    1819,
-    1154
+    1750,
+    1103
    ],
    "population": "",
    "climat": "",
@@ -2422,8 +2245,8 @@
    "type": "ville",
    "ile": "lituania",
    "pos": [
-    1664,
-    1183
+    1565,
+    1199
    ],
    "population": "~25 000",
    "climat": "",
@@ -2469,8 +2292,8 @@
    "type": "ville",
    "ile": "lituania",
    "pos": [
-    1709,
-    1204
+    1624,
+    1135
    ],
    "population": "~15 000",
    "climat": "",
@@ -2494,8 +2317,8 @@
    "type": "village",
    "ile": "lituania",
    "pos": [
-    1665,
-    1210
+    1533,
+    1222
    ],
    "population": "",
    "climat": "",
@@ -2519,8 +2342,8 @@
    "type": "village",
    "ile": "lituania",
    "pos": [
-    1620,
-    1206
+    1505,
+    1207
    ],
    "population": "",
    "climat": "",
@@ -2544,8 +2367,8 @@
    "type": "village",
    "ile": "lituania",
    "pos": [
-    1637,
-    1171
+    1519,
+    1174
    ],
    "population": "",
    "climat": "",
@@ -2569,8 +2392,8 @@
    "type": "village",
    "ile": "lituania",
    "pos": [
-    1663,
-    1139
+    1533,
+    1135
    ],
    "population": "",
    "climat": "",
@@ -2594,8 +2417,8 @@
    "type": "lieu-dit",
    "ile": "lituania",
    "pos": [
-    1691,
-    1170
+    1577,
+    1131
    ],
    "population": "",
    "climat": "",
@@ -2619,8 +2442,8 @@
    "type": "ville",
    "ile": "lituania",
    "pos": [
-    1802,
-    1256
+    1702,
+    1286
    ],
    "population": "~30 000",
    "climat": "",
@@ -2682,8 +2505,8 @@
    "type": "port",
    "ile": "lituania",
    "pos": [
-    1898,
-    1288
+    1619,
+    1265
    ],
    "population": "~18 000",
    "climat": "",
@@ -2707,8 +2530,8 @@
    "type": "village",
    "ile": "lituania",
    "pos": [
-    1835,
-    1238
+    1724,
+    1275
    ],
    "population": "",
    "climat": "",
@@ -2732,8 +2555,8 @@
    "type": "village",
    "ile": "lituania",
    "pos": [
-    1722,
-    1270
+    1660,
+    1312
    ],
    "population": "",
    "climat": "",
@@ -2757,8 +2580,8 @@
    "type": "village",
    "ile": "lituania",
    "pos": [
-    1895,
-    1221
+    1772,
+    1291
    ],
    "population": "",
    "climat": "",
@@ -2782,8 +2605,8 @@
    "type": "village",
    "ile": "lituania",
    "pos": [
-    1696,
-    1331
+    1684,
+    1347
    ],
    "population": "",
    "climat": "",
@@ -2807,8 +2630,8 @@
    "type": "lieu-dit",
    "ile": "lituania",
    "pos": [
-    1796,
-    1305
+    1720,
+    1310
    ],
    "population": "",
    "climat": "",
@@ -2832,8 +2655,8 @@
    "type": "lieu-dit",
    "ile": "ile-volcanique",
    "pos": [
-    1507,
-    1359
+    1903,
+    1226
    ],
    "population": "Aucune population civile",
    "climat": "",
@@ -2860,16 +2683,16 @@
    "type": "route",
    "points": [
     [
-     888,
-     660
+     989,
+     830
     ],
     [
-     926,
-     835
+     939,
+     902
     ],
     [
-     1005,
-     995
+     988,
+     1054
     ]
    ]
   },
@@ -2880,16 +2703,16 @@
    "type": "route",
    "points": [
     [
-     1005,
-     995
+     988,
+     1054
     ],
     [
-     956,
-     965
+     969,
+     1035
     ],
     [
-     902,
-     948
+     880,
+     924
     ]
    ]
   },
@@ -2900,16 +2723,16 @@
    "type": "route",
    "points": [
     [
-     888,
-     660
+     989,
+     830
     ],
     [
-     717,
-     619
+     740,
+     686
     ],
     [
-     541,
-     619
+     559,
+     623
     ]
    ]
   },
@@ -2920,16 +2743,16 @@
    "type": "route",
    "points": [
     [
-     888,
-     660
+     989,
+     830
     ],
     [
-     913,
-     509
+     1004,
+     482
     ],
     [
-     901,
-     357
+     887,
+     387
     ]
    ]
   },
@@ -2940,16 +2763,16 @@
    "type": "montagne",
    "points": [
     [
-     888,
-     660
+     989,
+     830
     ],
     [
-     1074,
-     521
+     1103,
+     960
     ],
     [
-     1222,
-     342
+     1307,
+     1320
     ]
    ]
   },
@@ -2960,16 +2783,16 @@
    "type": "route",
    "points": [
     [
-     888,
-     660
+     989,
+     830
     ],
     [
-     1087,
-     694
+     1237,
+     699
     ],
     [
-     1288,
-     679
+     1421,
+     633
     ]
    ]
   },
@@ -2980,16 +2803,16 @@
    "type": "route",
    "points": [
     [
-     888,
-     660
+     989,
+     830
     ],
     [
-     771,
-     484
+     786,
+     477
     ],
     [
-     615,
-     340
+     568,
+     268
     ]
    ]
   },
@@ -3000,16 +2823,16 @@
    "type": "route",
    "points": [
     [
-     888,
-     660
+     989,
+     830
     ],
     [
-     1008,
-     893
+     1050,
+     920
     ],
     [
-     1180,
-     1090
+     1361,
+     1087
     ]
    ]
   },
@@ -3020,16 +2843,16 @@
    "type": "route",
    "points": [
     [
-     902,
-     948
+     880,
+     924
     ],
     [
-     741,
-     762
+     750,
+     870
     ],
     [
-     541,
-     619
+     559,
+     623
     ]
    ]
   },
@@ -3040,16 +2863,16 @@
    "type": "route",
    "points": [
     [
-     902,
-     948
+     880,
+     924
     ],
     [
-     937,
-     652
+     1054,
+     784
     ],
     [
-     901,
-     357
+     887,
+     387
     ]
    ]
   },
@@ -3060,16 +2883,16 @@
    "type": "route",
    "points": [
     [
-     541,
-     619
+     559,
+     623
     ],
     [
-     737,
-     510
+     746,
+     503
     ],
     [
-     901,
-     357
+     887,
+     387
     ]
    ]
   },
@@ -3080,16 +2903,16 @@
    "type": "route",
    "points": [
     [
-     902,
-     948
+     880,
+     924
     ],
     [
-     951,
-     978
+     971,
+     1063
     ],
     [
-     1005,
-     995
+     988,
+     1054
     ]
    ]
   },
@@ -3100,16 +2923,16 @@
    "type": "route",
    "points": [
     [
-     902,
-     948
+     880,
+     924
     ],
     [
-     916,
-     976
+     930,
+     1010
     ],
     [
-     936,
-     1000
+     975,
+     1098
     ]
    ]
   },
@@ -3120,16 +2943,16 @@
    "type": "piste",
    "points": [
     [
-     902,
-     948
+     880,
+     924
     ],
     [
-     892,
-     997
+     916,
+     1017
     ],
     [
-     894,
-     1047
+     911,
+     983
     ]
    ]
   },
@@ -3140,16 +2963,16 @@
    "type": "piste",
    "points": [
     [
-     902,
-     948
+     880,
+     924
     ],
     [
-     878,
-     969
+     882,
+     975
     ],
     [
-     860,
-     995
+     889,
+     1020
     ]
    ]
   },
@@ -3160,16 +2983,16 @@
    "type": "route",
    "points": [
     [
-     902,
-     948
+     880,
+     924
     ],
     [
-     845,
-     958
+     856,
+     992
     ],
     [
-     793,
-     982
+     819,
+     1029
     ]
    ]
   },
@@ -3180,16 +3003,16 @@
    "type": "piste",
    "points": [
     [
-     902,
-     948
+     880,
+     924
     ],
     [
-     869,
-     937
+     854,
+     953
     ],
     [
-     834,
-     935
+     839,
+     979
     ]
    ]
   },
@@ -3200,16 +3023,16 @@
    "type": "route",
    "points": [
     [
-     541,
-     619
+     559,
+     623
     ],
     [
-     582,
-     644
+     501,
+     718
     ],
     [
-     628,
-     659
+     591,
+     751
     ]
    ]
   },
@@ -3220,16 +3043,16 @@
    "type": "route",
    "points": [
     [
-     541,
-     619
+     559,
+     623
     ],
     [
-     549,
-     644
+     501,
+     688
     ],
     [
-     563,
-     666
+     443,
+     752
     ]
    ]
   },
@@ -3240,16 +3063,16 @@
    "type": "piste",
    "points": [
     [
-     541,
-     619
+     559,
+     623
     ],
     [
-     521,
-     657
+     495,
+     671
     ],
     [
-     510,
-     699
+     526,
+     659
     ]
    ]
   },
@@ -3260,15 +3083,15 @@
    "type": "piste",
    "points": [
     [
-     541,
-     619
+     559,
+     623
     ],
     [
      514,
-     629
+     633
     ],
     [
-     490,
+     479,
      645
     ]
    ]
@@ -3280,16 +3103,16 @@
    "type": "piste",
    "points": [
     [
-     541,
-     619
+     559,
+     623
     ],
     [
-     493,
+     476,
      607
     ],
     [
-     443,
-     606
+     437,
+     615
     ]
    ]
   },
@@ -3300,16 +3123,16 @@
    "type": "piste",
    "points": [
     [
-     541,
-     619
+     559,
+     623
     ],
     [
      524,
-     598
+     591
     ],
     [
-     502,
-     581
+     468,
+     577
     ]
    ]
   },
@@ -3320,16 +3143,16 @@
    "type": "route",
    "points": [
     [
-     901,
-     357
+     887,
+     387
     ],
     [
-     929,
-     375
+     963,
+     300
     ],
     [
-     961,
-     385
+     994,
+     326
     ]
    ]
   },
@@ -3340,16 +3163,16 @@
    "type": "route",
    "points": [
     [
-     901,
-     357
+     887,
+     387
     ],
     [
-     905,
-     374
+     925,
+     333
     ],
     [
-     913,
-     390
+     974,
+     260
     ]
    ]
   },
@@ -3360,16 +3183,16 @@
    "type": "piste",
    "points": [
     [
-     901,
-     357
+     887,
+     387
     ],
     [
-     882,
-     381
+     899,
+     339
     ],
     [
-     869,
-     408
+     887,
+     361
     ]
    ]
   },
@@ -3380,16 +3203,16 @@
    "type": "piste",
    "points": [
     [
-     901,
-     357
+     887,
+     387
     ],
     [
      881,
-     360
+     353
     ],
     [
-     862,
-     367
+     874,
+     331
     ]
    ]
   },
@@ -3400,16 +3223,16 @@
    "type": "piste",
    "points": [
     [
-     901,
-     357
+     887,
+     387
     ],
     [
-     873,
-     339
+     880,
+     300
     ],
     [
-     842,
-     329
+     850,
+     301
     ]
    ]
   },
@@ -3420,16 +3243,16 @@
    "type": "route",
    "points": [
     [
-     901,
-     357
-    ],
-    [
-     897,
-     340
+     887,
+     387
     ],
     [
      890,
-     324
+     333
+    ],
+    [
+     900,
+     256
     ]
    ]
   },
@@ -3440,16 +3263,16 @@
    "type": "montagne",
    "points": [
     [
-     1222,
-     342
+     1307,
+     1320
     ],
     [
-     1268,
-     370
+     1371,
+     1378
     ],
     [
-     1319,
-     387
+     1399,
+     1353
     ]
    ]
   },
@@ -3460,16 +3283,16 @@
    "type": "route",
    "points": [
     [
-     1222,
-     342
+     1307,
+     1320
     ],
     [
-     1233,
-     369
+     1341,
+     1378
     ],
     [
-     1251,
-     393
+     1387,
+     1429
     ]
    ]
   },
@@ -3480,16 +3303,16 @@
    "type": "montagne",
    "points": [
     [
-     1222,
-     342
+     1307,
+     1320
     ],
     [
-     1206,
-     387
+     1317,
+     1394
     ],
     [
-     1202,
-     434
+     1315,
+     1381
     ]
    ]
   },
@@ -3500,16 +3323,16 @@
    "type": "piste",
    "points": [
     [
-     1222,
-     342
+     1307,
+     1320
     ],
     [
-     1196,
-     359
+     1291,
+     1356
     ],
     [
-     1175,
-     381
+     1271,
+     1378
     ]
    ]
   },
@@ -3520,16 +3343,16 @@
    "type": "piste",
    "points": [
     [
-     1222,
-     342
+     1307,
+     1320
     ],
     [
-     1167,
-     342
+     1282,
+     1342
     ],
     [
-     1114,
-     354
+     1271,
+     1322
     ]
    ]
   },
@@ -3540,16 +3363,16 @@
    "type": "piste",
    "points": [
     [
-     1222,
-     342
+     1307,
+     1320
     ],
     [
-     1195,
-     326
+     1293,
+     1313
     ],
     [
-     1165,
-     316
+     1294,
+     1307
     ]
    ]
   },
@@ -3560,16 +3383,16 @@
    "type": "piste",
    "points": [
     [
-     1288,
-     679
+     1421,
+     633
     ],
     [
-     1337,
-     709
+     1459,
+     664
     ],
     [
-     1391,
-     727
+     1504,
+     694
     ]
    ]
   },
@@ -3580,16 +3403,16 @@
    "type": "piste",
    "points": [
     [
-     1288,
-     679
+     1421,
+     633
     ],
     [
-     1285,
-     709
+     1414,
+     652
     ],
     [
-     1289,
-     739
+     1412,
+     675
     ]
    ]
   },
@@ -3600,16 +3423,16 @@
    "type": "piste",
    "points": [
     [
-     1288,
-     679
+     1421,
+     633
     ],
     [
-     1234,
-     699
+     1382,
+     647
     ],
     [
-     1187,
-     731
+     1354,
+     671
     ]
    ]
   },
@@ -3620,16 +3443,16 @@
    "type": "piste",
    "points": [
     [
-     1288,
-     679
+     1421,
+     633
     ],
     [
-     1259,
-     661
+     1396,
+     626
     ],
     [
-     1226,
-     650
+     1368,
+     626
     ]
    ]
   },
@@ -3640,16 +3463,16 @@
    "type": "piste",
    "points": [
     [
-     615,
-     340
+     568,
+     268
     ],
     [
-     653,
-     364
+     598,
+     291
     ],
     [
-     696,
-     378
+     668,
+     323
     ]
    ]
   },
@@ -3660,16 +3483,16 @@
    "type": "piste",
    "points": [
     [
-     615,
-     340
+     568,
+     268
     ],
     [
-     622,
-     363
+     574,
+     280
     ],
     [
-     635,
-     384
+     580,
+     294
     ]
    ]
   },
@@ -3680,16 +3503,16 @@
    "type": "piste",
    "points": [
     [
-     615,
-     340
+     568,
+     268
     ],
     [
-     596,
-     375
+     570,
+     300
     ],
     [
-     586,
-     414
+     563,
+     346
     ]
    ]
   },
@@ -3700,16 +3523,16 @@
    "type": "piste",
    "points": [
     [
-     615,
-     340
-    ],
-    [
-     590,
-     349
-    ],
-    [
      568,
-     364
+     268
+    ],
+    [
+     560,
+     282
+    ],
+    [
+     560,
+     311
     ]
    ]
   },
@@ -3720,16 +3543,16 @@
    "type": "route",
    "points": [
     [
-     1797,
-     1160
+     1677,
+     1092
     ],
     [
-     1794,
-     1208
+     1736,
+     1175
     ],
     [
-     1802,
-     1256
+     1702,
+     1286
     ]
    ]
   },
@@ -3740,16 +3563,16 @@
    "type": "route",
    "points": [
     [
-     1797,
-     1160
+     1677,
+     1092
     ],
     [
-     1729,
-     1164
+     1657,
+     1071
     ],
     [
-     1664,
-     1183
+     1565,
+     1199
     ]
    ]
   },
@@ -3760,16 +3583,16 @@
    "type": "route",
    "points": [
     [
-     1664,
-     1183
+     1565,
+     1199
     ],
     [
-     1729,
-     1228
+     1652,
+     1189
     ],
     [
-     1802,
-     1256
+     1702,
+     1286
     ]
    ]
   },
@@ -3780,16 +3603,16 @@
    "type": "route",
    "points": [
     [
-     1797,
-     1160
+     1677,
+     1092
     ],
     [
-     1813,
-     1170
+     1751,
+     1125
     ],
     [
-     1831,
-     1176
+     1793,
+     1161
     ]
    ]
   },
@@ -3800,16 +3623,16 @@
    "type": "route",
    "points": [
     [
-     1797,
-     1160
+     1677,
+     1092
     ],
     [
-     1799,
-     1170
+     1715,
+     1111
     ],
     [
-     1804,
-     1179
+     1770,
+     1135
     ]
    ]
   },
@@ -3820,16 +3643,16 @@
    "type": "piste",
    "points": [
     [
-     1797,
-     1160
+     1677,
+     1092
     ],
     [
-     1786,
-     1173
+     1720,
+     1103
     ],
     [
-     1778,
-     1189
+     1707,
+     1111
     ]
    ]
   },
@@ -3840,16 +3663,16 @@
    "type": "piste",
    "points": [
     [
-     1797,
-     1160
+     1677,
+     1092
     ],
     [
-     1786,
-     1162
+     1711,
+     1089
     ],
     [
-     1775,
-     1166
+     1739,
+     1087
     ]
    ]
   },
@@ -3860,16 +3683,16 @@
    "type": "piste",
    "points": [
     [
-     1797,
-     1160
+     1677,
+     1092
     ],
     [
-     1781,
-     1150
+     1750,
+     1071
     ],
     [
-     1763,
-     1144
+     1723,
+     1080
     ]
    ]
   },
@@ -3880,16 +3703,16 @@
    "type": "route",
    "points": [
     [
-     1797,
-     1160
+     1677,
+     1092
     ],
     [
-     1795,
-     1150
+     1725,
+     1082
     ],
     [
-     1790,
-     1141
+     1768,
+     1091
     ]
    ]
   },
@@ -3900,16 +3723,16 @@
    "type": "route",
    "points": [
     [
-     1802,
-     1256
+     1702,
+     1286
     ],
     [
-     1849,
-     1276
+     1674,
+     1289
     ],
     [
-     1898,
-     1288
+     1619,
+     1265
     ]
    ]
   },
@@ -3920,16 +3743,16 @@
    "type": "piste",
    "points": [
     [
-     1802,
-     1256
+     1702,
+     1286
     ],
     [
-     1820,
-     1251
+     1707,
+     1284
     ],
     [
-     1835,
-     1238
+     1724,
+     1275
     ]
    ]
   },
@@ -3940,16 +3763,16 @@
    "type": "piste",
    "points": [
     [
-     1802,
-     1256
+     1702,
+     1286
     ],
     [
-     1761,
-     1259
+     1689,
+     1276
     ],
     [
-     1722,
-     1270
+     1660,
+     1312
     ]
    ]
   },
@@ -3960,16 +3783,16 @@
    "type": "piste",
    "points": [
     [
-     1802,
-     1256
+     1702,
+     1286
     ],
     [
-     1850,
-     1242
+     1719,
+     1283
     ],
     [
-     1895,
-     1221
+     1772,
+     1291
     ]
    ]
   },
@@ -3980,16 +3803,16 @@
    "type": "piste",
    "points": [
     [
-     1802,
-     1256
+     1702,
+     1286
     ],
     [
-     1747,
-     1290
+     1694,
+     1332
     ],
     [
-     1696,
-     1331
+     1684,
+     1347
     ]
    ]
   },
@@ -4000,16 +3823,16 @@
    "type": "maritime",
    "points": [
     [
-     1180,
-     1090
+     1361,
+     1087
     ],
     [
-     1400,
-     1180
+     1468,
+     1245
     ],
     [
-     1797,
-     1160
+     1677,
+     1092
     ]
    ]
   },
@@ -4020,16 +3843,16 @@
    "type": "cotier",
    "points": [
     [
-     1831,
-     1176
+     1793,
+     1161
     ],
     [
-     1580,
-     1330
+     1782,
+     1272
     ],
     [
-     1507,
-     1359
+     1903,
+     1226
     ]
    ]
   },
@@ -4040,16 +3863,16 @@
    "type": "piste",
    "points": [
     [
-     1664,
-     1183
+     1565,
+     1199
     ],
     [
-     1685,
-     1196
+     1577,
+     1174
     ],
     [
-     1709,
-     1204
+     1624,
+     1135
     ]
    ]
   },
@@ -4060,16 +3883,16 @@
    "type": "piste",
    "points": [
     [
-     1664,
-     1183
+     1565,
+     1199
     ],
     [
-     1663,
-     1197
+     1547,
+     1212
     ],
     [
-     1665,
-     1210
+     1533,
+     1222
     ]
    ]
   },
@@ -4080,16 +3903,16 @@
    "type": "piste",
    "points": [
     [
-     1664,
-     1183
+     1565,
+     1199
     ],
     [
-     1641,
-     1192
+     1523,
+     1205
     ],
     [
-     1620,
-     1206
+     1505,
+     1207
     ]
    ]
   },
@@ -4100,16 +3923,16 @@
    "type": "piste",
    "points": [
     [
-     1664,
-     1183
+     1565,
+     1199
     ],
     [
-     1651,
-     1175
+     1542,
+     1188
     ],
     [
-     1637,
-     1171
+     1519,
+     1174
     ]
    ]
   },
@@ -4120,16 +3943,16 @@
    "type": "piste",
    "points": [
     [
-     1664,
-     1183
+     1565,
+     1199
     ],
     [
-     1666,
-     1161
+     1550,
+     1162
     ],
     [
-     1663,
-     1139
+     1533,
+     1135
     ]
    ]
   },
@@ -4140,16 +3963,16 @@
    "type": "piste",
    "points": [
     [
-     902,
-     948
+     880,
+     924
     ],
     [
-     865,
-     908
+     846,
+     963
     ],
     [
-     820,
-     877
+     814,
+     920
     ]
    ]
   },
@@ -4160,16 +3983,16 @@
    "type": "piste",
    "points": [
     [
-     902,
-     948
+     880,
+     924
     ],
     [
-     928,
-     904
+     925,
+     946
     ],
     [
-     943,
-     855
+     957,
+     900
     ]
    ]
   },
@@ -4180,16 +4003,16 @@
    "type": "piste",
    "points": [
     [
-     902,
-     948
+     880,
+     924
     ],
     [
-     932,
-     933
+     929,
+     954
     ],
     [
-     958,
-     912
+     980,
+     956
     ]
    ]
   },
@@ -4200,16 +4023,16 @@
    "type": "piste",
    "points": [
     [
-     793,
-     982
+     819,
+     1029
     ],
     [
-     846,
-     942
+     848,
+     977
     ],
     [
-     887,
-     890
+     865,
+     976
     ]
    ]
   },
@@ -4220,16 +4043,16 @@
    "type": "piste",
    "points": [
     [
-     541,
-     619
+     559,
+     623
     ],
     [
-     545,
-     577
+     523,
+     573
     ],
     [
-     539,
-     535
+     513,
+     541
     ]
    ]
   },
@@ -4240,16 +4063,16 @@
    "type": "piste",
    "points": [
     [
-     502,
-     581
+     468,
+     577
     ],
     [
-     540,
-     585
+     528,
+     580
     ],
     [
-     578,
-     579
+     525,
+     578
     ]
    ]
   },
@@ -4260,16 +4083,16 @@
    "type": "piste",
    "points": [
     [
-     628,
-     659
+     591,
+     751
     ],
     [
-     636,
-     631
+     611,
+     686
     ],
     [
-     638,
-     602
+     612,
+     615
     ]
    ]
   },
@@ -4280,16 +4103,16 @@
    "type": "piste",
    "points": [
     [
-     901,
-     357
+     887,
+     387
     ],
     [
-     921,
-     333
+     913,
+     329
     ],
     [
-     934,
-     306
+     919,
+     321
     ]
    ]
   },
@@ -4300,16 +4123,16 @@
    "type": "piste",
    "points": [
     [
-     901,
-     357
+     887,
+     387
     ],
     [
-     921,
-     354
+     920,
+     349
     ],
     [
-     940,
-     347
+     943,
+     326
     ]
    ]
   },
@@ -4320,16 +4143,16 @@
    "type": "piste",
    "points": [
     [
-     1222,
-     342
+     1307,
+     1320
     ],
     [
-     1204,
-     297
+     1300,
+     1286
     ],
     [
-     1175,
-     258
+     1286,
+     1240
     ]
    ]
   },
@@ -4340,16 +4163,16 @@
    "type": "piste",
    "points": [
     [
-     1222,
-     342
+     1307,
+     1320
     ],
     [
-     1232,
-     315
+     1319,
+     1293
     ],
     [
-     1235,
-     287
+     1340,
+     1273
     ]
    ]
   },
@@ -4360,16 +4183,16 @@
    "type": "piste",
    "points": [
     [
-     1319,
-     387
+     1399,
+     1353
     ],
     [
-     1317,
-     331
+     1394,
+     1324
     ],
     [
-     1302,
-     278
+     1422,
+     1287
     ]
    ]
   },
@@ -4380,16 +4203,16 @@
    "type": "montagne",
    "points": [
     [
-     1222,
-     342
+     1307,
+     1320
     ],
     [
-     1255,
-     342
+     1346,
+     1332
     ],
     [
-     1288,
-     335
+     1375,
+     1332
     ]
    ]
   },
@@ -4400,16 +4223,16 @@
    "type": "piste",
    "points": [
     [
-     1288,
-     679
+     1421,
+     633
     ],
     [
-     1292,
-     629
+     1422,
+     608
     ],
     [
-     1285,
-     579
+     1401,
+     577
     ]
    ]
   },
@@ -4420,16 +4243,16 @@
    "type": "piste",
    "points": [
     [
-     1391,
-     727
+     1504,
+     694
     ],
     [
-     1374,
-     685
+     1500,
+     659
     ],
     [
-     1348,
-     648
+     1483,
+     630
     ]
    ]
   },
@@ -4440,16 +4263,16 @@
    "type": "piste",
    "points": [
     [
-     615,
-     340
+     568,
+     268
     ],
     [
-     570,
-     329
+     526,
+     271
     ],
     [
-     524,
-     328
+     467,
+     273
     ]
    ]
   },
@@ -4460,16 +4283,16 @@
    "type": "piste",
    "points": [
     [
-     524,
-     328
+     467,
+     273
     ],
     [
-     552,
-     320
+     497,
+     262
     ],
     [
-     578,
-     305
+     516,
+     244
     ]
    ]
   },
@@ -4480,16 +4303,16 @@
    "type": "piste",
    "points": [
     [
-     615,
-     340
+     568,
+     268
     ],
     [
-     619,
-     301
+     567,
+     252
     ],
     [
-     613,
-     262
+     571,
+     190
     ]
    ]
   },
@@ -4500,16 +4323,16 @@
    "type": "piste",
    "points": [
     [
-     586,
-     414
+     563,
+     346
     ],
     [
-     625,
-     362
+     575,
+     280
     ],
     [
-     650,
-     303
+     595,
+     281
     ]
    ]
   },
@@ -4520,16 +4343,16 @@
    "type": "piste",
    "points": [
     [
-     568,
-     364
+     560,
+     311
     ],
     [
-     639,
-     353
+     584,
+     281
     ],
     [
-     705,
-     325
+     641,
+     287
     ]
    ]
   },
@@ -4540,16 +4363,16 @@
    "type": "piste",
    "points": [
     [
-     1831,
-     1176
+     1793,
+     1161
     ],
     [
-     1826,
-     1153
+     1770,
+     1114
     ],
     [
-     1816,
-     1131
+     1789,
+     1120
     ]
    ]
   },
@@ -4560,16 +4383,16 @@
    "type": "piste",
    "points": [
     [
-     1797,
-     1160
+     1677,
+     1092
     ],
     [
-     1808,
-     1158
+     1710,
+     1098
     ],
     [
-     1819,
-     1154
+     1750,
+     1103
     ]
    ]
   },
@@ -4580,16 +4403,16 @@
    "type": "piste",
    "points": [
     [
-     1802,
-     1256
+     1702,
+     1286
     ],
     [
-     1795,
-     1280
+     1707,
+     1303
     ],
     [
-     1796,
-     1305
+     1720,
+     1310
     ]
    ]
   },
@@ -4600,16 +4423,16 @@
    "type": "piste",
    "points": [
     [
-     1664,
-     1183
+     1565,
+     1199
     ],
     [
-     1678,
-     1178
+     1572,
+     1169
     ],
     [
-     1691,
-     1170
+     1577,
+     1131
     ]
    ]
   },
@@ -4620,16 +4443,16 @@
    "type": "maritime",
    "points": [
     [
-     1180,
-     1090
+     1361,
+     1087
     ],
     [
-     1450,
-     1250
+     1570,
+     1238
     ],
     [
-     1898,
-     1288
+     1619,
+     1265
     ]
    ]
   }
@@ -4638,8 +4461,8 @@
   {
    "texte": "Mer de Myrn",
    "pos": [
-    1300,
-    1400
+    1511,
+    1378
    ],
    "taille": 17,
    "angle": 0,
@@ -5207,43 +5030,43 @@
    "couleur": "#4f6b3d",
    "bord": "#33482a",
    "label": [
-    615,
-    234
+    574,
+    154
    ],
    "taille": 19,
    "note": "Kitsune · partie drémorienne de la Forêt Infinie, qui s'étend au-delà · Dryades et géants",
    "poly": [
     [
-     430,
-     300
+     360,
+     245
     ],
     [
-     560,
-     215
+     501,
+     122
     ],
     [
-     760,
-     175
+     725,
+     128
     ],
     [
-     830,
-     290
+     828,
+     248
     ],
     [
-     790,
-     430
+     794,
+     411
     ],
     [
-     640,
-     470
+     607,
+     411
     ],
     [
-     500,
-     440
+     481,
+     424
     ],
     [
-     410,
-     400
+     370,
+     382
     ]
    ]
   },
@@ -5254,43 +5077,43 @@
    "couleur": "#b5ac99",
    "bord": "#7d7462",
    "label": [
-    1222,
-    232
+    1364,
+    1197
    ],
    "taille": 20,
    "note": "Nains bannis de Hautecime · montagnes et forges",
    "poly": [
     [
-     990,
-     160
+     1029,
+     1087
     ],
     [
-     1210,
-     185
+     1399,
+     1098
     ],
     [
-     1380,
-     255
+     1466,
+     1224
     ],
     [
-     1480,
-     370
+     1652,
+     1219
     ],
     [
-     1420,
-     500
+     1824,
+     1275
     ],
     [
-     1230,
-     520
+     1435,
+     1380
     ],
     [
-     1060,
-     450
+     1213,
+     1322
     ],
     [
-     1010,
-     300
+     1137,
+     1185
     ]
    ]
   },
@@ -5301,43 +5124,43 @@
    "couleur": "#a99cb8",
    "bord": "#6d5f80",
    "label": [
-    901,
-    236
+    887,
+    219
    ],
    "taille": 19,
    "note": "Vampires · vallées brumeuses · le Château Premier",
    "poly": [
     [
-     760,
-     175
+     725,
+     128
     ],
     [
-     990,
-     160
+     954,
+     211
     ],
     [
-     1010,
-     300
+     992,
+     352
     ],
     [
-     1060,
-     450
+     1130,
+     438
     ],
     [
-     950,
-     540
+     1061,
+     546
     ],
     [
-     820,
-     510
+     865,
+     523
     ],
     [
-     790,
-     430
+     794,
+     411
     ],
     [
-     830,
-     290
+     828,
+     248
     ]
    ]
   },
@@ -5348,43 +5171,43 @@
    "couleur": "#8fa876",
    "bord": "#5c7048",
    "label": [
-    541,
-    492
+    518,
+    483
    ],
    "taille": 20,
    "note": "Garous · forêts profondes · Khal Drotak, la clairière neutre",
    "poly": [
     [
-     410,
-     400
+     370,
+     382
     ],
     [
-     500,
-     440
+     481,
+     424
     ],
     [
-     640,
-     470
+     607,
+     411
     ],
     [
-     700,
-     600
+     712,
+     640
     ],
     [
-     680,
-     780
+     668,
+     866
     ],
     [
-     560,
-     860
+     594,
+     829
     ],
     [
-     440,
-     800
+     528,
+     699
     ],
     [
-     400,
-     600
+     408,
+     603
     ]
    ]
   },
@@ -5395,43 +5218,43 @@
    "couleur": "#e0cfa8",
    "bord": "#a08b52",
    "label": [
-    888,
-    566
+    985,
+    631
    ],
    "taille": 22,
    "note": "La capitale mixte · siège de la Table Ronde",
    "poly": [
     [
-     700,
-     600
+     712,
+     640
     ],
     [
-     820,
-     510
+     865,
+     523
     ],
     [
-     950,
-     540
+     1061,
+     546
     ],
     [
-     1080,
-     580
+     1212,
+     591
     ],
     [
-     1090,
-     720
+     1239,
+     716
     ],
     [
-     960,
-     790
+     1017,
+     856
     ],
     [
-     820,
-     760
+     850,
+     889
     ],
     [
-     680,
-     780
+     668,
+     866
     ]
    ]
   },
@@ -5442,43 +5265,43 @@
    "couleur": "#9dbb7f",
    "bord": "#5f7d49",
    "label": [
-    1288,
-    576
+    1403,
+    575
    ],
    "taille": 20,
    "note": "Elfes · forêts anciennes · ils prient vers la Forêt Infinie",
    "poly": [
     [
-     1080,
-     580
+     1212,
+     591
     ],
     [
-     1230,
-     520
+     1329,
+     534
     ],
     [
-     1420,
-     500
+     1526,
+     539
     ],
     [
-     1500,
-     600
+     1622,
+     626
     ],
     [
-     1470,
-     800
+     1560,
+     783
     ],
     [
-     1330,
-     880
+     1451,
+     833
     ],
     [
-     1180,
-     830
+     1326,
+     767
     ],
     [
-     1090,
-     720
+     1239,
+     716
     ]
    ]
   },
@@ -5489,55 +5312,55 @@
    "couleur": "#c9ba8c",
    "bord": "#8f8259",
    "label": [
-    902,
-    840
+    903,
+    926
    ],
    "taille": 20,
    "note": "Humains · plaines et cités de pierre noire",
    "poly": [
     [
-     560,
-     860
+     594,
+     829
     ],
     [
-     680,
-     780
+     668,
+     866
     ],
     [
-     820,
-     760
+     850,
+     889
     ],
     [
-     960,
-     790
+     1017,
+     856
     ],
     [
-     1180,
-     830
+     1326,
+     767
     ],
     [
-     1330,
-     880
+     1451,
+     833
     ],
     [
-     1250,
-     1105
+     1398,
+     1154
     ],
     [
-     1060,
-     1160
+     1169,
+     1174
     ],
     [
-     860,
-     1155
+     904,
+     1024
     ],
     [
-     680,
-     1105
+     737,
+     1020
     ],
     [
-     545,
-     1000
+     616,
+     921
     ]
    ]
   },
@@ -5548,35 +5371,35 @@
    "couleur": "#8fa876",
    "bord": "#5c7048",
    "label": [
-    1664,
-    1121
+    1541,
+    1112
    ],
    "taille": 15,
    "note": "Garous de l'île · les Trois Meutes",
    "poly": [
     [
-     1615,
-     1120
+     1496,
+     1122
     ],
     [
-     1720,
-     1085
+     1696,
+     1042
     ],
     [
-     1745,
-     1180
+     1683,
+     1083
     ],
     [
-     1700,
-     1265
+     1628,
+     1302
     ],
     [
-     1615,
-     1265
+     1591,
+     1266
     ],
     [
-     1590,
-     1185
+     1494,
+     1177
     ]
    ]
   },
@@ -5587,31 +5410,31 @@
    "couleur": "#d9b48c",
    "bord": "#a07a4e",
    "label": [
-    1797,
-    1117
+    1842,
+    1079
    ],
    "taille": 15,
    "note": "Culte exclusif du Feu · Magie du Sang légale",
    "poly": [
     [
-     1720,
-     1085
+     1696,
+     1042
     ],
     [
-     1840,
-     1105
+     1881,
+     1123
     ],
     [
-     1875,
-     1185
+     1821,
+     1237
     ],
     [
-     1805,
-     1245
+     1710,
+     1270
     ],
     [
-     1745,
-     1180
+     1683,
+     1083
     ]
    ]
   },
@@ -5622,43 +5445,43 @@
    "couleur": "#a99cb8",
    "bord": "#6d5f80",
    "label": [
-    1762,
-    1215
+    1684,
+    1158
    ],
    "taille": 15,
    "note": "Le Domaine d'Elsuve",
    "poly": [
     [
-     1745,
-     1180
+     1683,
+     1083
     ],
     [
-     1805,
-     1245
+     1710,
+     1270
     ],
     [
-     1875,
-     1185
+     1821,
+     1237
     ],
     [
-     1905,
-     1180
+     1837,
+     1256
     ],
     [
-     1900,
-     1290
-    ],
-    [
-     1810,
-     1355
-    ],
-    [
-     1680,
-     1345
-    ],
-    [
-     1700,
+     1616,
      1265
+    ],
+    [
+     1708,
+     1326
+    ],
+    [
+     1714,
+     1380
+    ],
+    [
+     1628,
+     1302
     ]
    ]
   },
@@ -5669,35 +5492,35 @@
    "couleur": "#c07a5a",
    "bord": "#8a4a30",
    "label": [
-    1507,
-    1332
+    1836,
+    1222
    ],
    "taille": 12,
    "note": "Réservée aux adeptes de l'Église du Feu",
    "poly": [
     [
-     1470,
-     1330
+     1782,
+     1232
     ],
     [
-     1520,
-     1315
+     1790,
+     1224
     ],
     [
-     1560,
-     1345
+     1842,
+     1257
     ],
     [
-     1545,
-     1395
+     1938,
+     1266
     ],
     [
-     1490,
-     1400
+     1929,
+     1251
     ],
     [
-     1455,
-     1370
+     1830,
+     1251
     ]
    ]
   }
@@ -5706,171 +5529,218 @@
   {
    "nom": "La Forêt Infinie",
    "sous": "s'étend sur plusieurs pays",
+   "biome": "foret",
    "couleur": "#4f6b3d",
    "label": [
-    250,
-    190
+    360,
+    330
    ],
    "taille": 17,
-   "angle": -38,
+   "angle": -62,
    "poly": [
     [
-     0,
-     0
+     230,
+     -400
     ],
     [
-     560,
-     0
+     520,
+     -400
+    ],
+    [
+     500,
+     120
     ],
     [
      430,
-     300
+     250
     ],
     [
      400,
-     470
+     420
+    ],
+    [
+     330,
+     540
+    ],
+    [
+     260,
+     560
+    ],
+    [
+     250,
+     380
     ],
     [
      230,
-     430
-    ],
-    [
-     0,
-     300
+     100
     ]
-   ]
+   ],
+   "fixe": true
   },
   {
    "nom": "Le Désert Magistral",
-   "sous": "au nord",
-   "couleur": "#e9d9a6",
+   "sous": "extrême nord",
+   "biome": "desert",
+   "couleur": "#d8c38a",
    "label": [
-    1180,
-    70
+    1150,
+    60
    ],
-   "taille": 17,
+   "taille": 20,
    "poly": [
     [
-     560,
-     0
+     520,
+     -400
     ],
     [
-     1700,
-     0
+     2400,
+     -400
     ],
     [
-     1700,
-     180
+     2400,
+     100
     ],
     [
-     1480,
-     370
+     1500,
+     130
     ],
     [
-     1380,
-     255
+     900,
+     120
     ],
     [
-     1210,
-     185
-    ],
-    [
-     990,
-     160
-    ],
-    [
-     760,
-     175
+     500,
+     120
     ]
-   ]
+   ],
+   "fixe": true
   },
   {
-   "nom": "Harad",
-   "sous": "à l'ouest",
-   "couleur": "#d3c08c",
+   "nom": "Avelorn",
+   "sous": "Union Blanche",
+   "biome": "prairie",
+   "couleur": "#b7c98a",
    "label": [
-    130,
-    640
+    1900,
+    520
    ],
-   "taille": 16,
+   "taille": 18,
+   "angle": -90,
    "poly": [
     [
-     0,
-     300
+     2400,
+     100
     ],
     [
-     230,
-     430
+     2400,
+     950
     ],
     [
-     400,
-     470
-    ],
-    [
-     410,
-     680
-    ],
-    [
-     380,
-     880
-    ],
-    [
-     150,
+     1900,
      960
     ],
     [
-     0,
-     900
+     1720,
+     700
+    ],
+    [
+     1660,
+     400
+    ],
+    [
+     1600,
+     130
     ]
-   ]
+   ],
+   "fixe": true
   },
   {
    "nom": "Hautecime",
-   "sous": "les Ruines Naines",
-   "couleur": "#b6b0a2",
+   "sous": "l'empire nain",
+   "biome": "montagne-neige",
+   "couleur": "#b9b3a3",
    "label": [
-    300,
-    1180
+    1260,
+    1488
    ],
-   "taille": 16,
+   "taille": 15,
    "poly": [
     [
-     0,
-     900
+     1100,
+     1900
     ],
     [
-     150,
-     960
+     1400,
+     1900
     ],
     [
-     380,
-     880
+     1430,
+     1474
     ],
     [
-     455,
-     855
+     1380,
+     1474
     ],
     [
-     545,
-     1000
+     1200,
+     1474
     ],
     [
-     680,
-     1105
-    ],
-    [
-     560,
-     1320
-    ],
-    [
-     300,
-     1400
-    ],
-    [
-     0,
-     1300
+     1050,
+     1474
     ]
-   ]
+   ],
+   "fixe": true
+  },
+  {
+   "nom": "Harad",
+   "sous": "Union Blanche",
+   "biome": "prairie",
+   "couleur": "#c8c79a",
+   "label": [
+    930,
+    1488
+   ],
+   "taille": 15,
+   "poly": [
+    [
+     820,
+     1900
+    ],
+    [
+     1100,
+     1900
+    ],
+    [
+     1050,
+     1474
+    ],
+    [
+     900,
+     1474
+    ],
+    [
+     820,
+     1500
+    ]
+   ],
+   "fixe": true
   }
- ]
+ ],
+ "biomesRegions": {
+  "Cité-Région": "prairie",
+  "Valmorne": "prairie",
+  "Les Crocs Gris": "foret",
+  "Sombrelune": "brume",
+  "Krath-Dun": "montagne-neige",
+  "Aelriven": "foret",
+  "Val des Neuf Queues": "foret",
+  "Vhalkir": "prairie",
+  "Vhalkir — Humains": "prairie",
+  "Mornhal": "foret",
+  "Mornhal — Garous": "foret",
+  "Pourpre-Rive": "colline",
+  "Pourpre-Rive — Vampires": "colline",
+  "Église du Feu": "volcan"
+ }
 }

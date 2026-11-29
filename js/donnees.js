@@ -1,12 +1,12 @@
 /* ASTERRE — donnees.js · Chargement et fusion des pays, changement de pays, déchiffrement des copies MJ. */
-import { polyLength } from "./carte/geometrie.js?v=20";
-import { renderCarte, renderLegende } from "./carte/rendu.js?v=20";
-import { IS_BROWSER, S } from "./etat.js?v=20";
-import { fermerPanneau } from "./panneaux.js?v=20";
-import { montrerVue, remplirRecherche } from "./ui.js?v=20";
-import { $, esc, toast } from "./utils.js?v=20";
-import { construireGraphe } from "./voyage/moteur.js?v=20";
-import { toggleVoyage } from "./voyage/ui.js?v=20";
+import { polyLength } from "./carte/geometrie.js?v=22";
+import { renderCarte, renderLegende } from "./carte/rendu.js?v=22";
+import { IS_BROWSER, S } from "./etat.js?v=22";
+import { fermerPanneau } from "./panneaux.js?v=22";
+import { montrerVue, remplirRecherche } from "./ui.js?v=22";
+import { $, esc, toast } from "./utils.js?v=22";
+import { construireGraphe } from "./voyage/moteur.js?v=22";
+import { toggleVoyage } from "./voyage/ui.js?v=22";
 
 /* ─────────────── Chargement ─────────────── */
 export function initPays() {
@@ -44,7 +44,7 @@ export function chargerPays(id) {
   montrerVue("carte");
   toast("🗺 " + S.pays.nom);
 }
-export const VERSION = "20"; // à incrémenter à chaque publication (anti-cache)
+export const VERSION = "22"; // à incrémenter à chaque publication (anti-cache)
 /* Données brutes telles que publiées : version publique, ou complète une fois le mode MJ déverrouillé. */
 S.brut = {};
 export function assembler() {
