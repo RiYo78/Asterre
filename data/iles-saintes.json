@@ -4698,7 +4698,9 @@
     "lieux": [],
     "portrait": "images/pnj/nell.jpg",
     "description": "Orpheline de l'Orphelinat de la Rive (Valmorne), née en 297 (8 ans en 305). Parle beaucoup, vive d'esprit, loyale. Remarque tout, ne garde rien pour elle.",
-    "details": [],
+    "details": [
+     "Fausse jumelle de Tam."
+    ],
     "galerie": [],
     "secrets": [],
     "mjOnly": false,
@@ -4717,7 +4719,9 @@
     "lieux": [],
     "portrait": "images/pnj/tam.jpg",
     "description": "Orphelin de l'Orphelinat de la Rive (Valmorne), né en 297 (8 ans en 305). Se bat, têtu. Asticote Rebecca (« la folle ») mais protecteur au fond.",
-    "details": [],
+    "details": [
+     "Faux jumeau de Nell."
+    ],
     "galerie": [],
     "secrets": [],
     "mjOnly": false,
@@ -5736,12 +5740,12 @@
     "source": "notion"
    },
    {
-    "id": "aaron",
-    "nom": "Aaron",
+    "id": "aaraon",
+    "nom": "Aaraon",
     "element": "de la Terre",
     "icone": "🌍",
     "images": [
-     "images/esprits/aaron.jpg"
+     "images/esprits/aaraon.jpg"
     ],
     "description": "Esprit Primordial de la Terre — entité visible et ancienne, la plus puissante de son élément. Il obéit à l'Héritier de son élément.",
     "details": [],
