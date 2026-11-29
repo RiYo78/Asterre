@@ -1764,6 +1764,17 @@
    ],
    "lieuxNotables": [
     {
+     "id": "squelette-ysvaraeth",
+     "nom": "Le squelette d'Ysvaraëth",
+     "type": "monument",
+     "utilite": "Monument au cœur de la ville",
+     "description": "Le squelette d'Ysvaraëth, la dragonne écarlate au long cou d'Amaranthe, dressé en monument au centre de Vanhille.",
+     "pos": [
+      946,
+      573
+     ]
+    },
+    {
      "id": "marche-geant",
      "nom": "Le Marché Géant",
      "type": "commerce",

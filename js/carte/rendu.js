@@ -1,12 +1,12 @@
 /* ASTERRE — carte/rendu.js · Dessin SVG de la carte : mer, îles, régions, voisins, routes, portails, marqueurs, rose des vents, échelle, légende. */
-import { catmullPath, pointInPoly, scatterInPoly, wobble } from "./geometrie.js?v=23";
-import { appliquerVB } from "./vue.js?v=23";
-import { MARGE, imagePaysage } from "./peinture.js?v=23";
-import { S } from "../etat.js?v=23";
-import { $, el, rng } from "../utils.js?v=23";
-import { visib } from "../visibilite.js?v=23";
-import { clicLieu } from "../voyage/ui.js?v=23";
-import { ouvrirSousLieu } from "../panneaux.js?v=23";
+import { catmullPath, pointInPoly, scatterInPoly, wobble } from "./geometrie.js?v=24";
+import { appliquerVB } from "./vue.js?v=24";
+import { MARGE, imagePaysage } from "./peinture.js?v=24";
+import { S } from "../etat.js?v=24";
+import { $, el, rng } from "../utils.js?v=24";
+import { visib } from "../visibilite.js?v=24";
+import { clicLieu } from "../voyage/ui.js?v=24";
+import { ouvrirSousLieu } from "../panneaux.js?v=24";
 
 /* ─────────────── Rendu de la carte ─────────────── */
 export const COULEURS = {
@@ -468,6 +468,11 @@ function iconeNotable(g, type, x, y) {
       ch(`M${x - 3},${y + 1} q0,-6 3,-7 q3,1 3,7 Z`, "#4a4238"); el("circle", { cx: x - 1, cy: y - 3, r: .45, fill: "#e8d27a" }, g); el("circle", { cx: x + 1, cy: y - 3, r: .45, fill: "#e8d27a" }, g); break;
     case "mystere":
       el("path", { d: `M${x - 4},${y - 2} q4,-4.5 8,0 q-4,4.5 -8,0 Z`, fill: P, stroke: E, "stroke-width": .6 }, g); el("circle", { cx: x, cy: y - 2, r: 1.3, fill: "#5b3f7a" }, g); break;
+    case "monument": // squelette de dragon dressé (cou, côtes, crâne)
+      el("path", { d: `M${x - 3.5},${y + 1.5} h7 M${x - 2.5},${y + 1.5} q-1,-3 1,-4.5 q2,-1.5 1.5,-4 q-.5,-1.5 1.5,-2.2`, fill: "none", stroke: E, "stroke-width": .8, "stroke-linecap": "round" }, g);
+      for (const k of [0, 1, 2]) el("path", { d: `M${x - 1.6 + k * .2},${y - 2 - k * 1.1} q2,.3 2.6,1.6`, fill: "none", stroke: "#a8452f", "stroke-width": .55 }, g);
+      el("path", { d: `M${x + .5},${y - 8.7} l2.6,-.6 l-.4,1.4 Z`, fill: "#efe6cf", stroke: E, "stroke-width": .5 }, g);
+      break;
     default:
       ch(`M${x - 1.6},${y + 1} l.6,-6 h2 l.6,6 Z`, "#cfc6b0");
   }
