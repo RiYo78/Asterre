@@ -1,17 +1,17 @@
 /* ASTERRE — ui.js · Interface générale : navigation entre onglets, mode MJ, recherche, branchement des contrôles. */
-import { renderCarte } from "./carte/rendu.js?v=26";
-import { animerVB, appliquerVB, coordsSouris, zoomer } from "./carte/vue.js?v=26";
-import { renderChapitre } from "./codex.js?v=26";
-import { chargerPays, deverrouillerMJ } from "./donnees.js?v=26";
-import { S } from "./etat.js?v=26";
-import { renderJoueur } from "./joueur.js?v=26";
-import { renderLignees } from "./lignees.js?v=26";
-import { renderMeca } from "./meca/alchimie.js?v=26";
-import { fermerPanneau } from "./panneaux.js?v=26";
-import { renderSeance } from "./seance.js?v=26";
-import { $, esc, toast } from "./utils.js?v=26";
-import { majBoutonMJ, visib } from "./visibilite.js?v=26";
-import { clicLibre, clicLieu, toggleVoyage } from "./voyage/ui.js?v=26";
+import { renderCarte } from "./carte/rendu.js?v=27";
+import { animerVB, appliquerVB, coordsSouris, zoomer } from "./carte/vue.js?v=27";
+import { renderChapitre } from "./codex.js?v=27";
+import { chargerPays, deverrouillerMJ } from "./donnees.js?v=27";
+import { S } from "./etat.js?v=27";
+import { renderJoueur } from "./joueur.js?v=27";
+import { renderLignees } from "./lignees.js?v=27";
+import { renderMeca } from "./meca/alchimie.js?v=27";
+import { fermerPanneau } from "./panneaux.js?v=27";
+import { renderSeance } from "./seance.js?v=27";
+import { $, esc, toast } from "./utils.js?v=27";
+import { majBoutonMJ, visib } from "./visibilite.js?v=27";
+import { clicLibre, clicLieu, toggleVoyage } from "./voyage/ui.js?v=27";
 
 /* ─────────────── UI générale ─────────────── */
 export function montrerVue(v) {
@@ -82,13 +82,17 @@ export function brancherUI() {
   let drag = null;
   svg.addEventListener("pointerdown", e => {
     drag = { x: e.clientX, y: e.clientY, vb: { ...S.vb }, bouge: false };
-    svg.setPointerCapture(e.pointerId);
+    // Pas de capture ici : elle redirigerait le clic vers le SVG et les lieux ne s'ouvriraient plus.
   });
   svg.addEventListener("pointermove", e => {
     if (!drag) return;
     const r = svg.getBoundingClientRect();
     const dx = (e.clientX - drag.x) / r.width * S.vb.w, dy = (e.clientY - drag.y) / r.height * S.vb.h;
-    if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 4) { drag.bouge = true; svg.classList.add("drag"); }
+    if (!drag.bouge && Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 4) {
+      drag.bouge = true; svg.classList.add("drag");
+      try { svg.setPointerCapture(e.pointerId); } catch (_) { /* pointeur déjà relâché */ }
+    }
+    if (!drag.bouge) return;
     S.vb.x = drag.vb.x - dx; S.vb.y = drag.vb.y - dy;
     appliquerVB();
   });
