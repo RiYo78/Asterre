@@ -1,14 +1,14 @@
 /* ASTERRE — lignees.js · Onglet Lignées : arbres généalogiques et groupes (trombinoscopes). */
-import { S } from "./etat.js?v=27";
-import { fermerPanneau, ouvrirPnj, pnj } from "./panneaux.js?v=27";
-import { imagesDe } from "./seance.js?v=27";
-import { $, esc } from "./utils.js?v=27";
-import { cocheMJ, detailsHTML, estRevele, visib } from "./visibilite.js?v=27";
+import { S } from "./etat.js?v=28";
+import { fermerPanneau, ouvrirPnj, pnj } from "./panneaux.js?v=28";
+import { imagesDe } from "./seance.js?v=28";
+import { $, esc } from "./utils.js?v=28";
+import { cocheMJ, detailsHTML, estRevele, visib } from "./visibilite.js?v=28";
 
 /* ═══════════════ LIGNÉES & GROUPES ═══════════════ */
 export function renderLignees() {
   const c = $("#lignees-contenu"), L = S.lignees, cx = S.pays.codex;
-  let html = `<h2>Lignées & Groupes</h2><div class="filet"></div>
+  let html = `<h2>Lignées & Groupes</h2><div class="filet"></div>${cocheMJ("onglet-lignees", false, "Onglet ouvert aux joueurs (les personnages cachés n'y paraissent pas)")}
     <div class="lig-switch">
       <button class="${L.mode === "arbres" ? "actif" : ""}" data-mode="arbres">🌳 Arbres généalogiques</button>
       <button class="${L.mode === "groupes" ? "actif" : ""}" data-mode="groupes">⚔ Groupes & Organisations</button>
@@ -48,6 +48,7 @@ export function noeudArbre(n, prof) {
 }
 export function ouvrirGroupe(gid) {
   const g = (S.pays.codex.groupes || []).find(x => x.id === gid); if (!g) return;
+  S._panneau = null;
   const p = $("#panneau");
   const membres = g.membres.filter(m => !m.mj || S.mj || (m.ref && estRevele("pnj-" + m.ref)));
   let html = `<button class="fermer">✕</button>

@@ -709,3 +709,29 @@ body.vue-monde #btn-voyage, body.vue-monde #recherche { display: none; }
 .sigil-fig figcaption { font-size: 11px; text-align: center; opacity: .75; margin-top: 2px; }
 .alch-sigil-img { width: 100%; max-width: 180px; display: block; margin: 0 auto 6px; border-radius: 4px; }
 .illus img.agrandie { position: fixed; inset: 4vh 4vw; width: 92vw; height: 92vh; object-fit: contain; aspect-ratio: auto; z-index: 999; background: rgba(0,0,0,.88); cursor: zoom-out; }
+
+/* ═══════════════ LE DIRECT ═══════════════ */
+[hidden] { display: none !important; }
+.onglet { position: relative; }
+.onglet.neuf::after { content: ""; position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--sang); }
+#btn-reveals::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--sang); margin-right: 7px; }
+#btn-reveals.direct-ok::before { background: #9cc47c; }
+#btn-reveals.lecture { background: none; border: 0; box-shadow: none; color: var(--encre-2); cursor: default; padding: 4px; }
+#j-corps.lecture :is(button, input, select, .add-row) { display: none; }
+.scene-texte { white-space: pre-line; font-size: 18px; line-height: 1.55; max-width: 720px; margin: 14px 0; }
+#texte-scene { flex: 1 1 100%; font: 16px/1.45 "EB Garamond", serif; padding: 8px 10px; border: 1px solid var(--encre-3); border-radius: 4px; background: rgba(255,252,240,.8); color: var(--encre); resize: vertical; }
+.grille-objets { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 10px; }
+.carte-objet { border: 1px solid var(--encre-3); border-radius: 4px; overflow: hidden; background: var(--parchemin); }
+.carte-objet > img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.carte-objet > div { padding: 10px 12px; } .carte-objet b { font-family: "Cinzel", serif; font-size: 15px; } .carte-objet small { display: block; } .carte-objet p { margin: 6px 0; line-height: 1.45; }
+.btn-ajout { margin: 0 0 14px; } #panneau .btn-ajout { margin: 8px 0; } .chip-edit { margin-top: 8px; cursor: pointer; }
+#fenetre { margin: auto; width: min(600px, calc(100vw - 20px)); max-height: 92dvh; overflow: auto; padding: 20px 22px; border: 2px solid var(--encre-3); border-radius: 6px; background: var(--parchemin); color: var(--encre); font: 16.5px/1.5 "EB Garamond", serif; }
+#fenetre::backdrop { background: rgba(30, 20, 10, .6); }
+#fenetre h2 { font-size: 22px; margin-bottom: 8px; } #fenetre h3 { font-size: 15px; margin: 16px 0 4px; }
+#fenetre .champ { display: block; margin: 10px 0; color: var(--encre-2); }
+#fenetre .champ :is(input, textarea, select) { display: block; width: 100%; margin-top: 3px; font: 16.5px/1.4 "EB Garamond", serif; color: var(--encre); padding: 8px 10px; border: 1px solid var(--encre-3); border-radius: 4px; background: rgba(255,252,240,.85); }
+.ligne-info { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; } .ligne-info input { margin-top: 10px; width: 20px; height: 20px; flex: none; } .ligne-info textarea { flex: 1; font: 16px/1.4 "EB Garamond", serif; padding: 7px 9px; border: 1px solid var(--encre-3); border-radius: 4px; background: rgba(255,252,240,.85); color: var(--encre); }
+.ed-image { display: block; max-height: 180px; max-width: 100%; border-radius: 4px; }
+.coche-mj input { width: 17px; height: 17px; flex: none; }
+body[data-vue]:not([data-vue="carte"]) :is(#ctl-zoom, #legende) { display: none; }
+main:is(#codex, #seance, #joueur, #meca, #lignees) { padding-top: var(--tete, 58px); }

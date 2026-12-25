@@ -1,23 +1,30 @@
 /* ASTERRE — seance.js · Table de Séance : scène partageable, cartes personnage, dés. */
-import { S } from "./etat.js?v=27";
-import { majPistesUI } from "./musique.js?v=27";
-import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, pnj } from "./panneaux.js?v=27";
-import { montrerVue } from "./ui.js?v=27";
-import { $, esc, imgHTML, toast } from "./utils.js?v=27";
-import { visib } from "./visibilite.js?v=27";
+import { D, PJS, lancerEnLigne, peutLancer, sauverScene } from "./direct.js?v=28";
+import { S } from "./etat.js?v=28";
+import { majPistesUI } from "./musique.js?v=28";
+import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=28";
+import { chargerPays } from "./donnees.js?v=28";
+import { montrerVue } from "./ui.js?v=28";
+import { $, esc, imgHTML, toast } from "./utils.js?v=28";
+import { cleDetail, visib } from "./visibilite.js?v=28";
 
 /* ── Table de Séance ── */
 export function chargerSeanceHash() {
   const h = location.hash.match(/pj=([^&]*)/), l = location.hash.match(/lieu=([^&]*)/);
   if (h) S.seance.pnj = decodeURIComponent(h[1]).split(",").filter(id => pnj(id)).slice(0, 6);
-  if (l) { const id = decodeURIComponent(l[1]); if (S.lieux[id]) S.seance.lieu = id; }
+  if (l) { const id = decodeURIComponent(l[1]); if (lieuDe(id)) S.seance.lieu = id; }
   if (h || l) montrerVue("seance");
 }
-export function majHashSeance() {
-  const parts = [];
-  if (S.seance.pnj.length) parts.push("pj=" + S.seance.pnj.join(","));
-  if (S.seance.lieu) parts.push("lieu=" + S.seance.lieu);
-  history.replaceState(null, "", parts.length ? "#" + parts.join("&") : location.pathname + location.search);
+/* Chaque changement du MJ part aussitôt chez les joueurs. */
+export function majSeance() { if (S.mj) sauverScene(); renderSeance(); }
+/* Un lieu, ou un lieu notable d'une ville, dans n'importe quel pays chargé. */
+export function lieuDe(id) {
+  for (const [pays, d] of Object.entries(S.paysData || {})) for (const l of d.lieux || []) {
+    if (l.id === id) return { ...l, parent: l.id, pays, image: (l.images || [])[0] || `images/lieux/${l.id}/principale.jpg` };
+    const sl = (l.lieuxNotables || []).find(x => x.id === id);
+    if (sl) return { ...sl, parent: l.id, pays, accroche: l.nom, image: sl.image || `images/lieux/${l.id}/${sl.id}.jpg` };
+  }
+  return null;
 }
 /* ── Dés ── */
 export function tirage(faces) {
@@ -26,17 +33,24 @@ export function tirage(faces) {
 }
 export function lancerDes(n, faces, mod) {
   n = Math.max(1, Math.min(20, n | 0)); mod = mod | 0;
+  if (peutLancer()) return void lancerEnLigne(n, faces, mod); // tiré par la table, vu par tous
   const rolls = Array.from({ length: n }, () => tirage(faces));
   const total = rolls.reduce((s, x) => s + x, 0) + mod;
-  const txt = `${n}d${faces}${mod ? (mod > 0 ? "+" + mod : mod) : ""}`;
-  let palier = "";
-  if (faces === 100 && n === 1) {
-    const v = rolls[0];
-    palier = v === 1 ? "un" : (v <= 5 ? "reussite" : (v === 100 ? "cent" : (v >= 96 ? "echec" : "")));
-  }
-  S.des.historique.unshift({ txt, rolls, mod, total, palier });
+  S.des.historique.unshift(unJet(n, faces, mod, rolls, total));
   S.des.historique = S.des.historique.slice(0, 8);
   majDesUI();
+}
+function unJet(n, faces, mod, rolls, total, qui) {
+  const v = rolls[0];
+  const palier = faces === 100 && n === 1 ? (v === 1 ? "un" : (v <= 5 ? "reussite" : (v === 100 ? "cent" : (v >= 96 ? "echec" : "")))) : "";
+  return { txt: `${n}d${faces}${mod ? (mod > 0 ? "+" + mod : mod) : ""}`, rolls, mod, total, palier, qui };
+}
+/* Jets de la table, tirés par le serveur et partagés par tous. */
+export function appliquerDes(jets, muet) {
+  const l = jets.map(d => unJet(d.n, d.faces, d.modif, d.jets, d.total, d.qui === "mj" ? "MJ" : PJS[d.qui] || d.qui));
+  const neuf = jets[0] && jets[0].id !== S.des.dernier; S.des.dernier = jets[0] && jets[0].id;
+  S.des.historique = l.slice(0, 8); majDesUI();
+  if (neuf && !muet && S.vue !== "seance") toast(`🎲 ${l[0].qui} : ${l[0].total}`);
 }
 export function majDesUI() {
   const z = document.querySelector("#zone-des"); if (!z) return;
@@ -46,8 +60,8 @@ export function majDesUI() {
   const p0 = h.length ? P[h[0].palier] : null;
   z.innerHTML = h.length ? `
     <div class="de-resultat ${p0 ? p0[0] : ""}">${h[0].total}</div>
-    <div class="de-detail">${esc(h[0].txt)} → [${h[0].rolls.join(" · ")}]${h[0].mod ? (h[0].mod > 0 ? " + " + h[0].mod : " − " + (-h[0].mod)) : ""}${p0 ? ` — <b class="${p0[0]}-t">${p0[1]}</b>` : ""}</div>
-    <div class="de-histo">${h.slice(1).map(x => `<span>${esc(x.txt)}=${x.total}</span>`).join(" ")}</div>`
+    <div class="de-detail">${h[0].qui ? `<b>${esc(h[0].qui)}</b> · ` : ""}${esc(h[0].txt)} → [${h[0].rolls.join(" · ")}]${h[0].mod ? (h[0].mod > 0 ? " + " + h[0].mod : " − " + (-h[0].mod)) : ""}${p0 ? ` — <b class="${p0[0]}-t">${p0[1]}</b>` : ""}</div>
+    <div class="de-histo">${h.slice(1).map(x => `<span>${x.qui ? esc(x.qui) + " " : ""}${esc(x.txt)}=${x.total}</span>`).join(" ")}</div>`
     : `<div class="de-detail fell">Les dés attendent votre main…</div>`;
 }
 export function imagesDe(pn) {
@@ -55,17 +69,17 @@ export function imagesDe(pn) {
   return base.filter((v, i) => base.indexOf(v) === i);
 }
 export function carteSeance(id) {
-  const pn = pnj(id); if (!pn) return "";
+  const inconnu = `<div class="carte-seance"><div class="cs-infos"><h4>❔ Personnage inconnu</h4><p class="fell">Les joueurs ne connaissent pas encore cette personne.</p></div></div>`;
+  const pn = pnj(id); if (!pn) return S.mj ? "" : inconnu.replace("Les joueurs ne connaissent", "Vous ne connaissez");
   const vFiche = visib("pnj-" + pn.id, !pn.mjOnly);
-  if (!vFiche && !S.mj) return `<div class="carte-seance"><div class="cs-infos"><h4>❔ Personnage inconnu</h4><p class="fell">Les joueurs ne connaissent pas encore cette personne.</p></div></div>`;
   const vDesc = visib("desc-pnj-" + pn.id, true);
   const meta = [["Origine", pn.origine], ["Race", pn.race], ["Statut", pn.statut]].filter(x => x[1]);
   const dets = (pn.details || []).map((d, i) => ({ d: typeof d === "string" ? { texte: d } : d, i }))
-    .filter(x => S.mj || visib(`det-${pn.id}-${x.i}`, !x.d.mj));
+    .map(x => ({ d: x.d, k: cleDetail("det-" + pn.id, x.d, x.i) })).filter(x => S.mj || visib(x.k, !x.d.mj));
   const imgs = imagesDe(pn).filter((src, i) => S.mj || visib(`img-${pn.id}-${i}`, true));
   const imgSel = S.seance.images[pn.id] && imgs.includes(S.seance.images[pn.id]) ? S.seance.images[pn.id] : imgs[0];
   return `<div class="carte-seance ${vFiche ? "" : "bete-mj"}">
-    <button class="cs-retirer" data-ret="${esc(pn.id)}" title="Retirer" aria-label="Retirer ${esc(pn.nom)}">✕</button>
+    ${S.mj ? `<button class="cs-retirer" data-ret="${esc(pn.id)}" title="Retirer" aria-label="Retirer ${esc(pn.nom)}">✕</button>` : ""}
     <div class="cs-portrait-zone">
       <div class="cs-portrait"><img src="${esc(imgSel)}" alt="" loading="lazy"
         onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Portrait à venir',className:'cs-vide'}))"></div>
@@ -76,29 +90,32 @@ export function carteSeance(id) {
       <small class="fell">${esc(pn.titre || "")}</small>
       ${meta.length ? `<div class="cs-meta">${meta.map(m => `<span><b>${m[0]}</b> ${esc(m[1])}</span>`).join("")}</div>` : ""}
       ${(vDesc || S.mj) ? `<p class="${vDesc ? "" : "pt-cache"}">${esc(pn.description)}</p>` : ""}
-      ${dets.length ? `<ul class="tensions">${dets.map(x => `<li class="${(S.masques.has(`det-${pn.id}-${x.i}`) ? false : (S.reveals.has(`det-${pn.id}-${x.i}`) ? true : !x.d.mj)) ? "" : "pt-cache"}">${esc(x.d.texte)}</li>`).join("")}</ul>` : ""}
+      ${dets.length ? `<ul class="tensions">${dets.map(x => `<li class="${visib(x.k, !x.d.mj) ? "" : "pt-cache"}">${esc(x.d.texte)}</li>`).join("")}</ul>` : ""}
       <button class="chip" data-fiche="${esc(pn.id)}">Fiche complète →</button>
     </div></div>`;
 }
 export function renderSeance() {
   const c = $("#seance-contenu"), sel = S.seance;
-  let html = `<h2>Table de Séance</h2><div class="filet"></div>
+  const lieux = S.mj ? Object.values(S.paysData).flatMap(d => (d.lieux || []).flatMap(l => [l, ...(l.lieuxNotables || [])])) : [];
+  let html = `<h2>Table de Séance</h2><div class="filet"></div>${S.mj ? `
     <div class="seance-outils">
       <input id="aj-pnj" list="pnj-datalist" placeholder="+ Ajouter un personnage (max 6)…" autocomplete="off">
       <datalist id="pnj-datalist">${S.pays.codex.personnages.filter(p => S.mj || visib("pnj-" + p.id, !p.mjOnly)).map(p => `<option value="${esc(p.nom)}">`).join("")}</datalist>
-      <input id="aj-lieu-s" list="lieux-datalist" placeholder="📍 Lieu de la scène…" autocomplete="off">
-      <button class="btn" id="copier-scene">🔗 Copier le lien de la scène</button>
+      <input id="aj-lieu-s" list="lieux-seance" placeholder="📍 Lieu de la scène…" autocomplete="off">
+      <datalist id="lieux-seance">${lieux.map(l => `<option value="${esc(l.nom)}">`).join("")}</datalist>
       <button class="btn" id="vider-scene">Vider</button>
-    </div>`;
-  html += `<div class="seance-outils2">
+      <textarea id="texte-scene" rows="2" placeholder="Texte lu par les joueurs…">${esc(sel.texte)}</textarea>
+    </div>` : ""}`;
+  const outils = `<div class="seance-outils2">
     <div class="carte-outil">
       <h4>🎲 Lancer de dés</h4>
       <div class="de-boutons"><button class="btn de principal" data-de="100">🎲 d100</button>${[4, 6, 8, 10, 12, 20].map(f => `<button class="btn de" data-de="${f}">d${f}</button>`).join("")}</div>
       <small class="de-regle">1 = doré · 2-5 réussite critique · 96-99 échec critique · 100 = catastrophe</small>
       <div class="de-options">
-        <label>Nb <input type="number" id="de-nb" min="1" max="20" value="1"></label>
-        <label>Mod <input type="number" id="de-mod" value="0"></label>
+        <label>Nb <input type="number" id="de-nb" min="1" max="20" value="${S.des.nb || 1}"></label>
+        <label>Mod <input type="number" id="de-mod" value="${S.des.mod || 0}"></label>
       </div>
+      ${!S.mj && !D.pj ? `<p class="fell">Ouvrez votre lien de joueur pour que la table voie vos jets.</p>` : ""}
       <div id="zone-des"></div>
     </div>
     <div class="carte-outil">
@@ -106,53 +123,58 @@ export function renderSeance() {
       <div id="zone-musique"></div>
     </div>
   </div>`;
-  if (sel.lieu && S.lieux[sel.lieu]) {
-    const l = S.lieux[sel.lieu];
-    const vD = visib("desc-lieu-" + l.id, true);
-    html += `<div class="scene-lieu">
-      ${imgHTML((l.images || [])[0] || `images/lieux/${l.id}/principale.jpg`, l.nom)}
+  if (S.mj) html += outils;
+  const l = sel.lieu && lieuDe(sel.lieu);
+  if (l) {
+    const v = l.parent === l.id ? visib("lieu-" + l.id, true) : visib("sl-" + l.id, true) && visib("lieu-" + l.parent, true);
+    const vD = visib((l.parent === l.id ? "desc-lieu-" : "desc-sl-") + l.id, true);
+    html += `<div class="scene-lieu ${v ? "" : "pt-cache"}">
+      ${imgHTML(l.image, l.nom)}
       <div><span class="badge-type">${NOMS_TYPES[l.type] || l.type}</span>
-      <h3 style="border:none;text-transform:none;font-size:22px;margin:4px 0">${esc(l.nom)}</h3>
+      <h3 style="border:none;text-transform:none;font-size:22px;margin:4px 0">${v ? "" : "🔒 "}${esc(l.nom)}</h3>
+      ${v ? "" : `<p class="fell">Lieu caché : les joueurs ne le voient pas.</p>`}
       <div class="accroche">${esc(l.accroche)}</div>
       ${(vD || S.mj) ? `<p class="${vD ? "" : "pt-cache"}">${esc(l.description)}</p>` : ""}
       <button class="chip" data-lieu-s="${esc(l.id)}">Fiche du lieu →</button></div>
     </div>`;
   }
+  if (sel.texte && !S.mj) html += `<p class="scene-texte">${esc(sel.texte)}</p>`;
   html += `<div class="grille-seance">` + sel.pnj.map(carteSeance).join("") + `</div>`;
-  if (!sel.pnj.length && !sel.lieu) html += `<p class="fell" style="max-width:640px">Composez votre scène : choisissez jusqu'à six personnages et un lieu, puis partagez le lien à vos joueurs — ils verront exactement ce que vous avez rendu visible.</p>`;
+  if (!sel.pnj.length && !sel.lieu && !sel.texte) html += `<p class="fell" style="max-width:640px">${S.mj ? "Composez votre scène : choisissez jusqu'à six personnages et un lieu. Vos joueurs la voient aussitôt, avec seulement ce que vous avez rendu visible." : "Le Maître du Jeu prépare la scène…"}</p>`;
+  if (!S.mj) html += outils;
   c.innerHTML = html;
-  c.querySelector("#aj-pnj").addEventListener("change", e => {
+  if (S.mj) c.querySelector("#aj-pnj").addEventListener("change", e => {
     const v = e.target.value.trim().toLowerCase();
     const p = S.pays.codex.personnages.find(x => x.nom.toLowerCase() === v) || S.pays.codex.personnages.find(x => x.nom.toLowerCase().includes(v));
     if (!p) return toast("Personnage introuvable.");
     if (S.seance.pnj.includes(p.id)) return toast("Déjà sur la table.");
     if (S.seance.pnj.length >= 6) return toast("Six personnages maximum — retirez-en un d'abord.");
-    S.seance.pnj.push(p.id); majHashSeance(); renderSeance();
+    S.seance.pnj.push(p.id); majSeance();
   });
-  c.querySelector("#aj-lieu-s").addEventListener("change", e => {
+  if (S.mj) c.querySelector("#aj-lieu-s").addEventListener("change", e => {
     const v = e.target.value.trim().toLowerCase();
-    const l = (S.pays.lieux || []).find(x => x.nom.toLowerCase() === v) || (S.pays.lieux || []).find(x => x.nom.toLowerCase().includes(v));
+    if (!v) return;
+    const l = lieux.find(x => x.nom.toLowerCase() === v) || lieux.find(x => x.nom.toLowerCase().includes(v));
     if (!l) return toast("Lieu introuvable.");
-    S.seance.lieu = l.id; majHashSeance(); renderSeance();
+    S.seance.lieu = l.id; majSeance();
   });
-  c.querySelector("#copier-scene").addEventListener("click", () => {
-    majHashSeance();
-    (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject()).then(
-      () => toast("Lien de la scène copié — envoyez-le à vos joueurs."),
-      () => prompt("Copiez ce lien :", location.href));
-  });
-  c.querySelector("#vider-scene").addEventListener("click", () => { S.seance = { pnj: [], lieu: null, images: {} }; majHashSeance(); renderSeance(); });
+  if (S.mj) c.querySelector("#vider-scene").addEventListener("click", () => { S.seance = { pnj: [], lieu: null, images: {}, texte: "" }; majSeance(); });
+  if (S.mj) c.querySelector("#texte-scene").addEventListener("change", e => { S.seance.texte = e.target.value.trim(); sauverScene(); });
   c.querySelectorAll("[data-ret]").forEach(b => b.addEventListener("click", () => {
-    S.seance.pnj = S.seance.pnj.filter(x => x !== b.dataset.ret); majHashSeance(); renderSeance();
+    S.seance.pnj = S.seance.pnj.filter(x => x !== b.dataset.ret); majSeance();
   }));
   c.querySelectorAll("[data-fiche]").forEach(b => b.addEventListener("click", () => ouvrirPnj(b.dataset.fiche)));
   c.querySelectorAll("[data-img]").forEach(b => b.addEventListener("click", () => {
     const [pid, i] = b.dataset.img.split("|"); const pn2 = pnj(pid);
-    S.seance.images[pid] = imagesDe(pn2)[+i]; renderSeance();
+    S.seance.images[pid] = b.querySelector("img").getAttribute("src"); majSeance();
   }));
-  c.querySelectorAll("[data-lieu-s]").forEach(b => b.addEventListener("click", () => ouvrirLieu(b.dataset["lieuS"])));
+  c.querySelectorAll("[data-lieu-s]").forEach(b => b.addEventListener("click", () => {
+    const l = lieuDe(b.dataset.lieuS); if (l.pays !== S.paysActifId) { chargerPays(l.pays); montrerVue("seance"); }
+    l.parent === l.id ? ouvrirLieu(l.id) : ouvrirSousLieu(l.id);
+  }));
   c.querySelectorAll(".de-boutons [data-de]").forEach(b => b.addEventListener("click", () => {
-    lancerDes(+c.querySelector("#de-nb").value, +b.dataset.de, +c.querySelector("#de-mod").value);
+    S.des.nb = +c.querySelector("#de-nb").value; S.des.mod = +c.querySelector("#de-mod").value;
+    lancerDes(S.des.nb, +b.dataset.de, S.des.mod);
   }));
   majDesUI(); majPistesUI();
 }

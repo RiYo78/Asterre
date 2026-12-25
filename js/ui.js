@@ -1,21 +1,33 @@
 /* ASTERRE — ui.js · Interface générale : navigation entre onglets, mode MJ, recherche, branchement des contrôles. */
-import { renderCarte } from "./carte/rendu.js?v=27";
-import { animerVB, appliquerVB, coordsSouris, zoomer } from "./carte/vue.js?v=27";
-import { renderChapitre } from "./codex.js?v=27";
-import { chargerPays, deverrouillerMJ } from "./donnees.js?v=27";
-import { S } from "./etat.js?v=27";
-import { renderJoueur } from "./joueur.js?v=27";
-import { renderLignees } from "./lignees.js?v=27";
-import { renderMeca } from "./meca/alchimie.js?v=27";
-import { fermerPanneau } from "./panneaux.js?v=27";
-import { renderSeance } from "./seance.js?v=27";
-import { $, esc, toast } from "./utils.js?v=27";
-import { majBoutonMJ, visib } from "./visibilite.js?v=27";
-import { clicLibre, clicLieu, toggleVoyage } from "./voyage/ui.js?v=27";
+import { renderCarte } from "./carte/rendu.js?v=28";
+import { animerVB, appliquerVB, coordsSouris, zoomer } from "./carte/vue.js?v=28";
+import { chapitresOuverts, construireCodex, renderChapitre } from "./codex.js?v=28";
+import { chargerPays, deverrouillerMJ, remplirChoixPays } from "./donnees.js?v=28";
+import { D } from "./direct.js?v=28";
+import { fenetreDirect } from "./edition.js?v=28";
+import { S } from "./etat.js?v=28";
+import { renderJoueur } from "./joueur.js?v=28";
+import { renderLignees } from "./lignees.js?v=28";
+import { renderMeca } from "./meca/alchimie.js?v=28";
+import { fermerPanneau } from "./panneaux.js?v=28";
+import { renderSeance } from "./seance.js?v=28";
+import { $, esc, toast } from "./utils.js?v=28";
+import { majBoutonMJ, visib } from "./visibilite.js?v=28";
+import { clicLibre, clicLieu, toggleVoyage } from "./voyage/ui.js?v=28";
 
 /* ─────────────── UI générale ─────────────── */
+/* Un joueur ne voit que les onglets où le MJ a ouvert quelque chose. */
+export function majOnglets() {
+  const cx = S.pays.codex, vide = o => !o || !Object.keys(o).length, cache = (id, c) => { $(id).hidden = !S.mj && c; };
+  cache("#ong-carte", !!S.pays.vide); cache("#scene", !!S.pays.vide);
+  cache("#ong-codex", !chapitresOuverts().length);
+  cache("#ong-lignees", vide(cx.lignees) && vide(cx.groupes));
+  cache("#ong-meca", !S.mecaData.alchimie);
+  cache("#btn-voyage", (S.pays.lieux || []).length < 2); cache("#recherche", (S.pays.lieux || []).length < 2);
+  const o = $("#ong-" + S.vue); if (o && o.hidden) montrerVue("seance");
+}
 export function montrerVue(v) {
-  S.vue = v;
+  S.vue = v; document.body.dataset.vue = v; $("#ong-" + v).classList.remove("neuf");
   $("#codex").classList.toggle("ouvert", v === "codex");
   $("#seance").classList.toggle("ouvert", v === "seance");
   $("#joueur").classList.toggle("ouvert", v === "joueur");
@@ -28,6 +40,7 @@ export function montrerVue(v) {
   $("#ong-meca").classList.toggle("actif", v === "meca");
   $("#ong-lignees").classList.toggle("actif", v === "lignees");
   if (v !== "carte") { fermerPanneau(); toggleVoyage(false); }
+  if (v === "codex" && S._codexPerime) { const a = $("#codex-nav a.actif"); if (a) renderChapitre(a.dataset.ch); }
   if (v === "seance") renderSeance();
   if (v === "joueur") renderJoueur();
   if (v === "meca") renderMeca();
@@ -48,6 +61,9 @@ export async function toggleMJ() {
   toast("✠ Mode MJ actif — les secrets vous sont ouverts.");
   majBoutonMJ();
   if (S.vue === "meca") renderMeca();
+  construireCodex(); majOnglets(); remplirChoixPays();
+  if (!D.mjPret && D.mode !== "ferme") fenetreDirect();
+  if (["seance", "joueur", "lignees"].includes(S.vue)) montrerVue(S.vue);
   renderCarte(); remplirRecherche(); // lieux et portails réservés au MJ apparaissent / disparaissent
   if ($("#panneau").classList.contains("ouvert")) fermerPanneau();
   if (S.vue === "codex") renderChapitre(document.querySelector("#codex-nav a.actif").dataset.ch);
@@ -65,6 +81,8 @@ export function brancherRecherche() {
   });
 }
 export function brancherUI() {
+  // L'en-tête passe sur plusieurs lignes sur téléphone : les pages commencent toujours dessous
+  new ResizeObserver(() => document.documentElement.style.setProperty("--tete", $("header").offsetHeight + "px")).observe($("header"));
   $("#ong-carte").addEventListener("click", () => montrerVue("carte"));
   $("#ong-codex").addEventListener("click", () => montrerVue("codex"));
   $("#ong-seance").addEventListener("click", () => montrerVue("seance"));
@@ -105,7 +123,7 @@ export function brancherUI() {
       if (rz) {
         const liste = S.pays.regions_carte || S.pays.regions || [];
         const d = liste.find(x => x.id === rz.dataset.region);
-        if (d) { toast(d.nom + (d.note ? " — " + d.note : "")); return; }
+        if (d && d.nom) { toast(d.nom + (d.note ? " — " + d.note : "")); return; }
       }
     }
     if (!S.voyage.actif || S._dragBouge) return;

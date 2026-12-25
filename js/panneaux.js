@@ -1,17 +1,27 @@
 /* ASTERRE — panneaux.js · Panneau latéral : fiches de lieu, lieu notable, personnage, famille. */
-import { zoomVers } from "./carte/vue.js?v=27";
-import { S } from "./etat.js?v=27";
-import { ouvrirGroupe, renderLignees } from "./lignees.js?v=27";
-import { imagesDe } from "./seance.js?v=27";
-import { montrerVue } from "./ui.js?v=27";
-import { $, esc, imgHTML } from "./utils.js?v=27";
-import { blocMJ, cocheMJ, detailsHTML, estRevele, secretsHTML, visib } from "./visibilite.js?v=27";
+import { zoomVers } from "./carte/vue.js?v=28";
+import { boutonAjouter, boutonModifier } from "./edition.js?v=28";
+import { S } from "./etat.js?v=28";
+import { ouvrirGroupe, renderLignees } from "./lignees.js?v=28";
+import { imagesDe } from "./seance.js?v=28";
+import { montrerVue } from "./ui.js?v=28";
+import { $, esc, imgHTML } from "./utils.js?v=28";
+import { blocMJ, cocheMJ, detailsHTML, estRevele, secretsHTML, visib } from "./visibilite.js?v=28";
+
+/* Réservé au MJ : sa note, et ce que lisent les joueurs quand leur texte diffère. */
+function noteHTML(o) {
+  if (!S.mj) return "";
+  const j = o.joueurs;
+  return (j ? `<div class="secret revele"><span class="sceau-secret">👁 Ce que lisent les joueurs</span><b class="t">${esc(j.nom || o.nom)}${j.race ? " · " + esc(j.race) : ""}</b><p>${esc(j.description)}</p></div>` : "")
+    + (o.noteMJ ? `<div class="secret"><span class="sceau-secret">🔒 Note du MJ</span><p>${esc(o.noteMJ)}</p></div>` : "");
+}
 
 /* ─────────────── Fiches de lieux (panneau) ─────────────── */
 export const NOMS_TYPES = { continent: "Continent", forteresse: "Forteresse", temple: "Lieu de prière", pouvoir: "Siège du pouvoir", residence: "Résidence", banque: "Banque", forge: "Forge", bibliotheque: "Bibliothèque", capitale: "Capitale", ville: "Ville", "ville-detruite": "Ville détruite", village: "Village", academie: "Académie", "lieu-dit": "Lieu-dit", danger: "Zone mortelle", "lieu-saint": "Lieu saint", prison: "Prison", palais: "Palais", port: "Port", caserne: "Caserne", auberge: "Auberge", taverne: "Taverne", commerce: "Commerce", illegal: "Activité illégale", mystere: "Mystère", monument: "Monument" };
 
 export function ouvrirLieu(id) {
   const l = S.lieux[id]; if (!l) return;
+  S._panneau = ["lieu", id];
   const p = $("#panneau");
   let html = `<button class="fermer" aria-label="Fermer">✕</button>
     <span class="badge-type ${l.type === "danger" ? "danger" : ""}">${NOMS_TYPES[l.type] || l.type}</span>
@@ -33,6 +43,7 @@ export function ouvrirLieu(id) {
       .map(sl => `<li data-sl="${sl.id}" class="${visib("sl-" + sl.id, true) ? "" : "pt-cache"}"><b>${visib("sl-" + sl.id, true) ? "" : "🔒 "}${esc(sl.nom)}</b><small>${esc(NOMS_TYPES[sl.type] || "")}${sl.utilite ? " · " + esc(sl.utilite) : ""}</small></li>`).join("");
     if (lis) html += `<h3>Lieux notables</h3><ul class="liste-lieux">${lis}</ul>`;
   }
+  html += boutonAjouter("sl", "Ajouter un lieu ici", { parent: l.id });
   if (l.familles && l.familles.length) {
     html += `<h3>Familles présentes</h3><div class="chips">` +
       l.familles.map(f => { const fam = famille(f); return fam ? `<span class="chip" data-fam="${f}">🛡 ${esc(fam.nom)}</span>` : ""; }).join("") + `</div>`;
@@ -51,17 +62,20 @@ export function ouvrirLieu(id) {
 export function ouvrirSousLieu(sid) {
   const sl = S.sousLieux[sid]; if (!sl) return;
   if (!S.mj && !visib("sl-" + sid, true)) return;
+  S._panneau = ["sl", sid];
   const parent = S.lieux[sl.parent], p = $("#panneau");
   let html = `<button class="fermer" aria-label="Fermer">✕</button>
     <button class="retour" aria-label="Retour à ${esc(parent.nom)}">←</button>
     <span class="badge-type">${NOMS_TYPES[sl.type] || sl.type}</span>
     <h2>${esc(sl.nom)}</h2>
     <div class="accroche">${esc(parent.nom)}</div>
-    ${imgHTML(`images/lieux/${parent.id}/${sl.id}.jpg`, sl.nom)}`;
+    ${imgHTML(sl.image || `images/lieux/${parent.id}/${sl.id}.jpg`, sl.nom)}`;
   if (S.mj) html += `<div class="secret ${visib("sl-" + sid, true) ? "revele" : ""}"><span class="sceau-secret">${visib("sl-" + sid, true) ? "👁 Visible des joueurs" : "🔒 Caché aux joueurs"}</span>
     ${cocheMJ("sl-" + sid, true, "Lieu notable visible pour les joueurs")}</div>`;
   if (sl.description) html += blocMJ("desc-sl-" + sid, true, `<p>${esc(sl.description)}</p>`, "Description visible");
-  if (sl.utilite) html += `<h3>Que peut-on y faire ?</h3><p>${esc(sl.utilite)}</p>`;
+  if (sl.utilite && !sl.details) html += `<h3>Que peut-on y faire ?</h3><p>${esc(sl.utilite)}</p>`;
+  if (sl.details) html += detailsHTML(sl.details, "sld-" + sid) + noteHTML(sl);
+  if (sl.ajout) html += boutonModifier("sl", sid);
   if (sl.pnj && sl.pnj.length) html += `<h3>PNJ présents</h3><div class="chips">` +
     sl.pnj.map(id2 => { const pn = pnj(id2); return pn ? `<span class="chip" data-pnj="${id2}">${esc(pn.nom)}</span>` : ""; }).join("") + `</div>`;
   html += secretsHTML(sl.secrets);
@@ -74,6 +88,7 @@ export function ouvrirPnj(id, retourVers) {
   const pn = pnj(id); if (!pn) return;
   const ficheVisible = visib("pnj-" + pn.id, !pn.mjOnly);
   if (!ficheVisible && !S.mj) return;
+  S._panneau = ["pnj", id, retourVers];
   const p = $("#panneau");
   let html = `<button class="fermer" aria-label="Fermer">✕</button>` +
     (retourVers ? `<button class="retour" aria-label="Retour">←</button>` : "") +
@@ -85,7 +100,7 @@ export function ouvrirPnj(id, retourVers) {
     .filter(x => x[1]);
   if (meta.length) html += `<table class="meta">` + meta.map(m => `<tr><td>${m[0]}</td><td>${esc(m[1])}</td></tr>`).join("") + `</table>`;
   if (S.mj) html += `<div class="secret ${ficheVisible ? "revele" : ""}"><span class="sceau-secret">${ficheVisible ? "👁 Fiche visible des joueurs" : "🔒 Fiche cachée aux joueurs"}</span>
-    ${cocheMJ("pnj-" + pn.id, !pn.mjOnly, "Fiche visible pour les joueurs")}</div>`;
+    ${cocheMJ("pnj-" + pn.id, !pn.mjOnly, "Fiche visible pour les joueurs")} ${boutonModifier("fiche", pn.id)}</div>${noteHTML(pn)}`;
   html += blocMJ("desc-pnj-" + pn.id, true, `<p>${esc(pn.description)}</p>`, "Description visible");
   if (pn.details && pn.details.length) { html += `<h3>À savoir</h3>` + detailsHTML(pn.details, "det-" + pn.id); }
   const toutes = imagesDe(pn);
@@ -115,6 +130,7 @@ export function ouvrirPnj(id, retourVers) {
 }
 export function ouvrirFamille(fid, retourVers) {
   const f = famille(fid); if (!f) return;
+  S._panneau = null;
   const p = $("#panneau");
   let html = `<button class="fermer" aria-label="Fermer">✕</button>` +
     (retourVers ? `<button class="retour" aria-label="Retour">←</button>` : "") +
@@ -139,4 +155,4 @@ export function brancherChips(p, retourVers) {
 }
 export function fermerPanneau() { $("#panneau").classList.remove("ouvert"); }
 export function pnj(id) { return S.pays.codex.personnages.find(p => p.id === id); }
-export function famille(id) { return S.pays.familles.find(f => f.id === id); }
+export function famille(id) { return (S.pays.familles || []).find(f => f.id === id); }

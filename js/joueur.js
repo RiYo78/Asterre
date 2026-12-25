@@ -1,8 +1,10 @@
 /* ASTERRE — joueur.js · Espace Joueur : fiche, inventaire, quêtes, entraînement, journal, export/import. */
-import { S } from "./etat.js?v=27";
-import { pnj } from "./panneaux.js?v=27";
-import { $, esc, toast } from "./utils.js?v=27";
-import { visib } from "./visibilite.js?v=27";
+import { D, PJS, peutEditer, pousserFiche } from "./direct.js?v=28";
+import { boutonAjouter, boutonModifier } from "./edition.js?v=28";
+import { S } from "./etat.js?v=28";
+import { pnj } from "./panneaux.js?v=28";
+import { $, esc, toast } from "./utils.js?v=28";
+import { cleDetail, cocheMJ, detailsHTML, visib } from "./visibilite.js?v=28";
 
 export const STATS_DEF = [
   { id: "vitalite", nom: "Vitalité", max: 100, color: "#7e2a2a" },
@@ -13,21 +15,31 @@ export const STATS_DEF = [
   { id: "esprit", nom: "Esprit", max: 100, color: "#8a5aa0" }
 ];
 export function ficheJ(pid) {
-  if (!S.fichesJoueur[pid]) {
-    S.fichesJoueur[pid] = { stats: {}, ame: null, bourse: { or: 0, argent: 0, bronze: 0 },
-      inventaire: [], quetes: [], competences: [], etats: [], journal: [], niveau: 1, xp: 0 };
-  }
-  return S.fichesJoueur[pid];
+  return S.fichesJoueur[pid] = { stats: {}, ame: null, bourse: { or: 0, argent: 0, bronze: 0 },
+    inventaire: [], quetes: [], competences: [], etats: [], journal: [], niveau: 1, xp: 0, ...S.fichesJoueur[pid] };
 }
 export function chargeFiches() { try { S.fichesJoueur = JSON.parse(localStorage.getItem("asterre-fiches") || "{}"); } catch (e) { S.fichesJoueur = {}; } }
-export function sauveFiches() { try { localStorage.setItem("asterre-fiches", JSON.stringify(S.fichesJoueur)); } catch (e) {} }
+export function sauveFiches() { try { localStorage.setItem("asterre-fiches", JSON.stringify(S.fichesJoueur)); } catch (e) {} pousserFiche(S.joueur.perso); }
+/* Objets confiés par le MJ : image, description, et les points qu'il choisit de révéler. */
+function objetsHTML(pid) {
+  const l = D.objets.filter(o => S.mj && !o.porteur || o.porteur === pid || o.porteur === "groupe");
+  return `<div class="carte-outil"><h4>🗝 Objets trouvés</h4>${boutonAjouter("objet", "Ajouter un objet", { porteur: pid })}
+    ${l.length ? `<div class="grille-objets">${l.map(o => { const v = visib("obj-" + o.id, false); return `
+      <article class="carte-objet ${v ? "" : "bete-mj"}">
+        ${o.image ? `<img src="${esc(o.image)}" alt="${esc(o.nom)}" loading="lazy">` : ""}
+        <div><b>${v ? "" : "🔒 "}${esc(o.nom)}${o.quantite > 1 ? ` × ${esc(o.quantite)}` : ""}</b>
+        <small class="fell">${esc(o.titre || "")}${o.porteur === "groupe" ? " · au groupe" : ""}${!o.porteur ? " · à donner" : ""}</small>
+        <p>${esc(o.description)}</p>${detailsHTML(o.infos, "oi-" + o.id)}
+        ${S.mj && o.noteMJ ? `<p class="pt-cache">🔒 ${esc(o.noteMJ)}</p>` : ""}${cocheMJ("obj-" + o.id, false)}${boutonModifier("objet", o.id)}</div>
+      </article>`; }).join("")}</div>` : `<p class="fell">Rien pour l'instant.</p>`}</div>`;
+}
 /* ═══════════════ PARTIE JOUEUR ═══════════════ */
 export function renderJoueur() {
   const c = $("#joueur-contenu"), J = S.joueur;
   if (!J.perso) {
-    const visibles = S.pays.codex.personnages.filter(p => S.mj || visib("pnj-" + p.id, !p.mjOnly));
+    const visibles = S.pays.codex.personnages.filter(p => S.mj || PJS[p.id]).sort((a, b) => !!PJS[b.id] - !!PJS[a.id]);
     c.innerHTML = `<h2>Espace Joueur</h2><div class="filet"></div>
-      <p class="fell" style="max-width:640px;margin-bottom:16px">Choisissez votre personnage. Votre fiche — inventaire, quêtes, entraînement — est enregistrée sur cet appareil.</p>
+      <p class="fell" style="max-width:640px;margin-bottom:16px">Choisissez votre personnage. Les fiches — inventaire, quêtes, entraînement — sont partagées en direct avec la table.</p>
       <input id="choix-perso" list="pnj-datalist-j" placeholder="Votre personnage…" autocomplete="off">
       <datalist id="pnj-datalist-j">${visibles.map(p => `<option value="${esc(p.nom)}">`).join("")}</datalist>
       <div class="grille-pnj" style="margin-top:18px">${visibles.slice(0, 12).map(p => `
@@ -44,7 +56,8 @@ export function renderJoueur() {
     c.querySelectorAll("[data-choix]").forEach(k => k.addEventListener("click", () => { J.perso = k.dataset.choix; renderJoueur(); }));
     return;
   }
-  const pn = pnj(J.perso), f = ficheJ(J.perso);
+  const pn = pnj(J.perso), f = ficheJ(J.perso), lecture = !!D.B && !peutEditer(J.perso);
+  if (!pn) { c.innerHTML = `<h2>Espace Joueur</h2><div class="filet"></div><p class="fell">Votre personnage n'est pas encore ouvert par le Maître du Jeu.</p>`; return; }
   const sous = [["fiche", "📋 Fiche"], ["inventaire", "🎒 Inventaire"], ["quetes", "📜 Quêtes"], ["entrainement", "🏋️ Entraînement"], ["journal", "📖 Journal"]];
   c.innerHTML = `
     <div class="j-tete">
@@ -57,14 +70,14 @@ export function renderJoueur() {
       <div class="j-actions-tete">
         <button class="btn" id="j-changer">Changer</button>
         <button class="btn" id="j-export" title="Copier ma fiche pour l'envoyer au MJ">📤 Exporter</button>
-        <button class="btn" id="j-import" title="Coller une fiche">📥 Importer</button>
+        ${lecture ? "" : `<button class="btn" id="j-import" title="Coller une fiche">📥 Importer</button>`}
       </div>
     </div>
     <nav class="j-sous">${sous.map(([id, l]) => `<button class="j-tab ${J.sousOnglet === id ? "actif" : ""}" data-sous="${id}">${l}</button>`).join("")}</nav>
-    <div id="j-corps"></div>`;
+    ${lecture ? `<p class="fell">Lecture seule : ${S.mj ? "connectez le direct pour modifier cette fiche." : "ce n'est pas votre fiche."}</p>` : ""}<div id="j-corps" class="${lecture ? "lecture" : ""}"></div>`;
   c.querySelector("#j-changer").addEventListener("click", () => { J.perso = null; renderJoueur(); });
   c.querySelector("#j-export").addEventListener("click", () => exporterFiche(J.perso));
-  c.querySelector("#j-import").addEventListener("click", () => importerFiche(J.perso));
+  if (!lecture) c.querySelector("#j-import").addEventListener("click", () => importerFiche(J.perso));
   c.querySelectorAll("[data-sous]").forEach(b => b.addEventListener("click", () => { J.sousOnglet = b.dataset.sous; renderJoueur(); }));
   renderSousJoueur();
 }
@@ -76,7 +89,7 @@ export function renderSousJoueur() {
       return `<div class="statline"><div class="statline-h"><span>${s.nom}</span><span>${v}${S.mj ? ` <button class="mini-pm" data-stat="${s.id}" data-d="-1">−</button><button class="mini-pm" data-stat="${s.id}" data-d="1">+</button>` : ""}</span></div>
         <div class="barre"><div class="barre-f" style="width:${Math.min(100, v / s.max * 100)}%;background:${s.color}"></div></div></div>`;
     }).join("");
-    const dets = (pn.details || []).map((d, i) => ({ d: typeof d === "string" ? { texte: d } : d, i })).filter(x => S.mj || visib(`det-${pn.id}-${x.i}`, !x.d.mj));
+    const dets = (pn.details || []).map((d, i) => ({ d: typeof d === "string" ? { texte: d } : d, i })).filter(x => S.mj || visib(cleDetail("det-" + pn.id, x.d, x.i), !x.d.mj));
     corps.innerHTML = `
       <div class="j-cols">
         <div class="carte-outil"><h4>📊 Statistiques</h4>${stats}
@@ -102,7 +115,8 @@ export function renderSousJoueur() {
         <div class="bourse">${[["or", "🟡 Or"], ["argent", "⚪ Argent"], ["bronze", "🟤 Bronze"]].map(([k, l]) =>
           `<div class="piece"><span>${l}</span><div><button class="mini-pm" data-piece="${k}" data-d="-1">−</button><b>${f.bourse[k]}</b><button class="mini-pm" data-piece="${k}" data-d="1">+</button></div>
            <input type="number" class="piece-set" data-piece="${k}" value="${f.bourse[k]}"></div>`).join("")}</div></div>
-      <div class="carte-outil"><h4>🎒 Objets</h4>
+      ${objetsHTML(S.joueur.perso)}
+      <div class="carte-outil"><h4>🎒 Affaires</h4>
         <table class="inv-table"><tbody>${f.inventaire.length ? f.inventaire.map((it, i) =>
           `<tr><td>${esc(it.nom)}</td><td class="qte"><button class="mini-pm" data-inv="${i}" data-d="-1">−</button>${it.qte}<button class="mini-pm" data-inv="${i}" data-d="1">+</button></td><td><button class="sup" data-suppr="${i}">✕</button></td></tr>`).join("") : "<tr><td class='fell'>Sac vide.</td></tr>"}</tbody></table>
         <div class="add-row"><input id="add-obj" placeholder="Nom de l'objet"><input type="number" id="add-qte" value="1" min="1" style="width:60px"><button class="btn" id="btn-obj">Ajouter</button></div></div>`;
@@ -167,7 +181,7 @@ export function importerFiche(pid) {
   if (!v) return;
   try {
     const p = JSON.parse(decodeURIComponent(escape(atob(v.replace("ASTERRE-FICHE::", "").trim()))));
-    S.fichesJoueur[p.perso] = p.fiche; sauveFiches();
-    S.joueur.perso = p.perso; renderJoueur(); toast("Fiche importée.");
+    if (D.B && !peutEditer(p.perso)) return toast("Cette fiche n'est pas la vôtre.");
+    S.fichesJoueur[p.perso] = p.fiche; S.joueur.perso = p.perso; sauveFiches(); renderJoueur(); toast("Fiche importée.");
   } catch (e) { toast("Fiche illisible."); }
 }

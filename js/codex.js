@@ -1,11 +1,12 @@
 /* ASTERRE — codex.js · Onglet Codex : chapitres (géographie, lois, religions, chronologie, personnages, races, bestiaire…). */
-import { chargerPays } from "./donnees.js?v=27";
-import { S } from "./etat.js?v=27";
-import { ouvrirGroupe, renderLignees } from "./lignees.js?v=27";
-import { famille, ouvrirPnj, pnj } from "./panneaux.js?v=27";
-import { montrerVue } from "./ui.js?v=27";
-import { $, esc, imgHTML } from "./utils.js?v=27";
-import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=27";
+import { chargerPays } from "./donnees.js?v=28";
+import { boutonAjouter } from "./edition.js?v=28";
+import { S } from "./etat.js?v=28";
+import { ouvrirGroupe, renderLignees } from "./lignees.js?v=28";
+import { famille, ouvrirPnj, pnj } from "./panneaux.js?v=28";
+import { montrerVue } from "./ui.js?v=28";
+import { $, esc, imgHTML } from "./utils.js?v=28";
+import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=28";
 
 /* ─────────────── Codex ─────────────── */
 export const CHAPITRES = [
@@ -15,13 +16,26 @@ export const CHAPITRES = [
 ];
 export function construireCodex() {
   const nav = $("#codex-nav");
-  nav.innerHTML = CHAPITRES.map(([id, nom], i) => `<a data-ch="${id}" class="${id === "lois" ? "actif" : ""}" tabindex="0">${nom}</a>`).join("");
+  const premier = S.mj ? "lois" : (chapitresOuverts()[0] || "personnages");
+  nav.innerHTML = CHAPITRES.map(([id, nom], i) => `<a data-ch="${id}" class="${id === premier ? "actif" : ""}" tabindex="0">${nom}</a>`).join("");
+  majChapitres();
   nav.querySelectorAll("a").forEach(a => {
     const go = () => { nav.querySelectorAll("a").forEach(x => x.classList.remove("actif")); a.classList.add("actif"); renderChapitre(a.dataset.ch); };
     a.addEventListener("click", go);
     a.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
   });
-  renderChapitre("lois");
+  renderChapitre(premier);
+}
+/* Chapitres où le joueur a quelque chose à lire (tous pour le MJ). */
+export function chapitresOuverts() {
+  const cx = S.pays.codex;
+  return CHAPITRES.map(c => c[0]).filter(ch => S.mj || (Array.isArray(cx[ch]) ? cx[ch].length : cx[ch] && Object.keys(cx[ch]).length)).sort((a, b) => (b === "personnages") - (a === "personnages"));
+}
+export function majChapitres() {
+  const o = chapitresOuverts(), nav = $("#codex-nav");
+  nav.querySelectorAll("a").forEach(a => { a.hidden = !o.includes(a.dataset.ch); });
+  const a = nav.querySelector("a.actif");
+  if (a && a.hidden && o.length) { a.classList.remove("actif"); const b = nav.querySelector(`[data-ch="${o[0]}"]`); b.classList.add("actif"); renderChapitre(o[0]); }
 }
 export function articleHTML(sec, prefix) {
   const contenu = `<h4>${esc(sec.titre)}</h4><p>${esc(sec.contenu)}</p>${secretsHTML(sec.secrets)}`;
@@ -29,6 +43,7 @@ export function articleHTML(sec, prefix) {
 }
 export function renderChapitre(ch) {
   const c = $("#codex-contenu"), cx = S.pays.codex;
+  S._codexPerime = false;
   let html = "";
   const CHAP_NAT = { lois: "Lois & Interdits", religions: "Religions", politique: "Politique", economie: "Économie", armees: "Armées", familles: "Familles & Blasons" };
   if (CHAP_NAT[ch]) {
@@ -38,10 +53,10 @@ export function renderChapitre(ch) {
     const boutonsPays = pays.length ? `<div class="pays-onglets">` + pays.map(p =>
       `<button class="pays-onglet ${p.id === pid ? "actif" : ""}" data-pays="${p.id}">
         <img src="${esc(ch === "familles" ? p.blasonRoyaume : p.embleme)}" alt="" onerror="this.style.display='none'"><span>${esc(p.nom)}</span></button>`).join("") + `</div>` : "";
-    html = `<h2>${esc(CHAP_NAT[ch])}</h2><div class="filet"></div>${boutonsPays}<div id="chap-pays">${rendreChapPays(ch, pid)}</div>`;
+    html = `<h2>${esc(CHAP_NAT[ch])}</h2><div class="filet"></div>${boutonsPays}${pid ? cocheMJ(`chap-${ch}-${pid}`, false, "Chapitre ouvert aux joueurs, pour ce pays") : ""}<div id="chap-pays">${rendreChapPays(ch, pid)}</div>`;
   } else if (ch === "geographie") {
     const G = cx.geographie || { intro: "", territoires: [], eglises: [] };
-    html = `<h2>Géographie d'Asterre</h2><div class="filet"></div>
+    html = `<h2>Géographie d'Asterre</h2><div class="filet"></div>${cocheMJ("chap-geographie", false, "Chapitre ouvert aux joueurs")}
       <p class="chap-intro">${esc(G.intro)}</p>
       <div class="grille-terr">` + G.territoires.map((t, i) => {
         const dispo = t.pays && S.paysData && S.paysData[t.pays];
@@ -82,7 +97,7 @@ export function renderChapitre(ch) {
       const ia = ordre.indexOf(a), ib = ordre.indexOf(b);
       return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b, "fr");
     });
-    html = `<h2>Personnages</h2><div class="filet"></div>` + regions.map(r => `
+    html = `<h2>Personnages</h2><div class="filet"></div>${boutonAjouter("fiche", "Ajouter un personnage")}` + regions.map(r => `
       <h3 class="titre-region">${esc(r)} <small>· ${groupes[r].length}</small></h3>
       <div class="grille-pnj">` +
       groupes[r].map(p => `
@@ -179,7 +194,7 @@ export function rendreChapPays(ch, pid) {
   const cx = S.pays.codex;
   const D = (cx[ch] || {})[pid];
   if (ch === "familles") {
-    const P = (S.paysData || {})[pid] || S.pays;
+    const P = S.mj ? (S.paysData || {})[pid] || S.pays : D || {};
     if (!P.familles || !P.familles.length) return `<p class="fell">${esc((D && D.note) || "Les blasons de ce pays restent à dessiner.")}</p>`;
     return `<p class="fell" style="max-width:720px;margin-bottom:18px">Dix blasons. Un royaume, une Église, huit lignées. Les sept familles fondatrices furent choisies par Valène pour superviser les piliers de la société.</p>
       <div class="grille-familles">` + (P.blasonsInstitutions || []).map(b => carteBlason(b, true)).join("") + P.familles.map(f => carteBlason(f, false)).join("") + `</div>`;

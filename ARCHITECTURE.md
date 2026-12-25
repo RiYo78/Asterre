@@ -13,7 +13,11 @@ Tester en local : `python3 -m http.server 8000` à la racine, puis http://localh
 | `js/etat.js` | L'objet d'état partagé `S` (pays actif, mode MJ, voyage, séance…) |
 | `js/utils.js` | `$`, `esc` (échappement HTML), `el` (création SVG), `rng`, `toast`, `imgHTML` |
 | `js/donnees.js` | Fusion des pays, changement de pays, **déchiffrement des copies MJ** (`VERSION` est ici) |
-| `js/visibilite.js` | Tout ce qui décide « visible pour les joueurs ? » : révélations/masquages locaux, blocs MJ, secrets, détails |
+| `js/visibilite.js` | Tout ce qui décide « visible pour les joueurs ? » : révélations/masquages (enregistrés en ligne), blocs MJ, secrets, détails |
+| `js/direct.js` | **Le direct** : projection de ce qui est révélé, publication, écoute, fiches et dés partagés |
+| `js/edition.js` | Fenêtres du MJ : connexion, liens des joueurs, ajout/modification de personnages, lieux, objets |
+| `js/direct-config.js` | Adresse et clé publique de la base (jamais de clé secrète) |
+| `direct/base.sql` | Base Supabase : tables, droits, dés. À exécuter une fois, après la création du compte MJ |
 | `js/carte/geometrie.js` | Géométrie pure (courbes, polygones) |
 | `js/carte/rendu.js` | Dessin SVG de la carte |
 | `js/carte/vue.js` | Zoom, déplacement, animation de la vue |
@@ -29,13 +33,16 @@ Tester en local : `python3 -m http.server 8000` à la racine, puis http://localh
 | `js/ui.js` | Navigation entre onglets, bouton MJ, recherche, branchement des contrôles |
 | `tests.html` | Tests du moteur de voyage contre les tables Notion |
 | `outils/sync_notion.py` | Synchronise personnages et chronologie depuis l'export Notion |
-| `outils/publier.py` | Produit `data/*.json` (public, sans MJ) et `data/*.json.mj` (complet, chiffré) |
+| `outils/publier.py` | Produit `data/*.json.mj` (complet, chiffré) |
 | `outils/version.py` | Incrémente la version anti-cache partout |
 
 ## Données
 
 - **Source complète** (avec secrets) : `../Asterre-prive/data/` — hors dépôt. On n'édite que là.
-- `outils/publier.py --ecrire` régénère `data/*.json` (public) et `data/*.json.mj` (chiffré, phrase dans le Trousseau macOS).
+- `outils/publier.py --ecrire` régénère `data/*.json.mj` (chiffré, phrase dans le Trousseau macOS).
+- **Joueurs** : aucune donnée en clair dans le dépôt. Leur site est construit avec la table `vue`, où le site du MJ n'écrit que ce qui est révélé. Tout est fermé par défaut.
+- **Atelier du MJ** (table `prive`) : coches, scène, textes pour les joueurs, personnages, lieux et objets ajoutés en ligne.
+- En local, sans base configurée : mode essai, enregistré dans le navigateur.
 - Format d'un fichier pays : voir `SCHEMA.md`.
 
 ## Publier une modification

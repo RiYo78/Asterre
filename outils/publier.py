@@ -4,11 +4,10 @@
 Source complète (avec tous les secrets MJ) : ../Asterre-prive/data/*.json
   — hors du dépôt, jamais envoyée en clair sur GitHub.
 
-Pour chaque fichier, le script écrit dans data/ :
-  1. <fichier>.json     version PUBLIQUE : tout ce qui est réservé au MJ est retiré
-                        (mjOnly, mj, secrets non révélés, arbres et groupes MJ…)
-  2. <fichier>.json.mj  copie COMPLÈTE chiffrée (AES-256-CBC, PBKDF2-SHA256),
-                        que le site déchiffre dans le navigateur avec la phrase MJ.
+Pour chaque fichier, le script écrit dans data/ <fichier>.json.mj : la copie COMPLÈTE
+chiffrée (AES-256-CBC, PBKDF2-SHA256), que le site déchiffre avec la phrase MJ.
+Il n'y a plus de version publique : ce que voient les joueurs vient du direct
+(js/direct.js), où le MJ choisit lui-même ce qui est révélé.
 
 La phrase de passe est lue dans le Trousseau macOS (service « asterre-mj »),
 jamais affichée ni écrite dans un fichier :
@@ -17,10 +16,10 @@ jamais affichée ni écrite dans un fichier :
 
 Usage :
     python3 outils/publier.py            # rapport seulement
-    python3 outils/publier.py --ecrire   # écrit data/*.json et data/*.json.mj
+    python3 outils/publier.py --ecrire   # écrit data/*.json.mj
     python3 outils/publier.py --ouvrir   # (re)crée la source privée en déchiffrant data/*.json.mj
 """
-import base64, copy, json, os, subprocess, sys
+import base64, json, os, subprocess, sys
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRIVE = os.environ.get("ASTERRE_PRIVE", os.path.join(os.path.dirname(RACINE), "Asterre-prive", "data"))
@@ -56,57 +55,6 @@ def dechiffrer(b64, secret):
     return openssl(["-d"], base64.b64decode(b64), secret).decode("utf-8")
 
 
-# ─────────────── Retrait du contenu MJ ───────────────
-def est_mj(o):
-    return isinstance(o, dict) and (o.get("mjOnly") is True or o.get("mj") is True)
-
-
-def nettoyer(o, cle=None, retires=None):
-    """Retire récursivement tout élément MJ. `retires` collecte les ids de personnages retirés."""
-    if isinstance(o, list):
-        out = []
-        for x in o:
-            if est_mj(x):
-                if retires is not None and cle == "personnages" and "id" in x:
-                    retires.add(x["id"])
-                continue
-            if cle == "secrets" and isinstance(x, dict) and not x.get("revele"):
-                continue
-            out.append(nettoyer(x, cle, retires))
-        return out
-    if isinstance(o, dict):
-        o = {k: v for k, v in o.items() if k != "noteMJ"}
-        return {k: nettoyer(v, k, retires) for k, v in o.items()}
-    return o
-
-
-def elaguer_arbre(n, retires):
-    """Un nœud d'arbre qui renvoie à un personnage MJ disparaît avec sa descendance
-    (même comportement que le site actuel pour les joueurs)."""
-    if not n or (n.get("ref") in retires):
-        return None
-    n = dict(n)
-    n["enfants"] = [e for e in (elaguer_arbre(c, retires) for c in n.get("enfants", [])) if e]
-    return n
-
-
-def version_publique(d):
-    retires = set()
-    pub = nettoyer(copy.deepcopy(d), None, retires)
-    cx = pub.get("codex") or {}
-    for a in cx.get("lignees", []):
-        a["racine"] = elaguer_arbre(a.get("racine"), retires)
-    for g in cx.get("groupes", []):
-        g["membres"] = [m for m in g.get("membres", []) if m.get("ref") not in retires]
-    for p in cx.get("personnages", []):
-        p["affiliations"] = [x for x in p.get("affiliations", []) if not x.get("mj")]
-    return pub, retires
-
-
-def taille(o):
-    return len(json.dumps(o, ensure_ascii=False))
-
-
 def main():
     if "--ouvrir" in sys.argv:
         s = phrase(); os.makedirs(PRIVE, exist_ok=True)
@@ -125,15 +73,15 @@ def main():
             print("absent, ignoré :", f); continue
         texte = open(src, encoding="utf-8").read()
         complet = json.loads(texte)
-        pub, retires = version_publique(complet)
-        print(f"{f}: {taille(complet)//1024} Ko → public {taille(pub)//1024} Ko · {len(retires)} fiche(s) MJ retirée(s)")
+        print(f"{f}: {len(texte)//1024} Ko")
         if s:
-            open(os.path.join(PUBLIC, f), "w", encoding="utf-8").write(json.dumps(pub, ensure_ascii=False, indent=1))
             enc = chiffrer(texte, s)
             assert dechiffrer(enc, s) == texte, "vérification du chiffrement échouée"
             open(os.path.join(PUBLIC, f + ".mj"), "w").write(enc)
+        if f == "iles-saintes.json":  # données de tests.html : sur cet ordinateur seulement (ignoré par Git)
+            open(os.path.join(RACINE, "tests-donnees.json"), "w", encoding="utf-8").write(json.dumps({k: complet[k] for k in ("lieux", "routes", "iles", "transports", "modificateurs", "reglages") if k in complet}, ensure_ascii=False))
     if s:
-        print("→ data/ publié (versions publiques + copies chiffrées vérifiées)")
+        print("→ data/ publié (copies chiffrées vérifiées)")
 
 
 if __name__ == "__main__":

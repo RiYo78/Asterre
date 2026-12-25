@@ -37,10 +37,10 @@ Les identifiants exacts sont visibles dans `data/iles-saintes.json`. Formats acc
 
 ## 🔒 Mode MJ & secrets
 
-- **Les secrets sont chiffrés.** Les fichiers `data/*.json` publics ne contiennent que ce que les joueurs peuvent voir. Le contenu MJ complet est dans `data/*.json.mj`, chiffré (AES-256) : illisible sans la phrase MJ, qui n'est écrite nulle part dans le site.
+- **Les secrets sont chiffrés.** Les joueurs ne reçoivent que ce que le MJ a révélé, par le direct. Le contenu MJ complet est dans `data/*.json.mj`, chiffré (AES-256) : illisible sans la phrase MJ, qui n'est écrite nulle part dans le site.
 - Bouton ✠ en haut à droite → phrase de passe → le site déchiffre les secrets dans le navigateur (sceau 🔒). Le mode MJ reste actif dans cet onglet jusqu'à sa fermeture ; cliquer ✠ à nouveau le quitte.
-- **Source complète** : `../Asterre-prive/data/` (hors du dépôt). On ne modifie que celle-là, puis `python3 outils/publier.py --ecrire` régénère les versions publiques et chiffrées. La phrase est lue dans le Trousseau macOS (service `asterre-mj`). Si le dossier privé est perdu : `python3 outils/publier.py --ouvrir` le recrée à partir des copies chiffrées.
-- **Révéler un secret aux joueurs** : dites à Claude *« révèle le secret [titre] »* — il passe `"revele": true` dans la source privée et republie.
+- **Source complète** : `../Asterre-prive/data/` (hors du dépôt). On ne modifie que celle-là, puis `python3 outils/publier.py --ecrire` régénère les copies chiffrées. La phrase est lue dans le Trousseau macOS (service `asterre-mj`). Si le dossier privé est perdu : `python3 outils/publier.py --ouvrir` le recrée à partir des copies chiffrées.
+- **Révéler aux joueurs** : cocher « Visible pour les joueurs » sur la fiche. Leur page change aussitôt. Le bouton « En direct » donne les liens des joueurs et ouvre les cartes et onglets.
 
 ## 🔄 Mettre à jour depuis Notion
 

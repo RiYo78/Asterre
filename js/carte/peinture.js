@@ -2,8 +2,8 @@
    Le paysage est peint UNE fois dans un canvas (mer, hauts-fonds, côtes, biomes, relief, forêts, champs,
    rivières, texture de papier), puis posé comme image sous la couche vectorielle (routes, lieux, noms).
    Tout est déterministe : même pays → même image. Activé par reglages.rendu = "illustre" dans le fichier pays. */
-import { catmullPath, pointInPoly, wobble } from "./geometrie.js?v=27";
-import { rng } from "../utils.js?v=27";
+import { catmullPath, pointInPoly, wobble } from "./geometrie.js?v=28";
+import { rng } from "../utils.js?v=28";
 
 const ECHELLE = 1.1;                 // pixels de l'image par unité de carte
 export const MARGE = 400;            // la peinture déborde du cadre (pas de couture visible en se déplaçant)
@@ -41,16 +41,17 @@ function biomeEn(ile, x, y, N, P) {
   if (P && P.biomesRegions) {
     for (const v of (P.voisins || [])) if (v.biome && pointInPoly([x + dx * 1.4, y + dy * 1.4], v.poly)) return v.biome === "montagne-neige" ? "montagne-voisine" : v.biome;
     let best = null, bd = 1e9;
-    for (const l of (P.lieux || [])) { const d2 = (l.pos[0] - x - dx) ** 2 + (l.pos[1] - y - dy) ** 2; if (d2 < bd) { bd = d2; best = l; } }
+    for (const l of (P.terrains || P.lieux || [])) { const d2 = (l.pos[0] - x - dx) ** 2 + (l.pos[1] - y - dy) ** 2; if (d2 < bd) { bd = d2; best = l; } }
     // le terrain d'une région s'étend autour de ses lieux, avec un bord irrégulier (bruit), pas sur tout le pays
     const portee = 70 + 75 * N(x / 90 + 5, y / 90 + 5);
-    if (best && bd < portee * portee) return P.biomesRegions[best.region] || "terre";
+    if (best && bd < portee * portee) return best.biome || P.biomesRegions[best.region] || "terre";
   }
   return "terre";
 }
 
 export function imagePaysage(pays, viewBox) {
-  if (cache.has(pays.id)) return cache.get(pays.id);
+  const cle = pays.id + ":" + (pays.lieux || []).map(l => l.id).join(); // un lieu révélé change la peinture
+  if (cache.has(cle)) return cache.get(cle);
   const vx = viewBox[0] - MARGE, vy = viewBox[1] - MARGE, vw = viewBox[2] + 2 * MARGE, vh = viewBox[3] + 2 * MARGE, K = ECHELLE;
   const cv = document.createElement("canvas");
   cv.width = Math.round(vw * K); cv.height = Math.round(vh * K);
@@ -312,7 +313,7 @@ export function imagePaysage(pays, viewBox) {
   c.fillStyle = vg; c.fillRect(0, 0, cv.width, cv.height);
 
   const url = cv.toDataURL("image/jpeg", .9);
-  cache.set(pays.id, url);
+  cache.set(cle, url);
   return url;
 }
 

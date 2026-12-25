@@ -1,6 +1,7 @@
 /* ASTERRE — meca/alchimie.js · Onglet Mécaniques : fiche Alchimie (table des jets, sigils, rites, simulateur). */
-import { S } from "../etat.js?v=27";
-import { $, esc } from "../utils.js?v=27";
+import { S } from "../etat.js?v=28";
+import { $, esc } from "../utils.js?v=28";
+import { cocheMJ } from "../visibilite.js?v=28";
 
 /* ═══════════════ MÉCANIQUES ═══════════════ */
 export const CAT_SIGIL = { Cosmique: "#7d5fbf", "Élément": "#d9601f", "État": "#3f7bbf", "Matériau": "#806040", Race: "#3f9d5f" };
@@ -15,7 +16,7 @@ export function renderMeca() {
   let html = `<div class="meca-choix">` + fiches.map(([id, l]) =>
     `<button class="meca-fiche ${S.meca.fiche === id ? "actif" : ""}" data-fiche="${id}">${l}</button>`).join("") +
     `<span class="fell" style="font-size:12.5px;margin-left:8px">D'autres fiches (Herboristerie, Magie du Sang…) s'ajouteront ici.</span></div>`;
-  html += `<div id="meca-corps"></div>`;
+  html += cocheMJ("onglet-meca", false, "Onglet ouvert aux joueurs") + `<div id="meca-corps"></div>`;
   c.innerHTML = html;
   c.querySelectorAll("[data-fiche]").forEach(b => b.addEventListener("click", () => { S.meca.fiche = b.dataset.fiche; S.meca.tab = "bases"; renderMeca(); }));
   if (S.meca.fiche === "alchimie") renderAlchimie();

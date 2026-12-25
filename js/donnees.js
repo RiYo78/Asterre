@@ -1,12 +1,13 @@
 /* ASTERRE — donnees.js · Chargement et fusion des pays, changement de pays, déchiffrement des copies MJ. */
-import { polyLength } from "./carte/geometrie.js?v=27";
-import { renderCarte, renderLegende } from "./carte/rendu.js?v=27";
-import { IS_BROWSER, S } from "./etat.js?v=27";
-import { fermerPanneau } from "./panneaux.js?v=27";
-import { montrerVue, remplirRecherche } from "./ui.js?v=27";
-import { $, esc, toast } from "./utils.js?v=27";
-import { construireGraphe } from "./voyage/moteur.js?v=27";
-import { toggleVoyage } from "./voyage/ui.js?v=27";
+import { polyLength } from "./carte/geometrie.js?v=28";
+import { composer, ouvrirMJ } from "./direct.js?v=28";
+import { renderCarte, renderLegende } from "./carte/rendu.js?v=28";
+import { IS_BROWSER, S } from "./etat.js?v=28";
+import { fermerPanneau } from "./panneaux.js?v=28";
+import { montrerVue, remplirRecherche } from "./ui.js?v=28";
+import { $, esc, toast } from "./utils.js?v=28";
+import { construireGraphe } from "./voyage/moteur.js?v=28";
+import { toggleVoyage } from "./voyage/ui.js?v=28";
 
 /* ─────────────── Chargement ─────────────── */
 export function initPays() {
@@ -44,8 +45,8 @@ export function chargerPays(id) {
   montrerVue("carte");
   toast("🗺 " + S.pays.nom);
 }
-export const VERSION = "27"; // à incrémenter à chaque publication (anti-cache)
-/* Données brutes telles que publiées : version publique, ou complète une fois le mode MJ déverrouillé. */
+export const VERSION = "28"; // à incrémenter à chaque publication (anti-cache)
+/* Données brutes : ce qui est révélé (joueur, voir direct.js), ou tout une fois le mode MJ déverrouillé. */
 S.brut = {};
 export function assembler() {
   const actifs = S.monde.pays.filter(p => p.actif && p.fichier && S.brut[p.id]);
@@ -83,21 +84,19 @@ export async function dechiffrerMJ(b64, phrase) {
   return JSON.parse(new TextDecoder().decode(clair));
 }
 export async function deverrouillerMJ(phrase) {
-  const actifs = S.monde.pays.filter(p => p.actif && p.fichier && S.brut[p.id]);
+  const actifs = S.monde.pays.filter(p => p.actif && p.fichier);
+  let complets, alch = null;
   try {
-    const complets = await Promise.all(actifs.map(async p => {
+    complets = await Promise.all(actifs.map(async p => {
       const rep = await fetch(p.fichier + ".mj?v=" + VERSION);
       if (!rep.ok) throw new Error("copie MJ absente : " + p.fichier);
       return [p.id, await dechiffrerMJ(await rep.text(), phrase)];
     }));
-    let alch = null;
     try { const r = await fetch("data/alchimie.json.mj?v=" + VERSION); if (r.ok) alch = await dechiffrerMJ(await r.text(), phrase); } catch (e) {}
-    for (const [id, d] of complets) S.brut[id] = d;
-    if (alch) S.mecaData.alchimie = alch;
   } catch (e) { console.warn("Déverrouillage MJ :", e.message); return false; }
-  assembler();
-  S.pays = S.paysData[S.paysActifId] || S.pays;
-  initPays();
+  S.brutComplet = Object.fromEntries(complets);
+  if (alch) S.mecaData.alchimie = alch;
   S.mj = true;
+  if (!(await ouvrirMJ())) composer(); // direct pas encore connecté : le MJ voit tout, mais ne publie rien
   return true;
 }
