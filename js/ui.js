@@ -1,20 +1,20 @@
 /* ASTERRE — ui.js · Interface générale : navigation entre onglets, mode MJ, recherche, branchement des contrôles. */
-import { renderCarte } from "./carte/rendu.js?v=30";
-import { animerVB, appliquerVB, coordsSouris, zoomer } from "./carte/vue.js?v=30";
-import { chapitresOuverts, construireCodex, renderChapitre } from "./codex.js?v=30";
-import { ouvrirCalendrier } from "./calendrier.js?v=30";
-import { chargerPays, deverrouillerMJ, remplirChoixPays } from "./donnees.js?v=30";
-import { D } from "./direct.js?v=30";
-import { fenetreDirect } from "./edition.js?v=30";
-import { S } from "./etat.js?v=30";
-import { renderJoueur } from "./joueur.js?v=30";
-import { renderLignees } from "./lignees.js?v=30";
-import { renderMeca } from "./meca/alchimie.js?v=30";
-import { fermerPanneau } from "./panneaux.js?v=30";
-import { renderSeance } from "./seance.js?v=30";
-import { $, esc, toast } from "./utils.js?v=30";
-import { majBoutonMJ, visib } from "./visibilite.js?v=30";
-import { clicLibre, clicLieu, toggleVoyage } from "./voyage/ui.js?v=30";
+import { renderCarte } from "./carte/rendu.js?v=31";
+import { animerVB, appliquerVB, coordsSouris, zoomer } from "./carte/vue.js?v=31";
+import { chapitresOuverts, construireCodex, renderChapitre } from "./codex.js?v=31";
+import { ouvrirCalendrier } from "./calendrier.js?v=31";
+import { chargerPays, deverrouillerMJ, remplirChoixPays } from "./donnees.js?v=31";
+import { D } from "./direct.js?v=31";
+import { fenetreDirect } from "./edition.js?v=31";
+import { S } from "./etat.js?v=31";
+import { renderJoueur } from "./joueur.js?v=31";
+import { renderLignees } from "./lignees.js?v=31";
+import { renderMeca } from "./meca/alchimie.js?v=31";
+import { fermerPanneau } from "./panneaux.js?v=31";
+import { renderSeance } from "./seance.js?v=31";
+import { $, esc, toast } from "./utils.js?v=31";
+import { majBoutonMJ, visib } from "./visibilite.js?v=31";
+import { clicLibre, clicLieu, toggleVoyage } from "./voyage/ui.js?v=31";
 
 /* ─────────────── UI générale ─────────────── */
 /* Un joueur ne voit que les onglets où le MJ a ouvert quelque chose. */

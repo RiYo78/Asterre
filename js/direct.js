@@ -1,20 +1,20 @@
 /* ASTERRE — direct.js · Le direct : ce que le MJ révèle est publié en ligne et arrive aussitôt chez les joueurs.
    Le site d'un joueur ne reçoit QUE la table « vue » ; tout le reste demeure chiffré (.mj) ou réservé au MJ (« prive »). */
-import { renderCarte, renderLegende } from "./carte/rendu.js?v=30";
-import { polyLength } from "./carte/geometrie.js?v=30";
-import { renderChapitre, majChapitres } from "./codex.js?v=30";
-import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=30";
-import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=30";
-import { S } from "./etat.js?v=30";
-import { renderJoueur } from "./joueur.js?v=30";
-import { renderLignees } from "./lignees.js?v=30";
-import { renderMeca } from "./meca/alchimie.js?v=30";
-import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=30";
-import { appliquerDes, lieuDe, renderSeance } from "./seance.js?v=30";
-import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=30";
-import { $, toast } from "./utils.js?v=30";
-import { renderCalendrier } from "./calendrier.js?v=30";
-import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=30";
+import { renderCarte, renderLegende } from "./carte/rendu.js?v=31";
+import { polyLength } from "./carte/geometrie.js?v=31";
+import { renderChapitre, majChapitres } from "./codex.js?v=31";
+import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=31";
+import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=31";
+import { S } from "./etat.js?v=31";
+import { renderJoueur } from "./joueur.js?v=31";
+import { renderLignees } from "./lignees.js?v=31";
+import { renderMeca } from "./meca/alchimie.js?v=31";
+import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=31";
+import { appliquerDes, lieuDe, renderSeance } from "./seance.js?v=31";
+import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=31";
+import { $, toast } from "./utils.js?v=31";
+import { renderCalendrier } from "./calendrier.js?v=31";
+import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=31";
 
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);
 export const PJS = { thomas: "Thomas", rebecca: "Rebecca" };

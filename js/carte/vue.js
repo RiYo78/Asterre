@@ -1,6 +1,6 @@
 /* ASTERRE — carte/vue.js · Vue de la carte : viewBox, zoom, animation, coordonnées souris. */
-import { S } from "../etat.js?v=30";
-import { $ } from "../utils.js?v=30";
+import { S } from "../etat.js?v=31";
+import { $ } from "../utils.js?v=31";
 
 /* ─────────────── Vue / pan / zoom ─────────────── */
 export const SEUIL_ZOOM_PROCHE = 560; // largeur de vue (unités) sous laquelle les lieux notables apparaissent
