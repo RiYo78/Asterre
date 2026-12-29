@@ -1,12 +1,12 @@
 /* ASTERRE — codex.js · Onglet Codex : chapitres (géographie, lois, religions, chronologie, personnages, races, bestiaire…). */
-import { chargerPays } from "./donnees.js?v=28";
-import { boutonAjouter } from "./edition.js?v=28";
-import { S } from "./etat.js?v=28";
-import { ouvrirGroupe, renderLignees } from "./lignees.js?v=28";
-import { famille, ouvrirPnj, pnj } from "./panneaux.js?v=28";
-import { montrerVue } from "./ui.js?v=28";
-import { $, esc, imgHTML } from "./utils.js?v=28";
-import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=28";
+import { chargerPays } from "./donnees.js?v=29";
+import { boutonAjouter } from "./edition.js?v=29";
+import { S } from "./etat.js?v=29";
+import { ouvrirGroupe, renderLignees } from "./lignees.js?v=29";
+import { famille, ouvrirPnj, pnj } from "./panneaux.js?v=29";
+import { montrerVue } from "./ui.js?v=29";
+import { $, esc, imgHTML } from "./utils.js?v=29";
+import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=29";
 
 /* ─────────────── Codex ─────────────── */
 export const CHAPITRES = [
@@ -152,11 +152,11 @@ export function renderChapitre(ch) {
         const v = visib("art-" + a.id, !a.mjOnly);
         const lignes = [["Origine", a.origine], ["Pouvoirs", a.pouvoirs], ["Propriétaire", a.proprietaire], ["Où il se trouve", a.localisation], ["Lié à", a.lie]].filter(x => x[1]);
         return `<div class="carte-bete-v ${v ? "" : "bete-mj"}">
-          <div class="bete-bandeau"><span class="bete-nom">${v ? "" : "🔒 "}${esc(a.nom)}</span><span class="badge-danger">${esc(a.rarete || "")}</span></div>
+          <div class="bete-bandeau"><span class="bete-nom">${v ? "" : "🔒 "}${esc(a.nom)}</span>${a.rarete ? `<span class="badge-danger">${esc(a.rarete)}</span>` : ""}</div>
           <div class="bete-corps"><small class="ligne-bete">${esc(a.type || "")}${a.statut ? " · " + esc(a.statut) : ""}</small>
             ${illustrations(a.images, a.nom)}
-            ${blocMJ("desc-art-" + a.id, true, `<table class="meta">${lignes.map(l => `<tr><td>${l[0]}</td><td>${esc(l[1])}</td></tr>`).join("")}</table>`, "Détails visibles")}
-            ${cocheMJ("art-" + a.id, !a.mjOnly, "Fiche visible pour les joueurs")}</div></div>`;
+            ${blocMJ("desc-art-" + a.id, true, `${a.description ? `<p>${esc(a.description)}</p>` : ""}<table class="meta">${lignes.map(l => `<tr><td>${l[0]}</td><td>${esc(l[1])}</td></tr>`).join("")}</table>`, "Détails visibles")}
+            ${secretsHTML(a.secrets)}${cocheMJ("art-" + a.id, !a.mjOnly, "Fiche visible pour les joueurs")}</div></div>`;
       }).join("") + `</div>`;
   } else if (ch === "esprits") {
     const esp = (cx.esprits || []).filter(e => S.mj || visib("esp-" + e.id, !e.mjOnly));
@@ -221,7 +221,7 @@ export function rendreChapPays(ch, pid) {
           <div class="cs-meta"><span><b>Divinité</b> ${esc(e.divinite)}</span><span><b>Siège</b> ${esc(e.siege)}</span></div></div>
       </div>
       <p class="chap-intro">${esc(e.intro)}</p>`;
-    h += `<h4 class="chap-h4">Dogmes</h4>` + tableHTML(e.dogmes);
+    h += `<h4 class="chap-h4">Dogmes</h4>` + tableHTML(e.dogmes) + egliseHTML(e, pid);
     // DIAGRAMME de hiérarchie
     h += `<h4 class="chap-h4">${esc(e.hierarchie.titre)}</h4><div class="diagramme">`;
     e.hierarchie.branches.forEach(br => {
@@ -233,15 +233,15 @@ export function rendreChapPays(ch, pid) {
       h += `</div></div>`;
     });
     h += `</div>`;
-    h += `<div class="chap-carte">${blocMJ(`rel-evol-${pid}`, true, `<h4>Évolution récente (525)</h4><p>${esc(e.evolution)}</p>`, "Section visible")}</div>`;
-    h += secretsHTML((e.secrets || []).map(x => ({ ...x, revele: false })));
+    if (e.evolution) h += `<div class="chap-carte">${blocMJ(`rel-evol-${pid}`, true, `<h4>Évolution récente (525)</h4><p>${esc(e.evolution)}</p>`, "Section visible")}</div>`;
+    h += secretsHTML(e.secrets);
     // autres églises
     h += `<h4 class="chap-h4">Les autres Églises élémentaires</h4><div class="grille-eglises">`;
     D.autres.forEach(a => { h += `<div class="carte-eglise"><span class="eg-icone">${a.icone}</span><b>${esc(a.nom)}</b><small>${esc(a.divinite)}</small><p>${esc(a.note)}</p></div>`; });
     h += `</div>`;
     // union blanche
-    h += `<div class="chap-carte"><h4>${esc(D.union.titre)}</h4><p>${esc(D.union.intro)}</p>${tableHTML(D.union.hors)}</div>`;
-    return h;
+    if (D.union) h += `<div class="chap-carte">${blocMJ(`rel-union-${pid}`, pid !== "dremora", `<h4>${esc(D.union.titre)}</h4><p>${esc(D.union.intro)}</p>${tableHTML(D.union.hors)}`, "Section visible")}</div>`;
+    return e.theme ? `<div class="culte culte-${esc(e.theme)}">${h}</div>` : h;
   }
   if (ch === "politique") {
     let h = `<p class="chap-intro">${esc(D.intro)}</p>`;
@@ -279,6 +279,21 @@ export function rendreChapPays(ch, pid) {
     return h;
   }
   return "";
+}
+/* Page détaillée d'une Église : visuels, préceptes, puis sections que le MJ ouvre ou ferme une à une. */
+function egliseHTML(e, pid) {
+  let h = "";
+  if (e.formule) h += `<p class="culte-formule">« ${esc(e.formule)} »</p>`;
+  if (e.images) h += `<div class="illus culte-visuels">${e.images.map(([src, nom]) => `<figure>${imgHTML(src, nom)}<figcaption>${esc(nom)}</figcaption></figure>`).join("")}</div>`;
+  if (e.preceptes) h += blocMJ(`rel-${pid}-preceptes`, true, `<h4 class="chap-h4">Les Préceptes</h4><div class="culte-preceptes">` + e.preceptes.map(([nom, loi, pretre, bijou, devoir]) =>
+    `<article><b>${esc(nom)}</b><em>${esc(loi)}</em><p>${esc(devoir)}</p><small>Prêtre : ${esc(pretre)}<br>Bijou : ${esc(bijou)}</small></article>`).join("") + `</div>`, "Préceptes visibles");
+  // Chaque tenue, masque ou bijou s'ouvre un par un ; la partie n'apparaît chez les joueurs que si l'un d'eux est révélé.
+  const galerie = (titre, liste, cle, etiquette) => (liste || []).length ? `<h4 class="chap-h4">${titre}</h4><div class="culte-galerie">` + liste.map(m =>
+    blocMJ(`${cle}-${pid}-${m.id}`, false, `<figure class="illus">${imgHTML(m.image, m.nom)}<figcaption><b>${esc(m.nom)}</b><small>${esc(m.fonction)}</small></figcaption></figure>`, etiquette)).join("") + `</div>` : "";
+  h += galerie("Les tenues", e.tenues, "tenue", "Tenue connue des joueurs") + galerie("Les masques connus", e.masques, "masque", "Masque connu des joueurs") + galerie("Les bijoux des Prêtres", e.bijoux, "bijou", "Bijou connu des joueurs");
+  for (const s of e.sections || []) h += `<div class="chap-carte">${blocMJ(`rel-${pid}-${s.id}`, true, `<h4>${esc(s.titre)}</h4>${s.contenu ? `<p>${esc(s.contenu)}</p>` : ""}` +
+    (s.lignes ? tableHTML(s.lignes) : "") + (s.liste ? `<ol>${s.liste.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : "") + (s.liste_simple ? `<ul>${s.liste_simple.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""), "Section visible")}</div>`;
+  return h;
 }
 export function carteBlason(f, institution) {
   return `<div class="carte-famille">

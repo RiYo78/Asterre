@@ -1,10 +1,10 @@
 /* ASTERRE — joueur.js · Espace Joueur : fiche, inventaire, quêtes, entraînement, journal, export/import. */
-import { D, PJS, peutEditer, pousserFiche } from "./direct.js?v=28";
-import { boutonAjouter, boutonModifier } from "./edition.js?v=28";
-import { S } from "./etat.js?v=28";
-import { pnj } from "./panneaux.js?v=28";
-import { $, esc, toast } from "./utils.js?v=28";
-import { cleDetail, cocheMJ, detailsHTML, visib } from "./visibilite.js?v=28";
+import { D, PJS, peutEditer, pousserFiche } from "./direct.js?v=29";
+import { boutonAjouter, boutonModifier } from "./edition.js?v=29";
+import { S } from "./etat.js?v=29";
+import { pnj } from "./panneaux.js?v=29";
+import { $, esc, toast } from "./utils.js?v=29";
+import { cleDetail, cocheMJ, detailsHTML, visib } from "./visibilite.js?v=29";
 
 export const STATS_DEF = [
   { id: "vitalite", nom: "Vitalité", max: 100, color: "#7e2a2a" },

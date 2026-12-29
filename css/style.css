@@ -734,4 +734,54 @@ body.vue-monde #btn-voyage, body.vue-monde #recherche { display: none; }
 .ed-image { display: block; max-height: 180px; max-width: 100%; border-radius: 4px; }
 .coche-mj input { width: 17px; height: 17px; flex: none; }
 body[data-vue]:not([data-vue="carte"]) :is(#ctl-zoom, #legende) { display: none; }
-main:is(#codex, #seance, #joueur, #meca, #lignees) { padding-top: var(--tete, 58px); }
+main:is(#codex, #seance, #joueur, #meca, #lignees, #calendrier) { padding-top: var(--tete, 58px); }
+
+/* ── Page de culte : l'Église de la Mort (noir, gris os, violet éteint, cinq bougies) ── */
+.culte-mort { --os: #d9d2c3; --violet: #a596b8; max-width: 860px; padding: 26px 24px; border-radius: 6px; color: var(--os); border: 1px solid #4a4354;
+  background: radial-gradient(ellipse at 50% 0, #2f2838 0, #17151b 46%, #0e0d11 100%); box-shadow: inset 0 0 70px #000; }
+.culte-mort::before { content: "🕯 🕯 🕯 🕯 🕯"; display: block; text-align: center; letter-spacing: .5em; font-size: 19px; margin-bottom: 14px; filter: grayscale(.55); }
+.culte-mort .chap-h3, .culte-mort h4, .culte-mort .td-cle, .culte-mort .diag-rang { color: #eee8da; }
+.culte-mort .chap-h4, .culte-mort .diag-branche-nom, .culte-mort .diag-qui, .culte-mort .diag-lien { color: var(--violet); border-color: #4a4354; }
+.culte-mort .chap-cite, .culte-mort .diag-note, .culte-mort .carte-eglise small, .culte-mort .carte-eglise p, .culte-mort .coche-mj { color: #aaa2b0; }
+.culte-mort .chap-cite { border-color: var(--violet); }
+.culte-mort .meta-large td { border-color: #38323f; }
+.culte-mort .chap-carte, .culte-mort .carte-eglise, .culte-mort .diag-noeud { background: rgba(255,255,255,.035); border-color: #4a4354; }
+.culte-mort .chap-carte { border-left-color: var(--violet); }
+.culte-mort .chap-carte ol, .culte-mort .chap-carte ul { padding-left: 24px; }
+.culte-mort .secret { background: rgba(126,42,42,.22); }
+.culte-formule { text-align: center; font-family: "IM Fell English", serif; font-style: italic; font-size: 20px; margin: 22px 0; }
+.culte-visuels { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.culte-visuels figcaption { text-align: center; font-size: 13px; font-style: italic; margin-top: 4px; }
+.culte-visuels img { aspect-ratio: 3 / 4; object-position: top; }
+.culte-galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.culte-galerie .illus { display: block; margin: 0; }
+.culte-galerie .illus img:not(.agrandie) { aspect-ratio: 2 / 3; object-position: center; }
+.culte-galerie figcaption { text-align: center; margin-top: 6px; }
+.culte-galerie figcaption b { display: block; font-family: "Cinzel", serif; }
+.culte-galerie figcaption small { color: var(--violet, #a596b8); font-style: italic; }
+.culte-preceptes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.culte-preceptes article { border: 1px solid #4a4354; border-top: 3px solid var(--violet, #a596b8); border-radius: 3px; padding: 12px 14px; background: rgba(0,0,0,.3); }
+.culte-preceptes b { display: block; font-family: "Cinzel", serif; font-size: 15px; }
+.culte-preceptes em { display: block; margin: 4px 0 8px; color: var(--violet, #a596b8); }
+.culte-preceptes p { font-size: 14.5px; margin-bottom: 8px; }
+.culte-mort .cs-meta, .culte-mort .cs-meta b { color: #c3bbc9; }
+
+/* ── Calendrier ── */
+#calendrier { position: fixed; inset: 0; z-index: 20; display: none; overflow: hidden; padding-top: 58px;
+  background: radial-gradient(1200px 700px at 65% -10%, rgba(255,250,232,.6), transparent 60%),
+    repeating-linear-gradient(0deg, transparent 0 90px, rgba(92,75,52,.045) 90px 91px), var(--parchemin); }
+#calendrier.ouvert { display: flex; }
+#calendrier .contenu { flex: 1; overflow-y: auto; padding: 26px 4vw 80px; }
+#calendrier .contenu > h2 { font-size: 30px; margin-bottom: 4px; }
+.cal-date { font-size: 18px; margin: 10px 0 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.cal-tete { display: flex; align-items: center; justify-content: space-between; max-width: 860px; margin-bottom: 8px; }
+.cal-tete h3 { font-size: 21px; } .cal-tete small { font-size: 14px; color: var(--encre-2); font-weight: 400; }
+.cal-grille { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; max-width: 860px; margin-bottom: 16px; }
+.cal-jour { min-height: 62px; padding: 5px; text-align: left; border: 1px solid var(--encre-3); border-radius: 4px; background: rgba(255,252,240,.55); color: var(--encre); font: 15px "EB Garamond", serif; cursor: pointer; }
+.cal-jour:hover { border-color: var(--or); } .cal-jour i { display: block; font-style: normal; font-size: 14px; }
+.cal-periode { background: rgba(217,180,92,.28); } .cal-auj { outline: 3px solid var(--sang); outline-offset: -2px; font-weight: 700; }
+.cal-liste { list-style: none; max-width: 860px; }
+.cal-ligne { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--encre-3); }
+.cal-quand { font-family: "Cinzel", serif; font-size: 13.5px; color: var(--sang); }
+.cal-duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+@media (max-width: 640px) { .cal-grille { grid-template-columns: repeat(6, 1fr); } .cal-jour { min-height: 50px; } .cal-ligne { grid-template-columns: 1fr; gap: 2px; } }

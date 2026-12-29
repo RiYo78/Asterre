@@ -1,12 +1,12 @@
 /* ASTERRE — seance.js · Table de Séance : scène partageable, cartes personnage, dés. */
-import { D, PJS, lancerEnLigne, peutLancer, sauverScene } from "./direct.js?v=28";
-import { S } from "./etat.js?v=28";
-import { majPistesUI } from "./musique.js?v=28";
-import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=28";
-import { chargerPays } from "./donnees.js?v=28";
-import { montrerVue } from "./ui.js?v=28";
-import { $, esc, imgHTML, toast } from "./utils.js?v=28";
-import { cleDetail, visib } from "./visibilite.js?v=28";
+import { D, PJS, lancerEnLigne, peutLancer, sauverScene } from "./direct.js?v=29";
+import { S } from "./etat.js?v=29";
+import { majPistesUI } from "./musique.js?v=29";
+import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=29";
+import { chargerPays } from "./donnees.js?v=29";
+import { montrerVue } from "./ui.js?v=29";
+import { $, esc, imgHTML, toast } from "./utils.js?v=29";
+import { cleDetail, visib } from "./visibilite.js?v=29";
 
 /* ── Table de Séance ── */
 export function chargerSeanceHash() {

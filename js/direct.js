@@ -1,19 +1,20 @@
 /* ASTERRE — direct.js · Le direct : ce que le MJ révèle est publié en ligne et arrive aussitôt chez les joueurs.
    Le site d'un joueur ne reçoit QUE la table « vue » ; tout le reste demeure chiffré (.mj) ou réservé au MJ (« prive »). */
-import { renderCarte, renderLegende } from "./carte/rendu.js?v=28";
-import { polyLength } from "./carte/geometrie.js?v=28";
-import { renderChapitre, majChapitres } from "./codex.js?v=28";
-import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=28";
-import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=28";
-import { S } from "./etat.js?v=28";
-import { renderJoueur } from "./joueur.js?v=28";
-import { renderLignees } from "./lignees.js?v=28";
-import { renderMeca } from "./meca/alchimie.js?v=28";
-import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=28";
-import { appliquerDes, lieuDe, renderSeance } from "./seance.js?v=28";
-import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=28";
-import { $, toast } from "./utils.js?v=28";
-import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=28";
+import { renderCarte, renderLegende } from "./carte/rendu.js?v=29";
+import { polyLength } from "./carte/geometrie.js?v=29";
+import { renderChapitre, majChapitres } from "./codex.js?v=29";
+import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=29";
+import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=29";
+import { S } from "./etat.js?v=29";
+import { renderJoueur } from "./joueur.js?v=29";
+import { renderLignees } from "./lignees.js?v=29";
+import { renderMeca } from "./meca/alchimie.js?v=29";
+import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=29";
+import { appliquerDes, lieuDe, renderSeance } from "./seance.js?v=29";
+import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=29";
+import { $, toast } from "./utils.js?v=29";
+import { renderCalendrier } from "./calendrier.js?v=29";
+import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=29";
 
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);
 export const PJS = { thomas: "Thomas", rebecca: "Rebecca" };
@@ -36,6 +37,8 @@ async function moteurLigne() {
     ecrire: async (t, l) => { if (l.length) ok(await sb.from(t).upsert(l)); },
     retirer: async (t, ids) => { if (ids.length) ok(await sb.from(t).delete().in("id", ids)); },
     ecrireFiche: async (pj, code, m) => { ok(await sb.rpc("ecrire_fiche", { p_pj: pj, p_code: code || "", p_modif: m })); },
+    lireCarnet: async (pj, code) => ok(await sb.rpc("lire_carnet", { p_pj: pj, p_code: code || "" })),
+    ecrireCarnet: async (pj, code, doc) => { ok(await sb.rpc("ecrire_carnet", { p_pj: pj, p_code: code || "", p_doc: doc })); },
     lancer: async (pj, code, n, f, m) => { ok(await sb.rpc("lancer", { p_pj: pj, p_code: code || "", p_n: n, p_faces: f, p_modif: m })); },
     envoyerImage: async blob => {
       const nom = crypto.randomUUID() + ".jpg";
@@ -65,6 +68,8 @@ function moteurEssai() {
       if (code !== "essai" && !sessionStorage.getItem(P + "mj")) throw new Error("Lien de joueur invalide");
       const l = lire("fiches"), f = l.find(x => x.pj === pj); poser("fiches", [...l.filter(x => x.pj !== pj), { pj, doc: { ...(f && f.doc), ...m } }]);
     },
+    lireCarnet: async pj => (lire("carnets").find(x => x.pj === pj) || {}).doc,
+    ecrireCarnet: async (pj, code, doc) => { if (code !== "essai") throw new Error("Lien de joueur invalide"); poser("carnets", [...lire("carnets").filter(x => x.pj !== pj), { pj, doc }]); },
     lancer: async (pj, code, n, faces, modif) => {
       const d = lire("des"), jets = Array.from({ length: n }, () => 1 + crypto.getRandomValues(new Uint32Array(1))[0] % faces);
       poser("des", [{ id: ((d[0] && d[0].id) || 0) + 1, qui: pj, n, faces, modif, jets, total: jets.reduce((a, b) => a + b, 0) + modif }, ...d].slice(0, 20));
@@ -164,6 +169,12 @@ export function projeter() {
       const d = nettoyer(src || {}); un = true;
       if (ch === "lois") d.sections = d.sections.filter((s, i) => visib(`lois-${p.id}-${i}`, true));
       if (ch === "religions" && !visib(`rel-evol-${p.id}`, true)) d.eglise.evolution = "";
+      if (ch === "religions") {
+        if (!visib(`rel-${p.id}-preceptes`, true)) delete d.eglise.preceptes;
+        for (const [liste, cle] of [["tenues", "tenue"], ["masques", "masque"], ["bijoux", "bijou"]]) if (d.eglise[liste]) d.eglise[liste] = d.eglise[liste].filter(m => visib(`${cle}-${p.id}-${m.id}`, false));
+        if (d.eglise.sections) d.eglise.sections = d.eglise.sections.filter(s => visib(`rel-${p.id}-${s.id}`, true));
+        if (!visib(`rel-union-${p.id}`, p.id !== "dremora")) delete d.union;
+      }
       if (ch === "politique" && !visib(`pol-dyn-${p.id}`, true)) d.dynastie.texte = "";
       if (ch === "economie" && !visib(`eco-guilde-${p.id}`, true)) d.guilde.texte = "";
       if (ch === "familles") { d.familles = nettoyer(P.familles || []); d.blasonsInstitutions = nettoyer(P.blasonsInstitutions || []); }
@@ -177,6 +188,12 @@ export function projeter() {
   });
   if (visib("onglet-meca", false) && S.mecaData.alchimie) pose("meca:alchimie", nettoyer(S.mecaData.alchimie));
   D.objets.forEach((o, i) => { if (visib("obj-" + o.id, false)) pose("objet:" + o.id, { id: o.id, nom: o.nom, titre: o.titre, description: o.description, image: o.image, porteur: o.porteur, quantite: o.quantite, infos: details(o.infos, "oi-" + o.id) }, i); });
+  const k = S.cal;
+  if (k && k.mois) {
+    const l = (k.evenements || []).filter(e => visib("cal-" + e.id, !!e.ouvert));
+    pose("calendrier", { mois: k.mois, joursParMois: k.joursParMois, dates: k.dates || {} });
+    l.forEach((e, i) => { const { ouvert, origine, ref, ...r } = nettoyer(e); pose("cal:" + e.id, r, i); });
+  }
   const s = S.seance, q = s.lieu && lieuDe(s.lieu);
   const lieuOk = s.lieu && q && visib("lieu-" + q.parent, true) && (q.parent === s.lieu || visib("sl-" + s.lieu, true));
   pose("scene", { pnj: s.pnj.map(id => pnjVu(id) ? id : "?"), lieu: lieuOk ? s.lieu : null, texte: s.texte || "",
@@ -214,12 +231,14 @@ function depuisVue() {
   (S.brut["iles-saintes"] || Object.values(S.brut)[0]).codex = cx;
   S.mecaData.alchimie = un("meca:alchimie") || null;
   D.objets = tri("objet:").map(x => x[1]);
+  S.cal = { ...(un("calendrier") || {}), evenements: tri("cal:").map(x => x[1]) };
   S.seance = { pnj: [], lieu: null, images: {}, texte: "", ...(un("scene") || {}) };
 }
 /* ─────────────── Côté MJ : la source complète, plus l'atelier (textes joueurs, ajouts, objets) ─────────────── */
 function depuisAtelier() {
   S.brut = clone(S.brutComplet);
   const base = S.brut["iles-saintes"], ps = base.codex.personnages; D.objets = [];
+  S.cal = { evenements: [], ...clone(base.codex.calendrier), dates: (D.prive.get("calendrier") || {}).dates || {} };
   for (const [id, d] of [...D.prive].sort((a, b) => (a[1].ordre || 999) - (b[1].ordre || 999))) {
     const [genre, cle] = id.split(/:(.*)/), infos = (d.infos || []).map(i => ({ ...i, mj: true }));
     if (genre === "fiche") {
@@ -228,6 +247,8 @@ function depuisAtelier() {
       else ps.push({ id: cle, nom: d.nom, titre: d.titre, origine: d.origine, race: d.race, portrait: d.image || `images/pnj/${cle}.jpg`, description: d.description, details: infos, galerie: [], secrets: [], lieux: [], affiliations: [], noteMJ: d.noteMJ, ajout: true });
     } else if (genre === "sl") {
       for (const b of Object.values(S.brut)) { const l = (b.lieux || []).find(x => x.id === d.parent); if (l) (l.lieuxNotables = l.lieuxNotables || []).push({ id: cle, nom: d.nom, type: d.type, utilite: d.titre, description: d.description, image: d.image, details: infos, noteMJ: d.noteMJ, ajout: true }); }
+    } else if (genre === "cal") { // une date ajoutée, ou une date d'origine corrigée
+      const l = S.cal.evenements, i = l.findIndex(x => x.id === cle); if (i < 0) l.push(d); else l[i] = { ...d, origine: true };
     } else if (genre === "objet") D.objets.push({ ...d, id: cle, infos });
   }
 }
@@ -254,6 +275,7 @@ export function rafraichir(carte) {
   if (S.vue === "seance") renderSeance();
   if (S.vue === "joueur") renderJoueur();
   if (S.vue === "lignees") renderLignees();
+  if (S.vue === "calendrier") renderCalendrier();
   if (S.vue === "meca" && S.mecaData.alchimie) renderMeca();
   if (z) z.scrollTop = haut;
   const p = $("#panneau");
@@ -262,13 +284,13 @@ export function rafraichir(carte) {
     ({ lieu: ouvrirLieu, sl: ouvrirSousLieu, pnj: ouvrirPnj })[f](id, retour); p.scrollTop = y;
   }
 }
-const ONGLET_DE = { scene: "seance", pnj: "codex", codex: "codex", chrono: "codex", chap: "codex", objet: "joueur", lieu: "carte", pays: "carte", lignees: "lignees", meca: "meca" };
+const ONGLET_DE = { scene: "seance", pnj: "codex", codex: "codex", chrono: "codex", chap: "codex", objet: "joueur", lieu: "carte", pays: "carte", lignees: "lignees", meca: "meca", cal: "calendrier", calendrier: "calendrier" };
 function annoncer(avant) {
   const neufs = [...D.vue].filter(([id, d]) => !avant.has(id) || stable(avant.get(id)) !== stable(d));
   for (const [id, d] of neufs) {
     const g = id.split(":")[0], o = ONGLET_DE[g]; if (!o) continue;
     if (o !== S.vue) { const b = $("#ong-" + o); if (b) b.classList.add("neuf"); }
-    toast(g === "scene" ? "🎲 La scène change." : d.nom ? `${avant.has(id) ? "✨ Du nouveau : " : "🔓 Révélé : "}${d.nom}` : "✨ Du nouveau dans le Codex.");
+    toast(g === "calendrier" ? "📅 La date du jour a changé." : g === "scene" ? "🎲 La scène change." : d.nom ? `${avant.has(id) ? "✨ Du nouveau : " : "🔓 Révélé : "}${d.nom}` : "✨ Du nouveau dans le Codex.");
   }
   return neufs;
 }

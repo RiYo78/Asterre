@@ -1,9 +1,9 @@
 /* ASTERRE — lignees.js · Onglet Lignées : arbres généalogiques et groupes (trombinoscopes). */
-import { S } from "./etat.js?v=28";
-import { fermerPanneau, ouvrirPnj, pnj } from "./panneaux.js?v=28";
-import { imagesDe } from "./seance.js?v=28";
-import { $, esc } from "./utils.js?v=28";
-import { cocheMJ, detailsHTML, estRevele, visib } from "./visibilite.js?v=28";
+import { S } from "./etat.js?v=29";
+import { fermerPanneau, ouvrirPnj, pnj } from "./panneaux.js?v=29";
+import { imagesDe } from "./seance.js?v=29";
+import { $, esc } from "./utils.js?v=29";
+import { cocheMJ, detailsHTML, estRevele, visib } from "./visibilite.js?v=29";
 
 /* ═══════════════ LIGNÉES & GROUPES ═══════════════ */
 export function renderLignees() {

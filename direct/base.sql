@@ -72,6 +72,30 @@ end $$;
 revoke all on function public.ecrire_fiche(text, text, jsonb) from public;
 grant execute on function public.ecrire_fiche(text, text, jsonb) to anon, authenticated;
 
+-- Carnets de dates : privés, lus seulement avec le lien du joueur (ou par le MJ) ------
+create table if not exists public.carnets (pj text primary key, doc jsonb not null default '{}', maj timestamptz not null default now());
+alter table public.carnets enable row level security;
+revoke all on public.carnets from anon, authenticated;
+
+create or replace function public.lire_carnet(p_pj text, p_code text) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.peut_jouer(p_pj, p_code) then raise exception 'Lien de joueur invalide'; end if;
+  return (select doc from public.carnets where pj = p_pj);
+end $$;
+revoke all on function public.lire_carnet(text, text) from public;
+grant execute on function public.lire_carnet(text, text) to anon, authenticated;
+
+create or replace function public.ecrire_carnet(p_pj text, p_code text, p_doc jsonb) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.peut_jouer(p_pj, p_code) then raise exception 'Lien de joueur invalide'; end if;
+  if jsonb_typeof(p_doc) <> 'object' or length(p_doc::text) > 60000 then raise exception 'Carnet refusé'; end if;
+  insert into public.carnets (pj, doc) values (p_pj, p_doc) on conflict (pj) do update set doc = excluded.doc, maj = now();
+end $$;
+revoke all on function public.ecrire_carnet(text, text, jsonb) from public;
+grant execute on function public.ecrire_carnet(text, text, jsonb) to anon, authenticated;
+
 -- Dés : tirés par le serveur --------------------------------------------------
 create table if not exists public.des (id bigint generated always as identity primary key, qui text not null,
   n int not null, faces int not null, modif int not null, jets int[] not null, total int not null, cree timestamptz not null default now());

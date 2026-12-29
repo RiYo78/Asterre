@@ -1,17 +1,17 @@
 /* ASTERRE — edition.js · Fenêtres du MJ : direct (connexion, liens, ouvertures), textes joueurs, personnages, lieux et objets ajoutés. */
-import { D, PJS, ecrirePrive, ouvrirMJ, composer, publierBientot, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=28";
-import { S } from "./etat.js?v=28";
-import { fermerPanneau, NOMS_TYPES, pnj } from "./panneaux.js?v=28";
-import { $, esc, toast } from "./utils.js?v=28";
-import { cocheMJ, visib } from "./visibilite.js?v=28";
+import { D, PJS, ecrirePrive, ouvrirMJ, composer, publierBientot, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=29";
+import { S } from "./etat.js?v=29";
+import { fermerPanneau, NOMS_TYPES, pnj } from "./panneaux.js?v=29";
+import { $, esc, toast } from "./utils.js?v=29";
+import { cocheMJ, visib } from "./visibilite.js?v=29";
 
 let dlg = null;
-function fenetre(html) {
+export function fenetre(html) {
   if (!dlg) { dlg = document.createElement("dialog"); dlg.id = "fenetre"; document.body.append(dlg); dlg.addEventListener("click", e => { if (e.target.closest("[data-fermer]")) dlg.close(); }); }
   dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; return dlg;
 }
-const champ = (n, l, v, a = "") => `<label class="champ">${l}<input name="${n}" value="${esc(v)}" ${a}></label>`;
-const zone = (n, l, v) => `<label class="champ">${l}<textarea name="${n}" rows="4">${esc(v)}</textarea></label>`;
+export const champ = (n, l, v, a = "") => `<label class="champ">${l}<input name="${n}" value="${esc(v)}" ${a}></label>`;
+export const zone = (n, l, v) => `<label class="champ">${l}<textarea name="${n}" rows="4">${esc(v)}</textarea></label>`;
 const fermer = `<button type="button" class="btn" data-fermer>Fermer</button>`;
 
 /* ── Le direct ── */
@@ -66,7 +66,7 @@ async function reduire(f, max = 1400) {
   c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height);
   return new Promise(r => c.toBlob(r, "image/jpeg", .86));
 }
-const jeton = () => crypto.randomUUID().slice(0, 8);
+export const jeton = () => crypto.randomUUID().slice(0, 8);
 const ligneInfo = (i, vu) => `<div class="ligne-info" data-iid="${esc(i.id)}"><input type="checkbox" aria-label="Visible pour les joueurs" ${vu ? "checked" : ""}><textarea rows="2" aria-label="Information">${esc(i.texte)}</textarea></div>`;
 
 /* genre : "fiche" (personnage), "sl" (lieu dans une ville) ou "objet". */

@@ -1,19 +1,20 @@
 /* ASTERRE — ui.js · Interface générale : navigation entre onglets, mode MJ, recherche, branchement des contrôles. */
-import { renderCarte } from "./carte/rendu.js?v=28";
-import { animerVB, appliquerVB, coordsSouris, zoomer } from "./carte/vue.js?v=28";
-import { chapitresOuverts, construireCodex, renderChapitre } from "./codex.js?v=28";
-import { chargerPays, deverrouillerMJ, remplirChoixPays } from "./donnees.js?v=28";
-import { D } from "./direct.js?v=28";
-import { fenetreDirect } from "./edition.js?v=28";
-import { S } from "./etat.js?v=28";
-import { renderJoueur } from "./joueur.js?v=28";
-import { renderLignees } from "./lignees.js?v=28";
-import { renderMeca } from "./meca/alchimie.js?v=28";
-import { fermerPanneau } from "./panneaux.js?v=28";
-import { renderSeance } from "./seance.js?v=28";
-import { $, esc, toast } from "./utils.js?v=28";
-import { majBoutonMJ, visib } from "./visibilite.js?v=28";
-import { clicLibre, clicLieu, toggleVoyage } from "./voyage/ui.js?v=28";
+import { renderCarte } from "./carte/rendu.js?v=29";
+import { animerVB, appliquerVB, coordsSouris, zoomer } from "./carte/vue.js?v=29";
+import { chapitresOuverts, construireCodex, renderChapitre } from "./codex.js?v=29";
+import { ouvrirCalendrier } from "./calendrier.js?v=29";
+import { chargerPays, deverrouillerMJ, remplirChoixPays } from "./donnees.js?v=29";
+import { D } from "./direct.js?v=29";
+import { fenetreDirect } from "./edition.js?v=29";
+import { S } from "./etat.js?v=29";
+import { renderJoueur } from "./joueur.js?v=29";
+import { renderLignees } from "./lignees.js?v=29";
+import { renderMeca } from "./meca/alchimie.js?v=29";
+import { fermerPanneau } from "./panneaux.js?v=29";
+import { renderSeance } from "./seance.js?v=29";
+import { $, esc, toast } from "./utils.js?v=29";
+import { majBoutonMJ, visib } from "./visibilite.js?v=29";
+import { clicLibre, clicLieu, toggleVoyage } from "./voyage/ui.js?v=29";
 
 /* ─────────────── UI générale ─────────────── */
 /* Un joueur ne voit que les onglets où le MJ a ouvert quelque chose. */
@@ -22,6 +23,7 @@ export function majOnglets() {
   cache("#ong-carte", !!S.pays.vide); cache("#scene", !!S.pays.vide);
   cache("#ong-codex", !chapitresOuverts().length);
   cache("#ong-lignees", vide(cx.lignees) && vide(cx.groupes));
+  cache("#ong-calendrier", !(S.cal && S.cal.mois));
   cache("#ong-meca", !S.mecaData.alchimie);
   cache("#btn-voyage", (S.pays.lieux || []).length < 2); cache("#recherche", (S.pays.lieux || []).length < 2);
   const o = $("#ong-" + S.vue); if (o && o.hidden) montrerVue("seance");
@@ -33,6 +35,8 @@ export function montrerVue(v) {
   $("#joueur").classList.toggle("ouvert", v === "joueur");
   $("#meca").classList.toggle("ouvert", v === "meca");
   $("#lignees").classList.toggle("ouvert", v === "lignees");
+  $("#calendrier").classList.toggle("ouvert", v === "calendrier");
+  $("#ong-calendrier").classList.toggle("actif", v === "calendrier");
   $("#ong-carte").classList.toggle("actif", v === "carte");
   $("#ong-codex").classList.toggle("actif", v === "codex");
   $("#ong-seance").classList.toggle("actif", v === "seance");
@@ -45,6 +49,7 @@ export function montrerVue(v) {
   if (v === "joueur") renderJoueur();
   if (v === "meca") renderMeca();
   if (v === "lignees") renderLignees();
+  if (v === "calendrier") ouvrirCalendrier();
 }
 export async function toggleMJ() {
   if (S.mj) {
@@ -89,6 +94,7 @@ export function brancherUI() {
   $("#ong-joueur").addEventListener("click", () => montrerVue("joueur"));
   $("#ong-meca").addEventListener("click", () => montrerVue("meca"));
   $("#ong-lignees").addEventListener("click", () => montrerVue("lignees"));
+  $("#ong-calendrier").addEventListener("click", () => montrerVue("calendrier"));
   $("#btn-voyage").addEventListener("click", () => { montrerVue("carte"); toggleVoyage(); });
   $("#btn-mj").addEventListener("click", toggleMJ);
   brancherRecherche();
