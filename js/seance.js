@@ -1,15 +1,15 @@
 /* ASTERRE — seance.js · Table de Séance : scène partageable, cartes personnage, dés. */
-import { D, PJS, lancerEnLigne, peutLancer, sauverScene } from "./direct.js?v=36";
-import { COULEUR_DEFAUT, brancherCouleurDe, couleurValide, htmlCouleurDe, roulerDes } from "./des3d.js?v=36";
-import { S } from "./etat.js?v=36";
-import { boutonsInvocationMJ, dureeHTML, poserInvocation } from "./fiche.js?v=36";
-import { ficheJ, sauveFiches } from "./joueur.js?v=36";
-import { majPistesUI } from "./musique.js?v=36";
-import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=36";
-import { chargerPays } from "./donnees.js?v=36";
-import { montrerVue } from "./ui.js?v=36";
-import { $, esc, imgHTML, toast } from "./utils.js?v=36";
-import { cleDetail, visib } from "./visibilite.js?v=36";
+import { D, PJS, lancerEnLigne, peutLancer, sauverScene } from "./direct.js?v=37";
+import { COULEUR_DEFAUT, brancherCouleurDe, couleurValide, htmlCouleurDe, roulerDes } from "./des3d.js?v=37";
+import { S } from "./etat.js?v=37";
+import { boutonsInvocationMJ, dureeHTML, poserInvocation } from "./fiche.js?v=37";
+import { ficheJ, sauveFiches } from "./joueur.js?v=37";
+import { majPistesUI } from "./musique.js?v=37";
+import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=37";
+import { chargerPays } from "./donnees.js?v=37";
+import { montrerVue } from "./ui.js?v=37";
+import { $, esc, estPiece, imgHTML, toast } from "./utils.js?v=37";
+import { cleDetail, visib } from "./visibilite.js?v=37";
 
 /* ── Table de Séance ── */
 export function chargerSeanceHash() {
@@ -25,7 +25,7 @@ export function lieuDe(id) {
   for (const [pays, d] of Object.entries(S.paysData || {})) for (const l of d.lieux || []) {
     if (l.id === id) return { ...l, parent: l.id, pays, image: (l.images || [])[0] || `images/lieux/${l.id}/principale.jpg` };
     const sl = (l.lieuxNotables || []).find(x => x.id === id);
-    if (sl) return { ...sl, parent: l.id, pays, accroche: l.nom, image: sl.image || `images/lieux/${l.id}/${sl.id}.jpg` };
+    if (sl) return { ...sl, parent: l.id, pays, accroche: estPiece(l, sl) ? `${l.lieuxNotables.find(x => x.id === sl.dans).nom} · ${l.nom}` : l.nom, image: sl.image || `images/lieux/${l.id}/${sl.id}.jpg` };
   }
   return null;
 }
@@ -162,7 +162,7 @@ export function renderSeance() {
   if (S.mj) html += outils;
   const l = sel.lieu && lieuDe(sel.lieu);
   if (l) {
-    const v = l.parent === l.id ? visib("lieu-" + l.id, true) : visib("sl-" + l.id, true) && visib("lieu-" + l.parent, true);
+    const v = l.parent === l.id ? visib("lieu-" + l.id, true) : visib("sl-" + l.id, true) && (!l.dans || visib("sl-" + l.dans, true)) && visib("lieu-" + l.parent, true);
     const vD = visib((l.parent === l.id ? "desc-lieu-" : "desc-sl-") + l.id, true);
     html += `<div class="scene-lieu ${v ? "" : "pt-cache"}">
       ${imgHTML(l.image, l.nom)}

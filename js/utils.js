@@ -1,7 +1,9 @@
 /* ASTERRE — utils.js · Petits utilitaires DOM/SVG : sélecteur, échappement HTML, création SVG, aléatoire déterministe, toast, cadre d'image. */
-import { SVGNS } from "./etat.js?v=36";
+import { SVGNS } from "./etat.js?v=37";
 
 /* ─────────────── Utilitaires ─────────────── */
+/* Une pièce appartient à un lieu notable de la même ville : elle se range dedans, jamais sur la carte. */
+export const estPiece = (l, sl) => !!sl.dans && sl.dans !== sl.id && (l.lieuxNotables || []).some(x => x.id === sl.dans);
 export const $ = s => document.querySelector(s);
 export function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 export function el(tag, attrs, parent) {

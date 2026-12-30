@@ -1,12 +1,12 @@
 /* ASTERRE — codex.js · Onglet Codex : chapitres (géographie, lois, religions, chronologie, personnages, races, bestiaire…). */
-import { chargerPays } from "./donnees.js?v=36";
-import { boutonAjouter } from "./edition.js?v=36";
-import { S } from "./etat.js?v=36";
-import { ouvrirGroupe, renderLignees } from "./lignees.js?v=36";
-import { famille, ouvrirPnj, pnj } from "./panneaux.js?v=36";
-import { montrerVue } from "./ui.js?v=36";
-import { $, esc, imgHTML } from "./utils.js?v=36";
-import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=36";
+import { chargerPays } from "./donnees.js?v=37";
+import { boutonAjouter } from "./edition.js?v=37";
+import { S } from "./etat.js?v=37";
+import { ouvrirGroupe, renderLignees } from "./lignees.js?v=37";
+import { famille, ouvrirPnj, pnj } from "./panneaux.js?v=37";
+import { montrerVue } from "./ui.js?v=37";
+import { $, esc, imgHTML } from "./utils.js?v=37";
+import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=37";
 
 /* ─────────────── Codex ─────────────── */
 export const CHAPITRES = [
@@ -284,7 +284,8 @@ export function rendreChapPays(ch, pid) {
 function egliseHTML(e, pid) {
   let h = "";
   if (e.formule) h += `<p class="culte-formule">« ${esc(e.formule)} »</p>`;
-  if (e.images) h += `<div class="illus culte-visuels">${e.images.map(([src, nom]) => `<figure>${imgHTML(src, nom)}<figcaption>${esc(nom)}</figcaption></figure>`).join("")}</div>`;
+  if (e.images) h += `<div class="illus culte-visuels${e.images.length === 1 ? " seul" : ""}">${e.images.map(([src, nom]) => `<figure>${imgHTML(src, nom)}<figcaption>${esc(nom)}</figcaption></figure>`).join("")}</div>`;
+  for (const l of e.lieux || []) h += `<div class="culte-lieu"><h4 class="chap-h4">${esc(l.nom)}</h4>${l.texte ? `<p>${esc(l.texte)}</p>` : ""}<div class="illus">${l.images.map(([src, nom]) => `<figure>${imgHTML(src, nom)}<figcaption>${esc(nom)}</figcaption></figure>`).join("")}</div></div>`;
   if (e.preceptes) h += blocMJ(`rel-${pid}-preceptes`, true, `<h4 class="chap-h4">Les Préceptes</h4><div class="culte-preceptes">` + e.preceptes.map(([nom, loi, pretre, bijou, devoir]) =>
     `<article><b>${esc(nom)}</b><em>${esc(loi)}</em><p>${esc(devoir)}</p><small>Prêtre : ${esc(pretre)}<br>Bijou : ${esc(bijou)}</small></article>`).join("") + `</div>`, "Préceptes visibles");
   // Chaque tenue, masque ou bijou s'ouvre un par un ; la partie n'apparaît chez les joueurs que si l'un d'eux est révélé.

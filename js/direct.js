@@ -1,22 +1,22 @@
 /* ASTERRE — direct.js · Le direct : ce que le MJ révèle est publié en ligne et arrive aussitôt chez les joueurs.
    Le site d'un joueur ne reçoit QUE la table « vue » ; tout le reste demeure chiffré (.mj) ou réservé au MJ (« prive »). */
-import { renderCarte, renderLegende } from "./carte/rendu.js?v=36";
-import { polyLength } from "./carte/geometrie.js?v=36";
-import { renderChapitre, majChapitres } from "./codex.js?v=36";
-import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=36";
-import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=36";
-import { S } from "./etat.js?v=36";
-import { renderJoueur } from "./joueur.js?v=36";
-import { renderLignees } from "./lignees.js?v=36";
-import { renderMeca } from "./meca/alchimie.js?v=36";
-import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=36";
-import { appliquerDes, lieuDe, renderSeance, majTerrain } from "./seance.js?v=36";
-import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=36";
-import { $, toast } from "./utils.js?v=36";
-import { renderBibliotheque } from "./bibliotheque.js?v=36";
-import { renderCalendrier } from "./calendrier.js?v=36";
-import { bioLue, dossiersAPublier, empreinte } from "./dossier.js?v=36";
-import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=36";
+import { renderCarte, renderLegende } from "./carte/rendu.js?v=37";
+import { polyLength } from "./carte/geometrie.js?v=37";
+import { renderChapitre, majChapitres } from "./codex.js?v=37";
+import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=37";
+import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=37";
+import { S } from "./etat.js?v=37";
+import { renderJoueur } from "./joueur.js?v=37";
+import { renderLignees } from "./lignees.js?v=37";
+import { renderMeca } from "./meca/alchimie.js?v=37";
+import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=37";
+import { appliquerDes, lieuDe, renderSeance, majTerrain } from "./seance.js?v=37";
+import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=37";
+import { $, estPiece, toast } from "./utils.js?v=37";
+import { renderBibliotheque } from "./bibliotheque.js?v=37";
+import { renderCalendrier } from "./calendrier.js?v=37";
+import { bioLue, dossiersAPublier, empreinte } from "./dossier.js?v=37";
+import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=37";
 
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);
 export const PJS = { thomas: "Thomas", rebecca: "Rebecca" };
@@ -119,8 +119,8 @@ function projLieu(l, pid) {
     ...r, secrets: secrets(sec), tensions: details(tensions, "ten-" + l.id), personnages: (personnages || []).filter(pnjVu),
     familles: visib(`chap-familles-${pid}`, false) ? familles : [],
     description: visib("desc-lieu-" + l.id, true) ? l.description : "", histoire: visib("hist-lieu-" + l.id, true) ? l.histoire : "",
-    lieuxNotables: (lieuxNotables || []).filter(s => visib("sl-" + s.id, true)).map(s => ({
-      id: s.id, nom: s.nom, type: s.type, utilite: s.utilite, image: s.image, description: visib("desc-sl-" + s.id, true) ? s.description : "",
+    lieuxNotables: (lieuxNotables || []).filter(s => visib("sl-" + s.id, true) && (!estPiece(l, s) || visib("sl-" + s.dans, true))).map(s => ({
+      id: s.id, dans: s.dans, nom: s.nom, type: s.type, utilite: s.utilite, image: s.image, description: visib("desc-sl-" + s.id, true) ? s.description : "",
       pnj: (s.pnj || []).filter(pnjVu), secrets: secrets(s.secrets), details: details(s.details, "sld-" + s.id)
     }))
   };
@@ -264,7 +264,7 @@ function depuisAtelier() {
       if (p) { p.joueurs = { nom: d.nom, titre: d.titre, race: d.race, description: d.description, image: d.image }; p.details = [...(p.details || []), ...infos]; p.noteMJ = d.noteMJ; }
       else ps.push({ id: cle, nom: d.nom, titre: d.titre, origine: d.origine, race: d.race, portrait: d.image || `images/pnj/${cle}.jpg`, description: d.description, details: infos, galerie: [], secrets: [], lieux: [], affiliations: [], noteMJ: d.noteMJ, ajout: true });
     } else if (genre === "sl") {
-      for (const b of Object.values(S.brut)) { const l = (b.lieux || []).find(x => x.id === d.parent); if (l) (l.lieuxNotables = l.lieuxNotables || []).push({ id: cle, nom: d.nom, type: d.type, utilite: d.titre, description: d.description, image: d.image, details: infos, noteMJ: d.noteMJ, ajout: true }); }
+      for (const b of Object.values(S.brut)) { const l = (b.lieux || []).find(x => x.id === d.parent); if (l) (l.lieuxNotables = l.lieuxNotables || []).push({ id: cle, nom: d.nom, type: d.type, utilite: d.titre, description: d.description, image: d.image, dans: d.dans, details: infos, noteMJ: d.noteMJ, ajout: true }); }
     } else if (genre === "cal") { // une date ajoutée, ou une date d'origine corrigée
       const l = S.cal.evenements, i = l.findIndex(x => x.id === cle); if (i < 0) l.push(d); else l[i] = { ...d, origine: true };
     } else if (genre === "objet") D.objets.push({ ...d, id: cle, infos });

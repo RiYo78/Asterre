@@ -1,13 +1,13 @@
 /* ASTERRE — panneaux.js · Panneau latéral : fiches de lieu, lieu notable, personnage, famille. */
-import { zoomVers } from "./carte/vue.js?v=36";
-import { boutonAjouter, boutonModifier } from "./edition.js?v=36";
-import { bioLue } from "./dossier.js?v=36";
-import { S } from "./etat.js?v=36";
-import { ouvrirGroupe, renderLignees } from "./lignees.js?v=36";
-import { imagesDe } from "./seance.js?v=36";
-import { montrerVue } from "./ui.js?v=36";
-import { $, esc, imgHTML } from "./utils.js?v=36";
-import { blocMJ, cocheMJ, detailsHTML, estRevele, secretsHTML, visib } from "./visibilite.js?v=36";
+import { zoomVers } from "./carte/vue.js?v=37";
+import { boutonAjouter, boutonModifier } from "./edition.js?v=37";
+import { bioLue } from "./dossier.js?v=37";
+import { S } from "./etat.js?v=37";
+import { ouvrirGroupe, renderLignees } from "./lignees.js?v=37";
+import { imagesDe } from "./seance.js?v=37";
+import { montrerVue } from "./ui.js?v=37";
+import { $, esc, estPiece, imgHTML } from "./utils.js?v=37";
+import { blocMJ, cocheMJ, detailsHTML, estRevele, secretsHTML, visib } from "./visibilite.js?v=37";
 
 /* Réservé au MJ : sa note, et ce que lisent les joueurs quand leur texte diffère. */
 function noteHTML(o) {
@@ -40,8 +40,7 @@ export function ouvrirLieu(id) {
   if (l.histoire) html += blocMJ("hist-lieu-" + l.id, true, `<h3>Histoire</h3><p>${esc(l.histoire)}</p>`, "Histoire visible");
   if ((l.images || []).length > 1) html += `<h3>Galerie</h3>` + l.images.slice(1).map(src => imgHTML(src, l.nom)).join("");
   if (l.lieuxNotables && l.lieuxNotables.length) {
-    const lis = l.lieuxNotables.filter(sl => S.mj || visib("sl-" + sl.id, true))
-      .map(sl => `<li data-sl="${sl.id}" class="${visib("sl-" + sl.id, true) ? "" : "pt-cache"}"><b>${visib("sl-" + sl.id, true) ? "" : "🔒 "}${esc(sl.nom)}</b><small>${esc(NOMS_TYPES[sl.type] || "")}${sl.utilite ? " · " + esc(sl.utilite) : ""}</small></li>`).join("");
+    const lis = listeLieux(l.lieuxNotables.filter(sl => !estPiece(l, sl)));
     if (lis) html += `<h3>Lieux notables</h3><ul class="liste-lieux">${lis}</ul>`;
   }
   html += boutonAjouter("sl", "Ajouter un lieu ici", { parent: l.id });
@@ -60,29 +59,40 @@ export function ouvrirLieu(id) {
   p.querySelectorAll("[data-sl]").forEach(li => li.addEventListener("click", () => ouvrirSousLieu(li.dataset.sl)));
   brancherChips(p, id);
 }
+const listeLieux = l => l.filter(sl => S.mj || visib("sl-" + sl.id, true))
+  .map(sl => `<li data-sl="${sl.id}" class="${visib("sl-" + sl.id, true) ? "" : "pt-cache"}"><b>${visib("sl-" + sl.id, true) ? "" : "🔒 "}${esc(sl.nom)}</b><small>${esc(NOMS_TYPES[sl.type] || "")}${sl.utilite ? " · " + esc(sl.utilite) : ""}</small></li>`).join("");
 export function ouvrirSousLieu(sid) {
   const sl = S.sousLieux[sid]; if (!sl) return;
   if (!S.mj && !visib("sl-" + sid, true)) return;
   S._panneau = ["sl", sid];
-  const parent = S.lieux[sl.parent], p = $("#panneau");
+  const parent = S.lieux[sl.parent], p = $("#panneau"), lieu = estPiece(parent, sl) ? S.sousLieux[sl.dans] : null;
+  if (lieu && !S.mj && !visib("sl-" + lieu.id, true)) return;
   let html = `<button class="fermer" aria-label="Fermer">✕</button>
-    <button class="retour" aria-label="Retour à ${esc(parent.nom)}">←</button>
-    <span class="badge-type">${NOMS_TYPES[sl.type] || sl.type}</span>
+    <button class="retour" aria-label="Retour à ${esc((lieu || parent).nom)}">←</button>
+    <span class="badge-type">${lieu ? "Pièce" : NOMS_TYPES[sl.type] || sl.type}</span>
     <h2>${esc(sl.nom)}</h2>
-    <div class="accroche">${esc(parent.nom)}</div>
+    <div class="accroche">${lieu ? esc(lieu.nom) + " · " : ""}${esc(parent.nom)}</div>
     ${imgHTML(sl.image || `images/lieux/${parent.id}/${sl.id}.jpg`, sl.nom)}`;
   if (S.mj) html += `<div class="secret ${visib("sl-" + sid, true) ? "revele" : ""}"><span class="sceau-secret">${visib("sl-" + sid, true) ? "👁 Visible des joueurs" : "🔒 Caché aux joueurs"}</span>
-    ${cocheMJ("sl-" + sid, true, "Lieu notable visible pour les joueurs")}</div>`;
+    ${cocheMJ("sl-" + sid, true, lieu ? "Pièce visible pour les joueurs" : "Lieu notable visible pour les joueurs")}</div>`;
   if (sl.description) html += blocMJ("desc-sl-" + sid, true, `<p>${esc(sl.description)}</p>`, "Description visible");
   if (sl.utilite && !sl.details) html += `<h3>Que peut-on y faire ?</h3><p>${esc(sl.utilite)}</p>`;
   if (sl.details) html += detailsHTML(sl.details, "sld-" + sid) + noteHTML(sl);
+  if (!lieu) {
+    const pieces = (parent.lieuxNotables || []).filter(x => x.dans === sid && x.id !== sid);
+    const lis = pieces.filter(x => S.mj || visib("sl-" + x.id, true)).map(x => { const v = visib("sl-" + x.id, true);
+      return `<li data-sl="${x.id}" class="interieur ${v ? "" : "pt-cache"}"><img src="${esc(x.image || `images/lieux/${parent.id}/${x.id}.jpg`)}" alt="" loading="lazy" onerror="this.remove()"><b>${v ? "" : "🔒 "}${esc(x.nom)}</b></li>`; }).join("");
+    if (lis) html += `<h3>À l'intérieur</h3><ul class="liste-lieux">${lis}</ul>`;
+    html += boutonAjouter("sl", "Ajouter une pièce", { parent: parent.id, dans: sid, type: sl.type });
+  }
   if (sl.ajout) html += boutonModifier("sl", sid);
   if (sl.pnj && sl.pnj.length) html += `<h3>PNJ présents</h3><div class="chips">` +
     sl.pnj.map(id2 => { const pn = pnj(id2); return pn ? `<span class="chip" data-pnj="${id2}">${esc(pn.nom)}</span>` : ""; }).join("") + `</div>`;
   html += secretsHTML(sl.secrets);
   p.innerHTML = html; p.classList.add("ouvert"); p.scrollTop = 0; // ouvrable aussi depuis la carte
   p.querySelector(".fermer").addEventListener("click", fermerPanneau);
-  p.querySelector(".retour").addEventListener("click", () => ouvrirLieu(parent.id));
+  p.querySelector(".retour").addEventListener("click", () => lieu ? ouvrirSousLieu(lieu.id) : ouvrirLieu(parent.id));
+  p.querySelectorAll("[data-sl]").forEach(li => li.addEventListener("click", () => ouvrirSousLieu(li.dataset.sl)));
   brancherChips(p, parent.id);
 }
 export function ouvrirPnj(id, retourVers) {

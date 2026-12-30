@@ -1,12 +1,12 @@
 /* ASTERRE — carte/rendu.js · Dessin SVG de la carte : mer, îles, régions, voisins, routes, portails, marqueurs, rose des vents, échelle, légende. */
-import { catmullPath, pointInPoly, scatterInPoly, wobble } from "./geometrie.js?v=36";
-import { appliquerVB } from "./vue.js?v=36";
-import { MARGE, imagePaysage } from "./peinture.js?v=36";
-import { S } from "../etat.js?v=36";
-import { $, el, rng } from "../utils.js?v=36";
-import { visib } from "../visibilite.js?v=36";
-import { clicLieu } from "../voyage/ui.js?v=36";
-import { ouvrirSousLieu } from "../panneaux.js?v=36";
+import { catmullPath, pointInPoly, scatterInPoly, wobble } from "./geometrie.js?v=37";
+import { appliquerVB } from "./vue.js?v=37";
+import { MARGE, imagePaysage } from "./peinture.js?v=37";
+import { S } from "../etat.js?v=37";
+import { $, el, estPiece, rng } from "../utils.js?v=37";
+import { visib } from "../visibilite.js?v=37";
+import { clicLieu } from "../voyage/ui.js?v=37";
+import { ouvrirSousLieu } from "../panneaux.js?v=37";
 
 /* ─────────────── Rendu de la carte ─────────────── */
 export const COULEURS = {
@@ -424,7 +424,7 @@ function placerNotables(l, liste) {
 function dessinerNotables(couche) {
   for (const l of (S.pays.lieux || [])) {
     if (!S.mj && !visib("lieu-" + l.id, true)) continue;
-    const liste = (l.lieuxNotables || []).filter(sl => S.mj || visib("sl-" + sl.id, true));
+    const liste = (l.lieuxNotables || []).filter(sl => !estPiece(l, sl) && (S.mj || visib("sl-" + sl.id, true))); // les pièces restent dans leur lieu
     if (!liste.length) continue;
     placerNotables(l, liste).forEach((p, i) => {
       const sl = liste[i];

@@ -1,16 +1,16 @@
 /* ASTERRE — fiche.js · Fiche de personnage : aptitudes, cœurs, invocations, compétences, savoirs, entraînement et leurs jets. Règles : regles.js. */
-import { CARNETS } from "./calendrier.js?v=36";
-import { D, ecrirePrive, peutEditer } from "./direct.js?v=36";
-import { catalogue, changerDossier, competencesDe, dossier } from "./dossier.js?v=36";
-import { COULEUR_DEFAUT, brancherCouleurDe, htmlCouleurDe, roulerDes } from "./des3d.js?v=36";
-import { champ, fenetre, fenetreDirect, jeton, zone } from "./edition.js?v=36";
-import { S } from "./etat.js?v=36";
-import { ficheJ, renderSousJoueur, sauveFiches } from "./joueur.js?v=36";
-import { ouvrirLieu, ouvrirPnj, pnj } from "./panneaux.js?v=36";
-import { DIFFICULTES, GAINS, MAITRISE, RANGS, RUBRIQUES, SCORE_SAVOIR, SEUILS, THEMES, TYPES_COMP, aptitude, aptitudesDe, borner, categorie, rangSavoir, rangTranche, scoreEcart, scoreSavoir, tranche, verdict } from "./regles.js?v=36";
-import { changerCouleurDe, couleurDe, jetD100, monPJ } from "./seance.js?v=36";
-import { montrerVue } from "./ui.js?v=36";
-import { esc, toast } from "./utils.js?v=36";
+import { CARNETS } from "./calendrier.js?v=37";
+import { D, ecrirePrive, peutEditer } from "./direct.js?v=37";
+import { catalogue, changerDossier, competencesDe, dossier } from "./dossier.js?v=37";
+import { COULEUR_DEFAUT, brancherCouleurDe, htmlCouleurDe, roulerDes } from "./des3d.js?v=37";
+import { champ, fenetre, fenetreDirect, jeton, zone } from "./edition.js?v=37";
+import { S } from "./etat.js?v=37";
+import { ficheJ, renderSousJoueur, sauveFiches } from "./joueur.js?v=37";
+import { ouvrirLieu, ouvrirPnj, pnj } from "./panneaux.js?v=37";
+import { DIFFICULTES, GAINS, MAITRISE, RANGS, RUBRIQUES, SCORE_SAVOIR, SEUILS, THEMES, TYPES_COMP, aptitude, aptitudesDe, borner, categorie, rangSavoir, rangTranche, scoreEcart, scoreSavoir, tranche, verdict } from "./regles.js?v=37";
+import { changerCouleurDe, couleurDe, jetD100, monPJ } from "./seance.js?v=37";
+import { montrerVue } from "./ui.js?v=37";
+import { esc, toast } from "./utils.js?v=37";
 
 const pj = () => S.joueur.perso, fiche = () => ficheJ(pj());
 /* Hors ligne, chacun essaie sur son appareil ; en direct, seulement sa fiche. */

@@ -1,9 +1,9 @@
 /* ASTERRE — edition.js · Fenêtres du MJ : direct (connexion, liens, ouvertures), textes joueurs, personnages, lieux et objets ajoutés. */
-import { D, PJS, ecrirePrive, ouvrirMJ, composer, publierBientot, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=36";
-import { S } from "./etat.js?v=36";
-import { fermerPanneau, NOMS_TYPES, pnj } from "./panneaux.js?v=36";
-import { $, esc, toast } from "./utils.js?v=36";
-import { cocheMJ, visib } from "./visibilite.js?v=36";
+import { D, PJS, ecrirePrive, ouvrirMJ, composer, publierBientot, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=37";
+import { S } from "./etat.js?v=37";
+import { fermerPanneau, NOMS_TYPES, pnj } from "./panneaux.js?v=37";
+import { $, esc, toast } from "./utils.js?v=37";
+import { cocheMJ, visib } from "./visibilite.js?v=37";
 
 let dlg = null;
 export function fenetre(html) {
@@ -77,12 +77,15 @@ export function editer(genre, cle, defauts = {}) {
   const canon = p && !p.ajout, vVis = { fiche: "pnj-", sl: "sl-", objet: "obj-" }[genre] + cle, vInfo = { fiche: "det-", sl: "sld-", objet: "oi-" }[genre] + cle;
   const d = D.prive.get(id) || (canon ? { nom: p.nom, titre: p.titre, race: p.race, description: p.description } : { origine: "Drémora — Valmorne", ...defauts });
   const image = d.image || (canon ? j.image || p.portrait : "");
+  // Une pièce se range dans un lieu de la même ville ; un lieu qui a déjà des pièces n'en devient pas une.
+  const voisins = genre === "sl" ? (S.lieux[d.parent] || {}).lieuxNotables || [] : [], accueil = voisins.some(x => x.dans === cle) ? [] : voisins.filter(x => x.id !== cle && !x.dans);
   const titre = { fiche: "un personnage", sl: "un lieu", objet: "un objet" }[genre];
   const f = fenetre(`<form><h2>${neuf ? "Ajouter " + titre : "Modifier " + esc(d.nom)}</h2>
     ${canon ? `<p class="fell">Ceci est ce que lisent les joueurs. Ta fiche complète ne change pas.</p>` : ""}
     ${champ("nom", "Nom", d.nom, "required")}${champ("titre", "Sous-titre", d.titre)}
     ${genre === "fiche" ? champ("race", "Race (vide : rien d'affiché)", d.race) + (canon ? "" : champ("origine", "Origine", d.origine)) : ""}
     ${genre === "sl" ? `<label class="champ">Type<select name="type">${Object.entries(NOMS_TYPES).map(([k, n]) => `<option value="${k}" ${(d.type || "lieu-dit") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>` : ""}
+    ${genre === "sl" && accueil.length ? `<label class="champ">Où se trouve-t-il ?<select name="dans"><option value="">Directement dans ${esc((S.lieux[d.parent] || {}).nom || "la ville")} (visible sur la carte)</option>${accueil.map(x => `<option value="${esc(x.id)}" ${d.dans === x.id ? "selected" : ""}>Une pièce de : ${esc(x.nom)}</option>`).join("")}</select></label>` : ""}
     ${genre === "objet" ? `<label class="champ">Qui le porte ?<select name="porteur">${[...Object.entries(PJS), ["groupe", "Le groupe"], ["", "Personne"]].map(([k, n]) => `<option value="${k}" ${(d.porteur || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>${champ("quantite", "Quantité", d.quantite || 1, 'type="number" min="1"')}` : ""}
     ${zone("description", "Description lue par les joueurs", d.description)}
     ${image ? `<img class="ed-image" src="${esc(image)}" alt="" onerror="this.remove()">` : ""}
@@ -100,7 +103,7 @@ export function editer(genre, cle, defauts = {}) {
     e.preventDefault(); const v = new FormData(e.target), b = f.querySelector("#ed-ok"); b.disabled = true; b.textContent = "Enregistrement…";
     try {
       const doc = { ...d };
-      for (const k of ["nom", "titre", "race", "origine", "type", "porteur", "description", "noteMJ"]) if (v.has(k)) doc[k] = v.get(k).trim();
+      for (const k of ["nom", "titre", "race", "origine", "type", "dans", "porteur", "description", "noteMJ"]) if (v.has(k)) doc[k] = v.get(k).trim();
       if (v.has("quantite")) doc.quantite = Math.max(1, +v.get("quantite") || 1);
       if (v.get("fichier") && v.get("fichier").size) doc.image = await D.B.envoyerImage(await reduire(v.get("fichier")));
       const vus = {}; doc.infos = [];

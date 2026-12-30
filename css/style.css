@@ -751,6 +751,12 @@ main:is(#codex, #seance, #joueur, #meca, #lignees, #calendrier, #bibliotheque) {
 .culte-mort .secret { background: rgba(126,42,42,.22); }
 .culte-formule { text-align: center; font-family: "IM Fell English", serif; font-style: italic; font-size: 20px; margin: 22px 0; }
 .culte-visuels { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.culte-visuels.seul { grid-template-columns: minmax(0, 320px); justify-content: center; }
+.culte-lieu .illus { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.culte-lieu .illus img:not(.agrandie) { aspect-ratio: 16 / 9; }
+.culte-lieu figcaption { text-align: center; font-size: 13px; font-style: italic; margin-top: 4px; }
+.liste-lieux li.interieur { display: flex; align-items: center; gap: 10px; }
+.liste-lieux li.interieur img { width: 84px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; flex: none; }
 .culte-visuels figcaption { text-align: center; font-size: 13px; font-style: italic; margin-top: 4px; }
 .culte-visuels img { aspect-ratio: 3 / 4; object-position: top; }
 .culte-galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; margin-bottom: 16px; }
