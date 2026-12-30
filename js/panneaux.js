@@ -1,13 +1,13 @@
 /* ASTERRE — panneaux.js · Panneau latéral : fiches de lieu, lieu notable, personnage, famille. */
-import { zoomVers } from "./carte/vue.js?v=40";
-import { boutonAjouter, boutonModifier } from "./edition.js?v=40";
-import { bioLue } from "./dossier.js?v=40";
-import { S } from "./etat.js?v=40";
-import { allerGroupe, groupesDe } from "./groupes.js?v=40";
-import { boutonPlateau, boutonsForme, imagesDe } from "./seance.js?v=40";
-import { montrerVue } from "./ui.js?v=40";
-import { $, esc, estPiece, imgHTML } from "./utils.js?v=40";
-import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=40";
+import { zoomVers } from "./carte/vue.js?v=41";
+import { boutonAjouter, boutonModifier } from "./edition.js?v=41";
+import { bioLue } from "./dossier.js?v=41";
+import { S } from "./etat.js?v=41";
+import { allerGroupe, groupesDe } from "./groupes.js?v=41";
+import { boutonPlateau, boutonsForme, imagesDe } from "./seance.js?v=41";
+import { montrerVue } from "./ui.js?v=41";
+import { $, esc, estPiece, imgHTML } from "./utils.js?v=41";
+import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=41";
 
 /* Réservé au MJ : sa note, et ce que lisent les joueurs quand leur texte diffère. */
 function noteHTML(o) {

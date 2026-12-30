@@ -8,7 +8,7 @@ export const S = {
   mj: false, vue: "carte", reveals: new Set(), masques: new Set(),
   voyage: { actif: false, etapes: [], modifs: new Set(), choix: {} },
   seance: { pnj: [], lieu: null, images: {} },
-  des: { historique: [] }, musiques: [], pisteActive: null,
+  des: { historique: [] }, musiques: [], musique: null,
   joueur: { perso: null, sousOnglet: "fiche", deplies: {} }, fichesJoueur: {},
   meca: { fiche: "alchimie", tab: "bases", sel: {} }, mecaData: {},
   lignees: { ouvert: null }, groupes: { ouvert: null },

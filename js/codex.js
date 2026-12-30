@@ -1,11 +1,12 @@
 /* ASTERRE — codex.js · Onglet Codex : chapitres (géographie, lois, religions, chronologie, personnages, races, bestiaire…). */
-import { chargerPays } from "./donnees.js?v=40";
-import { S } from "./etat.js?v=40";
-import { renderExplorer } from "./explorer.js?v=40";
-import { allerGroupe } from "./groupes.js?v=40";
-import { famille, ouvrirPnj, pnj } from "./panneaux.js?v=40";
-import { $, esc, imgHTML } from "./utils.js?v=40";
-import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=40";
+import { majAmbiance } from "./musique.js?v=41";
+import { chargerPays } from "./donnees.js?v=41";
+import { S } from "./etat.js?v=41";
+import { renderExplorer } from "./explorer.js?v=41";
+import { allerGroupe } from "./groupes.js?v=41";
+import { famille, ouvrirPnj, pnj } from "./panneaux.js?v=41";
+import { $, esc, imgHTML } from "./utils.js?v=41";
+import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=41";
 
 /* ─────────────── Codex ─────────────── */
 export const CHAPITRES = [
@@ -42,7 +43,7 @@ export function articleHTML(sec, prefix) {
 }
 export function renderChapitre(ch) {
   const c = $("#codex-contenu"), cx = S.pays.codex;
-  S._codexPerime = false;
+  S._codexPerime = false; queueMicrotask(majAmbiance);
   if (ch === "personnages" || ch === "lieux") { const haut = c.dataset.ch === ch ? c.scrollTop : 0; c.dataset.ch = ch; renderExplorer(c, ch); c.scrollTop = haut; return; }
   c.dataset.ch = ch;
   let html = "";

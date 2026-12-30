@@ -1,16 +1,16 @@
 /* ASTERRE — fiche.js · Fiche de personnage : aptitudes, cœurs, invocations, compétences, savoirs, entraînement et leurs jets. Règles : regles.js. */
-import { CARNETS } from "./calendrier.js?v=40";
-import { D, ecrirePrive, peutEditer } from "./direct.js?v=40";
-import { catalogue, changerDossier, competencesDe, dossier } from "./dossier.js?v=40";
-import { COULEUR_DEFAUT, brancherCouleurDe, htmlCouleurDe, roulerDes } from "./des3d.js?v=40";
-import { champ, fenetre, fenetreDirect, jeton, zone } from "./edition.js?v=40";
-import { S } from "./etat.js?v=40";
-import { ficheJ, renderSousJoueur, sauveFiches } from "./joueur.js?v=40";
-import { ouvrirLieu, ouvrirPnj, pnj } from "./panneaux.js?v=40";
-import { DIFFICULTES, GAINS, MAITRISE, RANGS, RUBRIQUES, SCORE_SAVOIR, SEUILS, THEMES, TYPES_COMP, aptitude, aptitudesDe, borner, categorie, rangSavoir, rangTranche, scoreEcart, scoreSavoir, tranche, verdict } from "./regles.js?v=40";
-import { changerCouleurDe, couleurDe, jetD100, monPJ } from "./seance.js?v=40";
-import { montrerVue } from "./ui.js?v=40";
-import { esc, toast } from "./utils.js?v=40";
+import { CARNETS } from "./calendrier.js?v=41";
+import { D, ecrirePrive, peutEditer } from "./direct.js?v=41";
+import { catalogue, changerDossier, competencesDe, dossier } from "./dossier.js?v=41";
+import { COULEUR_DEFAUT, brancherCouleurDe, htmlCouleurDe, roulerDes } from "./des3d.js?v=41";
+import { champ, fenetre, fenetreDirect, jeton, zone } from "./edition.js?v=41";
+import { S } from "./etat.js?v=41";
+import { ficheJ, renderSousJoueur, sauveFiches } from "./joueur.js?v=41";
+import { ouvrirLieu, ouvrirPnj, pnj } from "./panneaux.js?v=41";
+import { DIFFICULTES, GAINS, MAITRISE, RANGS, RUBRIQUES, SCORE_SAVOIR, SEUILS, THEMES, TYPES_COMP, aptitude, aptitudesDe, bonusCoeurs, borner, categorie, rangSavoir, rangTranche, scoreEcart, scoreSavoir, tranche, verdict } from "./regles.js?v=41";
+import { changerCouleurDe, couleurDe, jetD100, monPJ, noterVerdict } from "./seance.js?v=41";
+import { montrerVue } from "./ui.js?v=41";
+import { esc, toast } from "./utils.js?v=41";
 
 const pj = () => S.joueur.perso, fiche = () => ficheJ(pj());
 /* Hors ligne, chacun essaie sur son appareil ; en direct, seulement sa fiche. */
@@ -33,10 +33,15 @@ export function ageDe(id) {
 const age = () => ageDe(pj()).corps;
 export const valeur = (f, id) => Math.min(100, ((f.apt || {})[id] || 0) + ((f.aptGain || {})[id] || 0));
 
+const pleins = () => ((dossier(pj()) || {}).coeurs || []).filter(c => c.plein).length;
+const coeursPour = id => bonusCoeurs(id, pleins(), age());
+/* Compétences de physique, de combat ou de l'esprit qui aident cette aptitude, la meilleure d'abord. */
+const aides = id => competencesDe(pj()).filter(c => c.maitrise && c.apt === id && c.niveau > 0).sort((a, b) => b.niveau - a.niveau);
+
 /* ═══════════════ Fenêtre de jet ═══════════════ */
 /* score(v) rend un nombre, ou null si l'action est impossible ; v = valeurs du formulaire. */
-function fenetreJet({ titre, note, choix, score, apres }) {
-  const f = fiche(), liste = l => (l || []).map(esc).join(", ");
+function fenetreJet({ titre, note, choix, score, apres, public: nomPublic = () => titre }) {
+  const f = fiche(), qui = pj(), liste = l => (l || []).map(esc).join(", ");
   const w = fenetre(`<form class="jet"><h2>${esc(titre)}</h2>${note ? `<p class="fell">${note}</p>` : ""}${choix}
     ${(f.philies || []).length ? `<label class="coche-mj"><input type="checkbox" name="philie"> Philie en jeu : ${liste(f.philies)}</label>` : ""}
     ${(f.phobies || []).length ? `<label class="coche-mj"><input type="checkbox" name="phobie"> Phobie en jeu : ${liste(f.phobies)}</label>` : ""}
@@ -52,8 +57,8 @@ function fenetreJet({ titre, note, choix, score, apres }) {
     e.preventDefault(); const v = lu(), s = score(v); if (s === null) return;
     const res = form.querySelector(".jet-resultat"); ok.disabled = true; res.innerHTML = ""; zoneDes.innerHTML = "";
     const de = await jetD100(); if (de === null) { ok.disabled = false; return; }
+    const r = verdict(de, s, v.philie, v.phobie); noterVerdict(qui, { nom: nomPublic(form), score: s, ok: r.ok, texte: r.texte });
     sorti = de; await roulerDes(zoneDes, { faces: 100, jets: [de], couleur: teinte(), anime: true }); ok.disabled = false;
-    const r = verdict(de, s, v.philie, v.phobie);
     res.innerHTML = `<b class="${r.ok ? "jet-oui" : "jet-non"}">${de}</b><span>${r.texte}</span>`;
     if (apres) apres(r);
   });
@@ -61,19 +66,29 @@ function fenetreJet({ titre, note, choix, score, apres }) {
 const boutons = (nom, l, def) => `<div class="jet-choix">${l.map(([t, v]) => `<label><input type="radio" name="${nom}" value="${v}" ${v === def ? "checked" : ""}><span>${esc(t)}</span></label>`).join("")}</div>`;
 const difficulte = `<p>Difficulté, annoncée par le MJ</p>${boutons("diff", DIFFICULTES.map(([n, v]) => [v ? `${n} ${signe(v)}` : n, v]), 0)}`;
 function jetAptitude(id, compId) {
-  const f = fiche(), a = aptitude(id), v0 = valeur(f, id), l = competencesDe(pj()).filter(c => c.maitrise && c.apt === id && c.niveau > 0);
+  const f = fiche(), a = aptitude(id), v0 = valeur(f, id), l = aides(id), cb = coeursPour(id), choisie = compId === undefined ? (l[0] || {}).id : compId;
   fenetreJet({
-    titre: a.nom, note: `Aptitude : ${v0}`,
-    choix: difficulte + (l.length ? `<label class="champ">Compétence utilisée<select name="comp"><option value="0">Aucune</option>${l.map(c => `<option value="${MAITRISE[c.niveau]}" ${c.id === compId ? "selected" : ""}>${esc(c.nom)}, ${RANGS[c.niveau]} +${MAITRISE[c.niveau]}</option>`).join("")}</select></label>` : "")
+    titre: a.nom, public: w => { const c = w.elements.comp && l.find(x => x.id === w.elements.comp.selectedOptions[0].dataset.c); return a.nom + (c ? `, ${c.nom}` : ""); }, note: `Aptitude : ${v0}${cb ? `. Cœurs : ${signe(cb)}` : ""}`,
+    choix: difficulte + (l.length ? `<label class="champ">Compétence utilisée<select name="comp"><option value="0">Aucune</option>${l.map(c => `<option value="${MAITRISE[c.niveau]}" data-c="${esc(c.id)}" ${c.id === choisie ? "selected" : ""}>${esc(c.nom)}, ${RANGS[c.niveau]} +${MAITRISE[c.niveau]}</option>`).join("")}</select></label>` : "")
       + champ("plus", "Autre bonus ou malus, si le MJ en donne un", 0, 'type="number" step="1"'),
-    score: v => borner(v0 + +v.diff + +(v.comp || 0) + (+v.plus || 0))
+    score: v => borner(v0 + cb + +v.diff + +(v.comp || 0) + (+v.plus || 0))
   });
 }
 function jetCompetence(c) {
   if (c.maitrise && c.apt) return jetAptitude(c.apt, c.id);
   fenetreJet({ titre: c.nom, note: c.niveau ? `Rang : ${RANGS[c.niveau]}` : "Pas encore de rang", choix: `<p>Rang de l'action tentée</p>${boutons("action", RANGS.slice(1).map((r, i) => [r, i + 1]), Math.max(1, c.niveau))}`, score: v => scoreEcart(c.niveau, +v.action) });
 }
-const jetSavoir = (nom, rang) => fenetreJet({ titre: nom, note: rang ? `Rang : ${RANGS[rang]}, score ${SCORE_SAVOIR[rang]}` : `Sans ce savoir, le score est de ${SCORE_SAVOIR[0]}.`, choix: difficulte, score: v => scoreSavoir(rang, +v.diff) });
+const jetSavoir = (nom, rang) => fenetreJet({ titre: nom, public: () => "Un savoir", note: rang ? `Rang : ${RANGS[rang]}, score ${SCORE_SAVOIR[rang]}` : `Sans ce savoir, le score est de ${SCORE_SAVOIR[0]}.`, choix: difficulte, score: v => scoreSavoir(rang, +v.diff) });
+
+/* Depuis la Table de Séance : tous les jets de la fiche, dans une seule fenêtre. */
+export function choisirJet(id) {
+  S.joueur.perso = id; const f = fiche(), a = age(), pret = f.aptOk === rangTranche(a), comps = competencesDe(id).filter(c => (!S.mj || c.vue) && !c.invocation), sav = (dossier(id).savoirs || []).filter(s => !S.mj || s.vu);
+  const puces = (l, t) => l.length ? `<h3>${t}</h3><div class="choix-jets">${l.join("")}</div>` : "", b = (k, x, nom, n) => `<button type="button" class="chip" data-${k}="${esc(x)}">${esc(nom)}${n !== "" ? ` <b>${n}</b>` : ""}</button>`;
+  const w = fenetre(`<form><h2>🎲 Quel jet ?</h2>${puces(comps.map(c => b("jc", c.id, c.nom, c.niveau ? RANGS[c.niveau] : "")), "Compétences")}
+    ${pret ? puces(RUBRIQUES.flatMap(r => aptitudesDe(r, a)).map(x => b("ja", x.id, x.nom, valeur(f, x.id))), "Aptitudes") : `<p class="fell">Les aptitudes ne sont pas encore réparties, dans l'onglet Joueur.</p>`}
+    ${puces(sav.map(s => b("js", s.id, s.nom, SCORE_SAVOIR[rangSavoir(s)])), "Savoirs")}<div class="add-row"><button type="button" class="btn" data-fermer>Fermer</button></div></form>`);
+  $$(w, "[data-jc]", "click", x => jetCompetence(comps.find(c => c.id === x.dataset.jc))); $$(w, "[data-ja]", "click", x => jetAptitude(x.dataset.ja)); $$(w, "[data-js]", "click", x => { const s = sav.find(y => y.id === x.dataset.js); jetSavoir(s.nom, rangSavoir(s)); });
+}
 
 /* ═══════════════ Onglet Fiche ═══════════════ */
 export function htmlAptitudes() {
@@ -81,8 +96,8 @@ export function htmlAptitudes() {
   const carte = r => {
     const l = aptitudesDe(r, a), pris = l.reduce((s, x) => s + ((f.apt || {})[x.id] || 0), 0), reste = t.points - pris;
     return `<section class="carte-outil rubrique" data-rub="${r.id}" style="--c:${r.couleur}"><h4>${r.nom}${fixe ? "" : `<small class="reste ${reste ? "" : "ok"}">${reste ? `${reste} à répartir` : "Complet"}</small>`}</h4>
-      ${l.map(x => { const v = valeur(f, x.id), g = (f.aptGain || {})[x.id] || 0, b = (f.apt || {})[x.id] || 0; return `
-        <div class="apt"><details><summary>${x.nom}</summary><p>${esc(x.texte)}${x.exemple ? ` <i>Par exemple : ${esc(x.exemple.toLowerCase())}</i>` : ""}</p>${g ? `<p class="fell">Dont ${signe(g)} gagné en jeu.</p>` : ""}</details>
+      ${l.map(x => { const v = valeur(f, x.id), g = (f.aptGain || {})[x.id] || 0, b = (f.apt || {})[x.id] || 0, plus = [coeursPour(x.id) ? `${signe(coeursPour(x.id))} cœurs` : "", ...aides(x.id).map(c => `${signe(MAITRISE[c.niveau])} ${c.nom}`)].filter(Boolean); return `
+        <div class="apt"><details><summary>${x.nom}${plus.length ? `<small class="apt-bonus">${plus.map(esc).join(" · ")}</small>` : ""}</summary><p>${esc(x.texte)}${x.exemple ? ` <i>Par exemple : ${esc(x.exemple.toLowerCase())}</i>` : ""}</p>${g ? `<p class="fell">Dont ${signe(g)} gagné en jeu.</p>` : ""}</details>
           <output>${v}</output>
           ${edit ? `<input type="range" min="0" max="${t.max}" value="${b}" data-apt="${x.id}" aria-label="${x.nom}">` : `<div class="barre"><div class="barre-f" style="width:${v}%"></div></div>`}
           ${modifiable() && fixe ? `<button class="chip" data-jet-apt="${x.id}">🎲 Jet</button>` : ""}${S.mj && D.mjPret && fixe ? `<button class="mini-pm" data-gain="${x.id}" data-d="-1" aria-label="${x.nom} moins 1">−</button><button class="mini-pm" data-gain="${x.id}" data-d="1" aria-label="${x.nom} plus 1">+</button>` : ""}</div>`; }).join("")}</section>`;
@@ -113,7 +128,7 @@ export function brancherAptitudes(z) {
 export function htmlCoeurs() {
   const d = dossier(pj()); if (!d || !d.coeurs) return "";
   const n = d.coeurs.filter(c => c.plein).length;
-  return `<div class="carte-outil coeurs-carte"><h4>Cœurs</h4><p>${n} sur ${d.coeurs.length}${n > 1 ? `, endurance multipliée par ${["", "", "deux", "trois", "quatre", "cinq"][n] || n}` : ""}.</p>
+  return `<div class="carte-outil coeurs-carte"><h4>Cœurs</h4><p>${n} sur ${d.coeurs.length}${n > 1 ? `, endurance multipliée par ${["", "", "deux", "trois", "quatre", "cinq"][n] || n}` : ""}.${coeursPour("athletisme") ? ` Aux jets d'Athlétisme : ${signe(coeursPour("athletisme"))}.` : ""}</p>
     <div class="coeurs">${d.coeurs.map((c, i) => `<${S.mj ? `button data-coeur="${i}"` : "div"} class="coeur ${c.plein ? "" : "vide"}"><img src="images/fiche/coeur.jpg" alt="${c.plein ? "Cœur plein" : "Cœur vide"}">
       <b>${c.plein ? (c.sien ? "Le sien" : esc(c.nom || "Inconnu")) : "Vide"}</b>${c.plein ? `<small>Magie : ${esc(c.magie || "inconnue")}</small>` : ""}</${S.mj ? "button" : "div"}>`).join("")}</div></div>`;
 }
@@ -306,6 +321,10 @@ function editerSavoir(s) {
 const CATS = { etude: "études et langues", physique: "physique", magie: "magie" };
 const compteJour = () => { const c = cleJour(jourDeJeu()), j = fiche().jour; return j && c && j.cle === c ? j : { cle: c, total: 0, etude: 0, physique: 0, magie: 0 }; };
 const resteJour = cat => { const h = tranche(age()).h, j = compteJour(); return Math.max(0, Math.min(h.total - j.total, h[cat] - j[cat])); };
+const dateJeu = d => d ? `${d.j} ${((S.cal.mois || [])[d.m - 1] || [""])[0]} ${d.an}` : "Sans date";
+/* Une séance s'efface le jour même (date de jeu) ; ensuite, seul le MJ peut le faire. */
+const seanceDuJour = s => { const d = jourDeJeu(); return !!d && (s.cle ? s.cle === cleJour(d) : s.cle === undefined && s.date === dateJeu(d)); };
+const effacable = s => modifiable() && (S.mj || seanceDuJour(s));
 export function htmlEntrainement() {
   const f = fiche(), t = tranche(age()), d = jourDeJeu(), pris = d && f.journee === cleJour(d), mois = d && ((S.cal.mois || [])[d.m - 1] || [""])[0];
   const comps = competencesDe(pj()).filter(c => (!S.mj || c.vue) && c.rang < c.paliers.length), peut = modifiable() && (S.mj || (d && !pris));
@@ -318,9 +337,19 @@ export function htmlEntrainement() {
       <label>Heures ${S.mj ? "par jour " : ""}<input type="number" name="h" min="0.5" step="0.5" value="1" inputmode="decimal"></label>
       ${S.mj ? `<label>Jours <input type="number" name="jours" min="1" step="1" value="1"></label>` : ""}<button class="btn">${S.mj ? "Compter" : "Noter"}</button></form>
       <p class="fell">${S.mj ? "Plusieurs jours : pratique quand le temps passe en jeu. La limite de chaque jour est respectée." : "L'exercice doit correspondre à la compétence travaillée."}</p></div>` : ""}
-    <div class="carte-outil"><h4>Dernières séances</h4>${(f.seances || []).length ? `<ul class="journal-liste">${f.seances.map(s => `<li><small>${esc(s.date)}</small> ${esc(s.nom)} : ${s.h} h</li>`).join("")}</ul>` : `<p class="fell">Aucune séance notée.</p>`}</div>`;
+    <div class="carte-outil"><h4>Dernières séances</h4>${(f.seances || []).length ? `<ul class="journal-liste">${f.seances.map((s, i) => `<li><div class="note"><div><small>${esc(s.date)}</small> ${esc(s.nom)} : ${s.h} h</div>${effacable(s) ? `<button class="sup" data-seance="${i}" aria-label="Supprimer la séance : ${esc(s.nom)}, ${s.h} h">✕</button>` : ""}</div></li>`).join("")}</ul>${S.mj ? "" : `<p class="fell">Une erreur ? Supprime la séance avec ✕, puis note-la de nouveau. C'est possible seulement le jour même.</p>`}` : `<p class="fell">Aucune séance notée.</p>`}</div>`;
 }
 export function brancherEntrainement(z) {
+  $$(z, "[data-seance]", "click", b => {
+    const f = fiche(), i = +b.dataset.seance, s = (f.seances || [])[i]; if (!s) return;
+    if (!effacable(s)) { renderSousJoueur(); return toast("La journée est passée : seul le MJ peut la supprimer."); }
+    const c = competencesDe(pj()).find(x => s.comp ? x.id === s.comp : x.nom === s.nom), id = s.comp || (c && c.id);
+    if (!S.mj && (!id || heures(id) < s.h)) return toast("Ces heures ont déjà servi à passer un rang.");
+    if (!confirm(`Supprimer la séance « ${s.nom} : ${s.h} h » ?`)) return;
+    if (id) f.compH = { ...f.compH, [id]: Math.max(0, heures(id) - s.h) };
+    if (id && seanceDuJour(s)) { const j = compteJour(), cat = s.cat || categorie(c); f.jour = { ...j, total: Math.max(0, j.total - s.h), [cat]: Math.max(0, j[cat] - s.h) }; }
+    f.seances = f.seances.filter((x, n) => n !== i); enregistrer(); toast("Séance supprimée, ses heures sont rendues.");
+  });
   $$(z, "#ent", "submit", (b, e) => {
     e.preventDefault(); const f = fiche(), v = new FormData(b), id = v.get("cible"), h = +v.get("h"), jours = S.mj ? Math.max(1, Math.trunc(+v.get("jours")) || 1) : 1, t = tranche(age()), d = jourDeJeu();
     if (!id || !(h > 0)) return;
@@ -330,7 +359,7 @@ export function brancherEntrainement(z) {
     if (h > max) return toast(max ? `Trop d'heures : ${max} h au plus aujourd'hui en ${CATS[cat]}.` : `Plus d'heures aujourd'hui en ${CATS[cat]}.`);
     const total = h * jours; f.compH = { ...f.compH, [id]: heures(id) + total };
     if (unJour) { const j = compteJour(); f.jour = { ...j, total: j.total + h, [cat]: j[cat] + h }; }
-    f.seances = [{ date: d ? `${d.j} ${((S.cal.mois || [])[d.m - 1] || [""])[0]} ${d.an}` : "Sans date", nom: c.nom, h: total }, ...(f.seances || [])].slice(0, 12);
+    f.seances = [{ date: dateJeu(d), nom: c.nom, h: total, comp: id, cat, cle: unJour ? cleJour(d) : null }, ...(f.seances || [])].slice(0, 12);
     enregistrer();
     toast("Séance notée.");
   });

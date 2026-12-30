@@ -1,12 +1,12 @@
 /* ASTERRE — explorer.js · Codex : personnages et lieux rangés par pays, puis par région, avec le raccourci vers le plateau. */
-import { chargerPays } from "./donnees.js?v=40";
-import { boutonAjouter } from "./edition.js?v=40";
-import { S } from "./etat.js?v=40";
-import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=40";
-import { boutonPlateau, lieuDe } from "./seance.js?v=40";
-import { montrerVue } from "./ui.js?v=40";
-import { esc } from "./utils.js?v=40";
-import { visib } from "./visibilite.js?v=40";
+import { chargerPays } from "./donnees.js?v=41";
+import { boutonAjouter } from "./edition.js?v=41";
+import { S } from "./etat.js?v=41";
+import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=41";
+import { boutonPlateau, lieuDe } from "./seance.js?v=41";
+import { montrerVue } from "./ui.js?v=41";
+import { esc, estPiece } from "./utils.js?v=41";
+import { visib } from "./visibilite.js?v=41";
 
 const E = { pays: null, region: "", cherche: "" }, SANS = "Sans lieu précis";
 const ORDRE = ["Drémora", "Îles Saintes", "Désert Magistral", "Babel", "Avelorn", "Le Continent"];
@@ -32,13 +32,15 @@ const vuP = p => visib("pnj-" + p.id, !p.mjOnly);
 const carteP = ({ p }) => `<article class="carte-pnj ${vuP(p) ? "" : "mj-only"}"><button class="cp-ouvre" data-pnj="${esc(p.id)}">
   <span class="portrait"><img src="${esc((p.joueurs || {}).image || p.portrait || `images/pnj/${p.id}.jpg`)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Portrait à venir'}))"></span>
   <span class="infos"><b>${vuP(p) ? "" : "🔒 "}${esc(p.nom)}</b><small>${esc(p.titre || "")}</small></span></button>${boutonPlateau("pnj", p.id)}</article>`;
-const vueSl = (l, s) => visib("sl-" + s.id, true) && (!s.dans || visib("sl-" + s.dans, true));
+const vueSl = s => visib("sl-" + s.id, true);
+/* Les pièces d'un lieu ne sortent pas dans le Codex : on les trouve en ouvrant la fiche de ce lieu. */
+const sousLieux = l => (l.lieuxNotables || []).filter(s => !estPiece(l, s) && (S.mj || vueSl(s)));
 function carteL({ l }) {
-  const vu = visib("lieu-" + l.id, true), dedans = (l.lieuxNotables || []).filter(s => S.mj || vueSl(l, s)), q = norme(E.cherche);
+  const vu = visib("lieu-" + l.id, true), dedans = sousLieux(l), q = norme(E.cherche);
   return `<article class="carte-lieu ${vu ? "" : "mj-only"}"><button class="cp-ouvre" data-ouvre-lieu="${esc(l.id)}">
     <span class="vue"><img src="${esc((l.images || [])[0] || `images/lieux/${l.id}/principale.jpg`)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Image à venir'}))"></span>
     <span class="infos"><b>${vu ? "" : "🔒 "}${esc(l.nom)}</b><small>${esc(NOMS_TYPES[l.type] || l.type || "")}</small></span></button>${boutonPlateau("lieu", l.id)}
-    ${dedans.length ? `<details ${q && !norme(l.nom).includes(q) ? "open" : ""}><summary>${dedans.length} lieu${dedans.length > 1 ? "x" : ""} à l'intérieur</summary><ul>${dedans.map(s => `<li><button class="lien" data-ouvre-lieu="${esc(s.id)}">${vueSl(l, s) ? "" : "🔒 "}${esc(s.nom)}</button>${boutonPlateau("lieu", s.id)}</li>`).join("")}</ul></details>` : ""}</article>`;
+    ${dedans.length ? `<details ${q && !norme(l.nom).includes(q) ? "open" : ""}><summary>${dedans.length} lieu${dedans.length > 1 ? "x" : ""} à l'intérieur</summary><ul>${dedans.map(s => `<li><button class="lien" data-ouvre-lieu="${esc(s.id)}">${vueSl(s) ? "" : "🔒 "}${esc(s.nom)}</button>${boutonPlateau("lieu", s.id)}</li>`).join("")}</ul></details>` : ""}</article>`;
 }
 /* Un lieu peut être dans un autre pays que la carte affichée : on change de pays sans quitter le Codex. */
 function allerLieu(id) {
@@ -59,7 +61,7 @@ export function renderExplorer(c, ch) {
     <div class="exp-barre">${tout.length ? `<input type="search" id="exp-cherche" placeholder="Chercher dans tous les pays…" aria-label="Chercher" value="${esc(E.cherche)}">` : ""}${estP ? boutonAjouter("fiche", "Ajouter un personnage", { origine: E.pays ? E.pays + (E.region && E.region !== SANS ? " — " + E.region : "") : "" }) : ""}</div>
     <div id="exp-liste"></div>`;
   const z = c.querySelector("#exp-liste"), liste = () => {
-    const q = norme(E.cherche.trim()), noms = x => norme(estP ? `${x.p.nom} ${(x.p.joueurs || {}).nom || ""} ${x.p.titre || ""}` : [x.l.nom, ...(x.l.lieuxNotables || []).filter(s => S.mj || vueSl(x.l, s)).map(s => s.nom)].join(" "));
+    const q = norme(E.cherche.trim()), noms = x => norme(estP ? `${x.p.nom} ${(x.p.joueurs || {}).nom || ""} ${x.p.titre || ""}` : [x.l.nom, ...sousLieux(x.l).map(s => s.nom)].join(" "));
     const l = q ? tout.filter(x => noms(x).includes(q)) : duPays.filter(x => !E.region || x.region === E.region), cle = x => q ? `${x.pays} · ${x.region}` : x.region, grp = {};
     for (const x of l) (grp[cle(x)] = grp[cle(x)] || []).push(x);
     z.innerHTML = Object.keys(grp).sort((a, b) => a.endsWith(SANS) - b.endsWith(SANS) || a.localeCompare(b, "fr")).map(r => `<h3 class="titre-region">${esc(r)} <small>· ${grp[r].length}</small></h3><div class="${estP ? "grille-pnj" : "grille-lieux"}">${grp[r].map(estP ? carteP : carteL).join("")}</div>`).join("") || `<p class="fell">Aucun résultat.</p>`;

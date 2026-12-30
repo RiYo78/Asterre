@@ -1,22 +1,23 @@
 /* ASTERRE — ui.js · Interface générale : navigation entre onglets, mode MJ, recherche, branchement des contrôles. */
-import { renderCarte } from "./carte/rendu.js?v=40";
-import { animerVB, appliquerVB, coordsSouris, zoomer } from "./carte/vue.js?v=40";
-import { chapitresOuverts, construireCodex, renderChapitre } from "./codex.js?v=40";
-import { livresOuverts, renderBibliotheque } from "./bibliotheque.js?v=40";
-import { ouvrirCalendrier } from "./calendrier.js?v=40";
-import { chargerPays, deverrouillerMJ, remplirChoixPays } from "./donnees.js?v=40";
-import { D } from "./direct.js?v=40";
-import { fenetreDirect } from "./edition.js?v=40";
-import { S } from "./etat.js?v=40";
-import { renderJoueur } from "./joueur.js?v=40";
-import { renderGroupes } from "./groupes.js?v=40";
-import { renderLignees } from "./lignees.js?v=40";
-import { renderMeca } from "./meca/alchimie.js?v=40";
-import { fermerPanneau } from "./panneaux.js?v=40";
-import { renderSeance } from "./seance.js?v=40";
-import { $, esc, toast } from "./utils.js?v=40";
-import { majBoutonMJ, visib } from "./visibilite.js?v=40";
-import { clicLibre, clicLieu, toggleVoyage } from "./voyage/ui.js?v=40";
+import { majAmbiance } from "./musique.js?v=41";
+import { renderCarte } from "./carte/rendu.js?v=41";
+import { animerVB, appliquerVB, coordsSouris, zoomer } from "./carte/vue.js?v=41";
+import { chapitresOuverts, construireCodex, renderChapitre } from "./codex.js?v=41";
+import { livresOuverts, renderBibliotheque } from "./bibliotheque.js?v=41";
+import { ouvrirCalendrier } from "./calendrier.js?v=41";
+import { chargerPays, deverrouillerMJ, remplirChoixPays } from "./donnees.js?v=41";
+import { D } from "./direct.js?v=41";
+import { fenetreDirect } from "./edition.js?v=41";
+import { S } from "./etat.js?v=41";
+import { renderJoueur } from "./joueur.js?v=41";
+import { renderGroupes } from "./groupes.js?v=41";
+import { renderLignees } from "./lignees.js?v=41";
+import { renderMeca } from "./meca/alchimie.js?v=41";
+import { fermerPanneau } from "./panneaux.js?v=41";
+import { renderSeance } from "./seance.js?v=41";
+import { $, esc, toast } from "./utils.js?v=41";
+import { majBoutonMJ, visib } from "./visibilite.js?v=41";
+import { clicLibre, clicLieu, toggleVoyage } from "./voyage/ui.js?v=41";
 
 /* ─────────────── UI générale ─────────────── */
 /* Un joueur ne voit que les onglets où le MJ a ouvert quelque chose. */
@@ -32,7 +33,7 @@ export function majOnglets() {
   const o = $("#ong-" + S.vue); if (o && o.hidden) montrerVue("seance");
 }
 export function montrerVue(v) {
-  S.vue = v; document.body.dataset.vue = v; $("#ong-" + v).classList.remove("neuf");
+  S.vue = v; queueMicrotask(majAmbiance); document.body.dataset.vue = v; $("#ong-" + v).classList.remove("neuf");
   $("#codex").classList.toggle("ouvert", v === "codex");
   $("#seance").classList.toggle("ouvert", v === "seance");
   $("#joueur").classList.toggle("ouvert", v === "joueur");

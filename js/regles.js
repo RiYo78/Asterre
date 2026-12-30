@@ -45,6 +45,9 @@ export const tranche = age => TRANCHES[rangTranche(age)];
 export const DIFFICULTES = [["Facile", 20], ["Normale", 0], ["Difficile", -20], ["Très difficile", -40]];
 export const RANGS = ["Aucun", "Novice", "Adepte", "Expert", "Maître"];
 export const MAITRISE = [0, 10, 20, 25, 30];
+/* Cœurs en plus du sien : chacun ajoute ce bonus aux jets des aptitudes citées, selon la tranche d'âge. */
+export const COEURS = { apts: ["athletisme"], bonus: [5, 6, 7, 8, 10] };
+export const bonusCoeurs = (id, pleins, age) => COEURS.apts.includes(id) ? Math.max(0, pleins - 1) * COEURS.bonus[rangTranche(age)] : 0;
 export const borner = s => Math.max(5, Math.min(95, s));
 /* Table d'écart : rang de l'action moins rang du personnage. null = impossible. */
 export const scoreEcart = (rang, action) => { const e = action - rang; return e >= 3 ? null : e <= -2 ? 90 : { "-1": 70, 0: 50, 1: 30, 2: 10 }[e]; };

@@ -1,23 +1,24 @@
 /* ASTERRE — direct.js · Le direct : ce que le MJ révèle est publié en ligne et arrive aussitôt chez les joueurs.
    Le site d'un joueur ne reçoit QUE la table « vue » ; tout le reste demeure chiffré (.mj) ou réservé au MJ (« prive »). */
-import { renderCarte, renderLegende } from "./carte/rendu.js?v=40";
-import { polyLength } from "./carte/geometrie.js?v=40";
-import { renderChapitre, majChapitres } from "./codex.js?v=40";
-import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=40";
-import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=40";
-import { S } from "./etat.js?v=40";
-import { renderJoueur } from "./joueur.js?v=40";
-import { projGroupe, renderGroupes } from "./groupes.js?v=40";
-import { projFamille, renderLignees } from "./lignees.js?v=40";
-import { renderMeca } from "./meca/alchimie.js?v=40";
-import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=40";
-import { appliquerDes, lieuDe, renderSeance, majTerrain } from "./seance.js?v=40";
-import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=40";
-import { $, estPiece, toast } from "./utils.js?v=40";
-import { renderBibliotheque } from "./bibliotheque.js?v=40";
-import { renderCalendrier } from "./calendrier.js?v=40";
-import { bioLue, dossiersAPublier, empreinte } from "./dossier.js?v=40";
-import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=40";
+import { renderCarte, renderLegende } from "./carte/rendu.js?v=41";
+import { polyLength } from "./carte/geometrie.js?v=41";
+import { renderChapitre, majChapitres } from "./codex.js?v=41";
+import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=41";
+import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=41";
+import { S } from "./etat.js?v=41";
+import { renderJoueur } from "./joueur.js?v=41";
+import { projGroupe, renderGroupes } from "./groupes.js?v=41";
+import { appliquerMusique } from "./musique.js?v=41";
+import { projFamille, renderLignees } from "./lignees.js?v=41";
+import { renderMeca } from "./meca/alchimie.js?v=41";
+import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=41";
+import { appliquerDes, lieuDe, renderSeance, majTerrain, majVerdict } from "./seance.js?v=41";
+import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=41";
+import { $, estPiece, toast } from "./utils.js?v=41";
+import { renderBibliotheque } from "./bibliotheque.js?v=41";
+import { renderCalendrier } from "./calendrier.js?v=41";
+import { bioLue, dossiersAPublier, empreinte } from "./dossier.js?v=41";
+import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=41";
 
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);
 export const PJS = { thomas: "Thomas", rebecca: "Rebecca" };
@@ -145,6 +146,25 @@ function projPays(d, pid) {
   out.routes = (d.routes || []).filter(r => visib("lieu-" + r.de, true) && visib("lieu-" + r.a, true));
   return out;
 }
+/* Un personnage caché, posé sur la table, se montre sans rien dire de lui : son image part réduite et sans nom de fichier. */
+const apercus = new Map();
+function imageInconnu(p) {
+  if (!visib("inc-" + p.id, true)) return "";
+  const s = (S.seance.images || {})[p.id], i = (p.galerie || []).indexOf(s);
+  if (i >= 0 && visib(`img-${p.id}-${i + 1}`, true)) return s;
+  return visib(`img-${p.id}-0`, true) ? (p.joueurs || {}).image || p.portrait || `images/pnj/${p.id}.jpg` : "";
+}
+const cachesEnScene = () => { const s = S.seance, f = s.formes || {}, un = id => S.pays.codex.personnages.find(p => p.id === id);
+  return [...s.pnj.filter(id => !f[id] && !pnjVu(id)).map(un).filter(Boolean).map(imageInconnu), ...Object.keys(f).filter(id => !pnjVu(id)).map(id => ((un(id) || {}).forme || {}).image)].filter(Boolean); };
+async function preparerApercus() {
+  await Promise.all(cachesEnScene().filter(src => !apercus.has(src)).map(async src => {
+    try {
+      const im = new Image(); im.src = src; await im.decode();
+      const l = Math.min(360, im.naturalWidth), c = document.createElement("canvas"); c.width = l; c.height = Math.round(l * im.naturalHeight / im.naturalWidth);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); apercus.set(src, c.toDataURL("image/jpeg", .78));
+    } catch (e) { console.error("Portrait inconnu :", e); }
+  }));
+}
 const FICHES_CODEX = [["races", "race", "rac"], ["bestiaire", "bete", "bet"], ["artefacts", "art", "art"], ["esprits", "esp", "esp"]];
 export function projeter() {
   const m = new Map(), cx = S.pays.codex, pose = (id, doc, o) => m.set(id, clone(o === undefined ? doc : { ...doc, _o: o }));
@@ -196,12 +216,14 @@ export function projeter() {
     l.forEach((e, i) => { const { ouvert, origine, ref, ...r } = nettoyer(e); pose("cal:" + e.id, r, i); });
   }
   for (const [pj, d] of Object.entries(dossiersAPublier())) pose("signal:" + pj, { e: empreinte(d) }); // le contenu passe par « dossiers », lu avec le lien du joueur
+  if (S.musique && S.musique.fichier) pose("musique", S.musique);
   const s = S.seance, q = s.lieu && lieuDe(s.lieu);
   const lieuOk = s.lieu && q && visib("lieu-" + q.parent, true) && (q.parent === s.lieu || visib("sl-" + s.lieu, true)) && (!q.dans || visib("sl-" + q.dans, true));
-  pose("scene", { pnj: s.pnj.filter(id => !(s.formes || {})[id]).map(id => pnjVu(id) ? id : "?"), lieu: lieuOk ? s.lieu : null, texte: s.texte || "",
+  pose("scene", { pnj: s.pnj.filter(id => !(s.formes || {})[id]).map((id, i) => pnjVu(id) ? id : "?p" + i),
+    inconnus: Object.fromEntries(s.pnj.filter(id => !(s.formes || {})[id]).map((id, i) => [id, i]).filter(([id]) => !pnjVu(id)).map(([id, i]) => { const p = S.pays.codex.personnages.find(x => x.id === id); return ["?p" + i, (p && apercus.get(imageInconnu(p))) || ""]; })), lieu: lieuOk ? s.lieu : null, texte: s.texte || "",
     // Une transformation se voit à la table, même si la personne n'est pas connue : alors sans son nom ni son identifiant.
     formes: Object.entries(s.formes || {}).map(([id, etat], i) => [S.pays.codex.personnages.find(p => p.id === id), etat, i]).filter(([p]) => p && p.forme)
-      .map(([p, etat, i]) => ({ id: pnjVu(p.id) ? p.id : "?" + i, nom: pnjVu(p.id) ? (p.joueurs || {}).nom || p.nom : "Un garou inconnu", image: p.forme.image || "", libre: etat === "libre" })),
+      .map(([p, etat, i]) => ({ id: pnjVu(p.id) ? p.id : "?" + i, nom: pnjVu(p.id) ? (p.joueurs || {}).nom || p.nom : "Un garou inconnu", image: (pnjVu(p.id) ? p.forme.image : apercus.get(p.forme.image)) || "", libre: etat === "libre" })),
     images: Object.fromEntries(Object.entries(s.images || {}).filter(([id, src]) => pnjVu(id) && !((S.pays.codex.personnages.find(p => p.id === id).galerie || []).some((g, i) => g === src && !visib(`img-${id}-${i + 1}`, true))))) });
   return m;
 }
@@ -212,7 +234,7 @@ export function publierBientot() { if (!D.mjPret) return; clearTimeout(minut); m
 async function publier() {
   if (!D.mjPret || !S.mj) return;
   try {
-    await publierDossiers();
+    await publierDossiers(); await preparerApercus();
     const cible = projeter(), avant = D.vue;
     const plus = [...cible].filter(([id, doc]) => !avant.has(id) || stable(avant.get(id)) !== stable(doc)).map(([id, doc]) => ({ id, doc }));
     const moins = [...avant.keys()].filter(id => !cible.has(id));
@@ -323,7 +345,8 @@ async function relire(t, muet) {
     const avant = D.vue; D.vue = enMap(await D.B.lire("vue"));
     try { localStorage.setItem("asterre-vue", JSON.stringify([...D.vue])); } catch (e) {}
     const touche = [...new Set([...avant.keys(), ...D.vue.keys()])].filter(id => stable(avant.get(id)) !== stable(D.vue.get(id)));
-    if (!touche.length) return;
+    if (!muet || touche.includes("musique")) appliquerMusique();
+    if (!touche.filter(id => id !== "musique").length) return;
     const signe = touche.includes("signal:" + D.pj); if (signe) await lireDossier();
     composer(); if (muet) return;
     rafraichir(touche.some(id => /^(lieu|pays)/.test(id))); annoncer(avant);
@@ -334,7 +357,7 @@ async function relire(t, muet) {
       if (Object.keys(f.doc).length) S.fichesJoueur[f.pj] = Object.assign(S.fichesJoueur[f.pj] || {}, clone(f.doc), clone(aEnvoyer[f.pj]) || {}); // même objet : une saisie en cours continue
       else if (peutEditer(f.pj) && S.fichesJoueur[f.pj]) pousserFiche(f.pj); // fiche déjà remplie sur cet appareil : on la met en ligne
     }
-    majTerrain(muet);
+    majTerrain(muet); majVerdict();
     if (!muet && S.vue === "joueur") rafraichir();
   } else if (t === "des") appliquerDes(await D.B.lireDes(), muet);
 }
@@ -375,6 +398,7 @@ export async function ouvrirMJ() {
   const e = D.prive.get("etat") || {}, s = D.prive.get("scene") || {};
   S.reveals = new Set(e.reveals || []); S.masques = new Set(e.masques || []);
   S.seance = { pnj: s.pnj || [], lieu: s.lieu || null, images: s.images || {}, texte: s.texte || "", formes: s.formes || {} };
+  S.musique = (D.prive.get("musique") || {}).fichier ? clone(D.prive.get("musique")) : null; appliquerMusique();
   D.mjPret = true; composer(); publierBientot();
   return true;
 }

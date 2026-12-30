@@ -1,16 +1,16 @@
 /* ASTERRE — seance.js · Table de Séance : scène partageable, cartes personnage, dés. */
-import { D, PJS, lancerEnLigne, peutLancer, sauverScene } from "./direct.js?v=40";
-import { COULEUR_DEFAUT, brancherCouleurDe, couleurValide, htmlCouleurDe, roulerDes } from "./des3d.js?v=40";
-import { S } from "./etat.js?v=40";
-import { boutonsInvocationMJ, dureeHTML, poserInvocation } from "./fiche.js?v=40";
-import { ficheJ, sauveFiches } from "./joueur.js?v=40";
-import { majPistesUI } from "./musique.js?v=40";
-import { borner, verdict } from "./regles.js?v=40";
-import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=40";
-import { chargerPays } from "./donnees.js?v=40";
-import { montrerVue } from "./ui.js?v=40";
-import { $, esc, estPiece, imgHTML, toast } from "./utils.js?v=40";
-import { cleDetail, visib } from "./visibilite.js?v=40";
+import { D, PJS, lancerEnLigne, peutEditer, peutLancer, sauverScene } from "./direct.js?v=41";
+import { COULEUR_DEFAUT, brancherCouleurDe, couleurValide, htmlCouleurDe, roulerDes } from "./des3d.js?v=41";
+import { S } from "./etat.js?v=41";
+import { boutonsInvocationMJ, choisirJet, dureeHTML, poserInvocation } from "./fiche.js?v=41";
+import { ficheJ, sauveFiches } from "./joueur.js?v=41";
+import { majPistesUI } from "./musique.js?v=41";
+import { borner, verdict } from "./regles.js?v=41";
+import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=41";
+import { chargerPays } from "./donnees.js?v=41";
+import { montrerVue } from "./ui.js?v=41";
+import { $, esc, estPiece, imgHTML, toast } from "./utils.js?v=41";
+import { cleDetail, cocheMJ, visib } from "./visibilite.js?v=41";
 
 /* ── Table de Séance ── */
 export function chargerSeanceHash() {
@@ -34,7 +34,7 @@ document.addEventListener("click", async e => {
   else s.pnj.push(id);
   if (!(await sauverScene())) return;
   const cache = !o && (genre === "pnj" ? !visib("pnj-" + id, !q.mjOnly) : !visib("lieu-" + q.parent, true) || (q.parent !== id && !visib("sl-" + id, true)));
-  toast(o ? `${q.nom} n'est plus sur le plateau.` : cache ? `${q.nom} est sur le plateau, mais caché aux joueurs.` : `${q.nom} est sur le plateau.`);
+  toast(o ? `${q.nom} n'est plus sur le plateau.` : cache ? (genre === "pnj" ? `${q.nom} est sur le plateau. Les joueurs voient une personne inconnue.` : `${q.nom} est sur le plateau, mais caché aux joueurs.`) : `${q.nom} est sur le plateau.`);
   document.querySelectorAll(`[data-plateau="${CSS.escape(genre + "|" + id)}"], [data-plateau^="lieu|"]`).forEach(x => { const [g, i] = x.dataset.plateau.split("|"); x.outerHTML = boutonPlateau(g, i); });
   if (S.vue === "seance") renderSeance();
 }, true);
@@ -67,13 +67,17 @@ export function lancerDes(n, faces, mod) {
   S.des.historique = S.des.historique.slice(0, 8);
   majDesUI(true);
 }
+/* Le résultat d'un jet de fiche, rangé dans la fiche du personnage avec le numéro du dé : toute la table lit s'il est réussi. */
+let idMien = null;
+export function noterVerdict(pj, v) { if (idMien == null || (D.B && !peutEditer(pj))) return; const f = ficheJ(pj); f.jets = [{ id: idMien, ...v }, ...(f.jets || [])].slice(0, 8); sauveFiches(pj); majVerdict(); }
+function verdictDe(j) { if (j.id != null) for (const pj of Object.keys(S.fichesJoueur)) { const v = ((S.fichesJoueur[pj] || {}).jets || []).find(x => x.id === j.id); if (v) return { ...v, pj }; } return null; }
 /* Un d100 de la table pour la fiche : le même dé, vu par tous ; rend la valeur tirée. */
 export async function jetD100() {
   if (peutLancer()) {
     if (!await lancerEnLigne(1, 100, 0)) return null;
-    const qui = S.mj ? "MJ" : PJS[D.pj], j = S.des.historique.find(x => x.qui === qui && x.txt === "1d100"); return j ? j.rolls[0] : null;
+    const qui = S.mj ? "MJ" : PJS[D.pj], j = S.des.historique.find(x => x.qui === qui && x.txt === "1d100"); idMien = j && j.id; return j ? j.rolls[0] : null;
   }
-  const v = tirage(100); S.des.historique.unshift(unJet(1, 100, 0, [v], v)); S.des.historique = S.des.historique.slice(0, 8); return v;
+  const v = tirage(100); idMien = "l" + Date.now(); S.des.historique.unshift({ ...unJet(1, 100, 0, [v], v), id: idMien }); S.des.historique = S.des.historique.slice(0, 8); majDesUI(true); return v;
 }
 function unJet(n, faces, mod, rolls, total, qui) {
   const v = rolls[0];
@@ -82,12 +86,13 @@ function unJet(n, faces, mod, rolls, total, qui) {
 }
 /* Jets de la table, tirés par le serveur et partagés par tous. */
 export function appliquerDes(jets, muet) {
-  const l = jets.map(d => unJet(d.n, d.faces, d.modif, d.jets, d.total, d.qui === "mj" ? "MJ" : PJS[d.qui] || d.qui));
+  const l = jets.map(d => ({ ...unJet(d.n, d.faces, d.modif, d.jets, d.total, d.qui === "mj" ? "MJ" : PJS[d.qui] || d.qui), id: d.id }));
   const neuf = jets[0] && jets[0].id !== S.des.dernier, premier = S.des.dernier === undefined; S.des.dernier = jets[0] ? jets[0].id : 0;
   S.des.historique = l.slice(0, 8); if (neuf || !jets.length) majDesUI(!premier);
   if (neuf && !muet && S.vue !== "seance") toast(`🎲 ${l[0].qui} : ${l[0].total}`);
 }
-let roule = 0;
+let roule = 0, relireDe = null; // relireDe : réécrit le dernier résultat, une fois les dés posés
+export const majVerdict = () => { if (relireDe) relireDe(); };
 /* anime : les dés roulent d'abord, le résultat s'écrit quand ils sont posés. */
 export function majDesUI(anime) {
   const z = document.querySelector("#zone-des"); if (!z) return;
@@ -95,12 +100,13 @@ export function majDesUI(anime) {
   const P = { un: ["crit-un", "✨ UN — Critique doré !"], reussite: ["crit-reussite", "⭐ Réussite critique !"],
               echec: ["crit-echec", "💀 Échec critique !"], cent: ["crit-cent", "☠️ CENT — Échec catastrophique !"] };
   const p0 = h.length ? P[h[0].palier] : null;
-  const tour = ++roule; z.innerHTML = h.length ? `<div class="de-tapis"></div><div class="de-lu" aria-live="polite"></div>` : `<div class="de-detail fell">Les dés attendent votre main…</div>`;
+  const tour = ++roule; relireDe = null; z.innerHTML = h.length ? `<div class="de-tapis"></div><div class="de-lu" aria-live="polite"></div>` : `<div class="de-detail fell">Les dés attendent votre main…</div>`;
   if (!h.length) return;
-  const ecrire = () => { if (tour === roule) z.querySelector(".de-lu").innerHTML = `
+  const ecrire = () => { const lu = z.querySelector(".de-lu"), v = verdictDe(h[0]); if (tour !== roule || !lu) return; relireDe = ecrire; lu.innerHTML = `
     <div class="de-resultat ${p0 ? p0[0] : ""}">${h[0].total}</div>
     <div class="de-detail">${h[0].qui ? `<b>${esc(h[0].qui)}</b> · ` : ""}${esc(h[0].txt)} → [${h[0].rolls.join(" · ")}]${h[0].mod ? (h[0].mod > 0 ? " + " + h[0].mod : " − " + (-h[0].mod)) : ""}${p0 ? ` — <b class="${p0[0]}-t">${p0[1]}</b>` : ""}</div>
-    <div class="de-histo">${h.slice(1).map(x => `<span>${x.qui ? esc(x.qui) + " " : ""}${esc(x.txt)}=${x.total}</span>`).join(" ")}</div>`; };
+    ${v ? `<div class="de-verdict ${v.ok ? "jet-oui" : "jet-non"}"><b>${esc(v.texte)}</b><small>${h[0].qui === "MJ" && PJS[v.pj] ? esc(PJS[v.pj]) + " · " : ""}${esc(v.nom)} : il fallait ${+v.score} ou moins</small></div>` : ""}
+    <div class="de-histo">${h.slice(1).map(x => { const w = verdictDe(x); return { ...x, w }; }).map(x => `<span class="${x.w ? (x.w.ok ? "jet-oui" : "jet-non") : ""}">${x.w ? (x.w.ok ? "✓ " : "✕ ") : ""}${x.qui ? esc(x.qui) + " " : ""}${esc(x.txt)}=${x.total}</span>`).join(" ")}</div>`; };
   const pose = roulerDes(z.querySelector(".de-tapis"), { faces: h[0].faces, jets: h[0].rolls, couleur: couleurJet(h[0]), anime });
   if (anime) pose.then(ecrire); else ecrire();
 }
@@ -109,8 +115,8 @@ export function imagesDe(pn) {
   return base.filter((v, i) => base.indexOf(v) === i);
 }
 export function carteSeance(id) {
-  const inconnu = `<div class="carte-seance"><div class="cs-infos"><h4>❔ Personnage inconnu</h4><p class="fell">Les joueurs ne connaissent pas encore cette personne.</p></div></div>`;
-  const pn = pnj(id); if (!pn) return S.mj ? "" : inconnu.replace("Les joueurs ne connaissent", "Vous ne connaissez");
+  const pn = pnj(id), vue = (S.seance.inconnus || {})[id]; if (!pn) return S.mj ? "" : `<div class="carte-seance"><div class="cs-portrait-zone"><div class="cs-portrait">${vue ? `<img src="${esc(vue)}" alt="Portrait d'une personne inconnue">` : `<span class="cs-vide">Visage inconnu</span>`}</div></div>
+    <div class="cs-infos"><h4>❔ Une personne inconnue</h4><p class="fell">Vous ne connaissez pas encore cette personne.</p></div></div>`;
   const vFiche = visib("pnj-" + pn.id, !pn.mjOnly);
   const vDesc = visib("desc-pnj-" + pn.id, true);
   const meta = [["Origine", pn.origine], ["Race", pn.race], ["Statut", pn.statut]].filter(x => x[1]);
@@ -128,11 +134,12 @@ export function carteSeance(id) {
     <div class="cs-infos">
       <h4>${vFiche ? "" : "🔒 "}${esc(pn.nom)}</h4>
       <small class="fell">${esc(pn.titre || "")}</small>
+      ${vFiche || !S.mj ? "" : `<div class="cs-inconnu"><p class="fell">Les joueurs voient « Une personne inconnue ».</p>${cocheMJ("inc-" + pn.id, true, "Son portrait leur est montré")}</div>`}
       ${meta.length ? `<div class="cs-meta">${meta.map(m => `<span><b>${m[0]}</b> ${esc(m[1])}</span>`).join("")}</div>` : ""}
       ${(vDesc || S.mj) ? `<p class="${vDesc ? "" : "pt-cache"}">${esc(pn.description)}</p>` : ""}
       ${dets.length ? `<ul class="tensions">${dets.map(x => `<li class="${visib(x.k, !x.d.mj) ? "" : "pt-cache"}">${esc(x.d.texte)}</li>`).join("")}</ul>` : ""}
       ${(S.seance.formes || {})[pn.id] ? "" : boutonsForme(pn)}
-      <button class="chip" data-fiche="${esc(pn.id)}">Fiche complète →</button>
+      <button class="chip" data-fiche="${esc(pn.id)}">Fiche complète →</button>${S.mj && D.mjPret && PJS[pn.id] ? ` <button class="chip" data-choix-jet="${esc(pn.id)}">🎲 Jet de compétence</button>` : ""}
     </div></div>`;
 }
 /* ── Sur le terrain : ce que les joueurs ont invoqué, vu par toute la table ── */
@@ -188,6 +195,7 @@ export function renderSeance() {
         <label>Nb <input type="number" id="de-nb" min="1" max="20" value="${S.des.nb || 1}"></label>
         <label>Mod <input type="number" id="de-mod" value="${S.des.mod || 0}"></label>
       </div>
+      ${!S.mj && monPJ() ? `<button class="btn jet-fiche" data-choix-jet="${esc(monPJ())}">🎲 Jet de compétence</button>` : ""}
       ${!S.mj && !D.pj ? `<p class="fell">Ouvrez votre lien de joueur pour que la table voie vos jets.</p>` : ""}
       ${S.mj ? "" : `<div id="de-couleur"></div>`}<div id="zone-des"></div>
     </div>
@@ -237,6 +245,7 @@ export function renderSeance() {
     S.seance.pnj = S.seance.pnj.filter(x => x !== b.dataset.ret); majSeance();
   }));
   c.querySelectorAll("[data-fiche]").forEach(b => b.addEventListener("click", () => ouvrirPnj(b.dataset.fiche)));
+  c.querySelectorAll("[data-choix-jet]").forEach(b => b.addEventListener("click", () => choisirJet(b.dataset.choixJet)));
   c.querySelectorAll("[data-img]").forEach(b => b.addEventListener("click", () => {
     const [pid, i] = b.dataset.img.split("|"); const pn2 = pnj(pid);
     S.seance.images[pid] = b.querySelector("img").getAttribute("src"); majSeance();

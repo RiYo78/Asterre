@@ -1,12 +1,12 @@
 /* ASTERRE — joueur.js · Espace Joueur : tête de fiche, inventaire, quêtes, journal, export/import. Le reste de la fiche est dans fiche.js. */
-import { D, PJS, peutEditer, pousserFiche } from "./direct.js?v=40";
-import { montrerPhrase, phrasesBio } from "./dossier.js?v=40";
-import { boutonAjouter, boutonModifier, fenetreDirect } from "./edition.js?v=40";
-import { S } from "./etat.js?v=40";
-import * as F from "./fiche.js?v=40";
-import { pnj } from "./panneaux.js?v=40";
-import { $, esc, toast } from "./utils.js?v=40";
-import { cocheMJ, detailsHTML, visib } from "./visibilite.js?v=40";
+import { D, PJS, peutEditer, pousserFiche } from "./direct.js?v=41";
+import { montrerPhrase, phrasesBio } from "./dossier.js?v=41";
+import { boutonAjouter, boutonModifier, fenetreDirect } from "./edition.js?v=41";
+import { S } from "./etat.js?v=41";
+import * as F from "./fiche.js?v=41";
+import { pnj } from "./panneaux.js?v=41";
+import { $, esc, toast } from "./utils.js?v=41";
+import { cocheMJ, detailsHTML, visib } from "./visibilite.js?v=41";
 
 /* Toujours le même objet pour un personnage : les boutons déjà affichés gardent la bonne fiche. */
 export function ficheJ(pid) {
@@ -138,21 +138,27 @@ export function renderSousJoueur() {
   } else if (o === "journal") {
     const J = S.joueur, prises = PASTILLES.filter(p => f.journal.some(e => e.couleur === p[0])); if (!prises.some(p => p[0] === J.filtre)) J.filtre = "";
     const l = f.journal.map((e, i) => ({ e, i })).filter(x => !J.filtre || x.e.couleur === J.filtre), lecture = !!D.B && !peutEditer(J.perso), saisie = (corps.querySelector("#add-journal") || {}).value || "";
+    if (J.ecritDe !== J.perso) { J.ecrit = null; J.ecritDe = J.perso; }
+    const enCours = corps.querySelector("#ed-journal textarea"), brouillon = enCours && J.ecrit === J.ecritVu ? enCours.value : null; J.ecritVu = J.ecrit;
     corps.innerHTML = `<div class="carte-outil"><h4>📖 Journal de bord</h4>
       ${lecture ? "" : `<div class="add-row"><input id="add-journal" placeholder="Ce qui s'est passé…" value="${esc(saisie)}" style="flex:1"><button class="btn" id="btn-journal">Noter</button></div>
       <div class="pastilles" role="group" aria-label="Couleur de la note">${palettePastilles("data-note-couleur", J.encre)}</div>`}
       ${prises.length ? `<div class="pastilles filtre" role="group" aria-label="Filtrer le journal"><span>Filtrer</span><button type="button" class="chip ${J.filtre ? "" : "chip-active"}" data-filtre="">Tout</button>${prises.map(p => pastille(p[0], `data-filtre="${p[0]}"`, J.filtre === p[0])).join("")}</div>` : ""}
-      <ul class="journal-liste">${l.length ? l.map(({ e, i }) => `<li><div class="note">${lecture ? (e.couleur ? pastille(e.couleur, "disabled") : "") : pastille(e.couleur || "", `data-peindre="${i}" aria-expanded="${J.peint === i}"`)}<div><small>${esc(e.date)}</small> ${esc(e.texte)}</div><button class="sup" data-jsup="${i}" aria-label="Supprimer la note">✕</button></div>${J.peint === i && !lecture ? `<div class="pastilles">${palettePastilles("data-peinture", e.couleur)}</div>` : ""}</li>`).join("") : "<li class='fell'>Journal vierge.</li>"}</ul></div>`;
+      <ul class="journal-liste">${l.length ? l.map(({ e, i }) => `<li><div class="note">${lecture ? (e.couleur ? pastille(e.couleur, "disabled") : "") : pastille(e.couleur || "", `data-peindre="${i}" aria-expanded="${J.peint === i}"`)}${J.ecrit === i && !lecture ? `<form id="ed-journal"><textarea rows="3" aria-label="Modifier la note">${esc(brouillon === null ? e.texte : brouillon)}</textarea><div class="add-row"><button class="btn">Enregistrer</button><button type="button" class="btn" data-jannule>Annuler</button></div></form>`
+        : `<div><small>${esc(e.date)}</small> <span class="note-texte">${esc(e.texte)}</span></div>${lecture ? "" : `<button class="chip" data-jmod="${i}" aria-label="Modifier la note">✎</button>`}`}<button class="sup" data-jsup="${i}" aria-label="Supprimer la note">✕</button></div>${J.peint === i && !lecture ? `<div class="pastilles">${palettePastilles("data-peinture", e.couleur)}</div>` : ""}</li>`).join("") : "<li class='fell'>Journal vierge.</li>"}</ul></div>`;
     const ecouter = (s, g) => corps.querySelectorAll(s).forEach(b => b.addEventListener("click", () => { g(b.dataset); renderSousJoueur(); }));
     const noter = () => { const z = corps.querySelector("#add-journal"), v = z.value.trim(); if (!v) return;
-      const d = (S.pays.calendrier && S.pays.calendrier.actuelle) || new Date().toLocaleDateString("fr-FR"); z.value = ""; J.peint = null; if (J.filtre !== (J.encre || "")) J.filtre = "";
+      const d = (S.pays.calendrier && S.pays.calendrier.actuelle) || new Date().toLocaleDateString("fr-FR"); z.value = ""; J.peint = null; J.ecrit = null; if (J.filtre !== (J.encre || "")) J.filtre = "";
       f.journal.unshift({ date: d, texte: v, ...(J.encre ? { couleur: J.encre } : {}) }); sauveFiches(); renderSousJoueur(); };
     if (!lecture) { corps.querySelector("#btn-journal").addEventListener("click", noter); corps.querySelector("#add-journal").addEventListener("keydown", e => { if (e.key === "Enter") noter(); }); }
     ecouter("[data-note-couleur]", d => { J.encre = d.noteCouleur; });
-    ecouter("[data-filtre]", d => { J.filtre = d.filtre; J.peint = null; });
+    ecouter("[data-filtre]", d => { J.filtre = d.filtre; J.peint = null; J.ecrit = null; });
     ecouter("[data-peindre]", d => { J.peint = J.peint === +d.peindre ? null : +d.peindre; });
     ecouter("[data-peinture]", d => { const e = f.journal[J.peint]; if (d.peinture) e.couleur = d.peinture; else delete e.couleur; J.peint = null; sauveFiches(); });
-    ecouter("[data-jsup]", d => { f.journal.splice(+d.jsup, 1); J.peint = null; sauveFiches(); });
+    ecouter("[data-jsup]", d => { f.journal.splice(+d.jsup, 1); J.peint = null; J.ecrit = null; sauveFiches(); });
+    ecouter("[data-jmod]", d => { J.ecrit = +d.jmod; J.peint = null; }); ecouter("[data-jannule]", () => { J.ecrit = null; });
+    const ed = corps.querySelector("#ed-journal"); if (ed) { const z = ed.querySelector("textarea"); if (brouillon === null) { z.focus(); z.setSelectionRange(z.value.length, z.value.length); }
+      ed.addEventListener("submit", e => { e.preventDefault(); const v = z.value.trim(), n = f.journal[J.ecrit]; if (!v) return toast("Une note vide : utilise ✕ pour la supprimer."); if (n) n.texte = v; J.ecrit = null; sauveFiches(); renderSousJoueur(); toast("Note modifiée."); }); }
   }
   corps.querySelectorAll("[data-det]").forEach(d => { d.open = !!S.joueur.deplies[d.dataset.det]; });
 }
