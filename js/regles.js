@@ -1,32 +1,32 @@
 /* ASTERRE — regles.js · Règles des fiches de personnage : aptitudes, tranches d'âge, scores de jet, entraînement, XP des savoirs. Aucun affichage ici. */
 
-const A = (id, nom, texte, exemple, cat, plus) => ({ id, nom, texte, exemple, cat, ...plus });
+const A = (id, nom, texte, exemple, plus) => ({ id, nom, texte, exemple, ...plus });
 export const RUBRIQUES = [
   { id: "constitution", nom: "Constitution", couleur: "#7e2a2a", apts: [
-    A("vitalite", "Vitalité", "Robustesse et santé : les dégâts qu'on peut encaisser.", "Tenir debout après un coup, résister au froid.", "physique"),
-    A("esprit", "Esprit", "Résister aux capacités psychiques.", "Repousser une voix dans sa tête.", "etude"),
-    A("recuperation", "Récupération", "La vitesse pour guérir et se remettre d'une maladie.", "Se relever après une fièvre.", "physique")] },
+    A("vitalite", "Vitalité", "Robustesse et santé : les dégâts qu'on peut encaisser.", "Tenir debout après un coup, résister au froid."),
+    A("esprit", "Esprit", "Résister aux capacités psychiques.", "Repousser une voix dans sa tête."),
+    A("recuperation", "Récupération", "La vitesse pour guérir et se remettre d'une maladie.", "Se relever après une fièvre.")] },
   { id: "force", nom: "Force", couleur: "#8f6a1c", apts: [
-    A("athletisme", "Athlétisme", "Courir, sauter, escalader.", "Grimper un mur, retenir une porte.", "physique"),
-    A("combat", "Combat", "Se battre au corps à corps, avec ou sans arme.", "Se dégager d'une prise.", "physique"),
-    A("archerie", "Archerie", "Tirer et lancer.", "Lancer une pierre sur une cible.", "physique")] },
+    A("athletisme", "Athlétisme", "Courir, sauter, escalader.", "Grimper un mur, retenir une porte."),
+    A("combat", "Combat", "Se battre au corps à corps, avec ou sans arme.", "Se dégager d'une prise."),
+    A("archerie", "Archerie", "Tirer et lancer.", "Lancer une pierre sur une cible.")] },
   { id: "dexterite", nom: "Dextérité", couleur: "#58929c", apts: [
-    A("agilite", "Agilité", "Rapidité et grâce des mouvements.", "Esquiver, garder l'équilibre.", "physique"),
-    A("furtivite", "Furtivité", "Se déplacer sans être vu, voler.", "Se cacher, prendre une clé.", "physique"),
-    A("finesse", "Finesse", "Les tâches délicates.", "Crocheter une serrure, défaire un nœud.", "physique")] },
+    A("agilite", "Agilité", "Rapidité et grâce des mouvements.", "Esquiver, garder l'équilibre."),
+    A("furtivite", "Furtivité", "Se déplacer sans être vu, voler.", "Se cacher, prendre une clé."),
+    A("finesse", "Finesse", "Les tâches délicates.", "Crocheter une serrure, défaire un nœud.")] },
   { id: "intelligence", nom: "Intelligence", couleur: "#396a75", apts: [
-    A("apprentissage", "Apprentissage", "Apprendre et mémoriser.", "Retenir un plan, une chanson.", "etude"),
-    A("logique", "Logique", "Résoudre une énigme, comprendre un mécanisme.", "Ouvrir une boîte à secret.", "etude"),
-    A("magie", "Magie", "Lancer des sorts, manipuler la magie.", "Garder le contrôle d'un sort.", "magie")] },
+    A("apprentissage", "Apprentissage", "Apprendre et mémoriser.", "Retenir un plan, une chanson."),
+    A("logique", "Logique", "Résoudre une énigme, comprendre un mécanisme.", "Ouvrir une boîte à secret."),
+    A("magie", "Magie", "Lancer des sorts, manipuler la magie.", "Garder le contrôle d'un sort.")] },
   { id: "sagesse", nom: "Sagesse", couleur: "#5f7d49", apts: [
-    A("perception", "Perception", "Remarquer les détails cachés.", "Entendre des pas, voir une trappe.", "etude"),
-    A("survie", "Survie", "Connaître la nature, s'orienter, suivre une piste.", "Retrouver son chemin en forêt.", "etude"),
-    A("meditation", "Méditation", "Rester calme et concentré, récupérer la magie.", "Calmer sa peur.", "magie")] },
+    A("perception", "Perception", "Remarquer les détails cachés.", "Entendre des pas, voir une trappe."),
+    A("survie", "Survie", "Connaître la nature, s'orienter, suivre une piste.", "Retrouver son chemin en forêt."),
+    A("meditation", "Méditation", "Rester calme et concentré, récupérer la magie.", "Calmer sa peur.")] },
   { id: "social", nom: "Social", couleur: "#8a5aa0", apts: [
-    A("persuasion", "Persuasion", "Influencer par le dialogue.", "Convaincre un adulte.", "etude"),
-    A("intimidation", "Intimidation", "Obtenir par la menace ou la force.", "Faire reculer quelqu'un.", "etude"),
-    A("empathie", "Empathie", "Comprendre ce que l'autre ressent.", "Consoler, voir que quelqu'un a peur.", "etude"),
-    A("seduction", "Séduction", "Séduire son interlocuteur.", "", "etude", { ageMin: 18 })] }
+    A("persuasion", "Persuasion", "Influencer par le dialogue.", "Convaincre un adulte."),
+    A("intimidation", "Intimidation", "Obtenir par la menace ou la force.", "Faire reculer quelqu'un."),
+    A("empathie", "Empathie", "Comprendre ce que l'autre ressent.", "Consoler, voir que quelqu'un a peur."),
+    A("seduction", "Séduction", "Séduire son interlocuteur.", "", { ageMin: 18 })] }
 ];
 export const aptitudesDe = (r, age) => r.apts.filter(a => age >= (a.ageMin || 0));
 export const aptitude = id => RUBRIQUES.flatMap(r => r.apts).find(a => a.id === id);
@@ -41,21 +41,6 @@ export const TRANCHES = [
 ];
 export const rangTranche = age => TRANCHES.reduce((r, t, i) => age >= t.de ? i : r, 0);
 export const tranche = age => TRANCHES[rangTranche(age)];
-/* Plafond d'une aptitude travaillée : celui de l'âge avant 18 ans, 100 ensuite. */
-export const plafond = age => age >= 18 ? 100 : tranche(age).max;
-export const coutAptitude = v => v < 40 ? 20 : v < 60 ? 40 : v < 80 ? 80 : 160;
-export const PLUS_PAR_AN = 5;
-/* Fait monter une aptitude avec des heures : rend la valeur gagnée, les heures en réserve et ce qui arrête la montée. */
-export function travailler(valeur, reserve, heures, age, dejaCetteAnnee) {
-  let v = valeur, h = reserve + heures, n = 0, arret = "";
-  while (h >= coutAptitude(v)) {
-    if (v >= plafond(age)) { arret = "age"; break; }
-    if (dejaCetteAnnee + n >= PLUS_PAR_AN) { arret = "an"; break; }
-    h -= coutAptitude(v); v++; n++;
-  }
-  return { gagne: n, reserve: arret ? Math.min(h, coutAptitude(v)) : h, arret };
-}
-
 /* ── Jets : au dé 100, faire égal ou moins que le score. ── */
 export const DIFFICULTES = [["Facile", 20], ["Normale", 0], ["Difficile", -20], ["Très difficile", -40]];
 export const RANGS = ["Aucun", "Novice", "Adepte", "Expert", "Maître"];

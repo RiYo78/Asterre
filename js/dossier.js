@@ -1,9 +1,9 @@
 /* ASTERRE — dossier.js · Le dossier d'un personnage : ce que le MJ décide (compétences ouvertes, savoirs, cœurs).
    La source reste chez le MJ (« prive », ligne pj:<id>). Chaque joueur ne reçoit que son dossier, réduit à ce qui est ouvert. */
-import { D, PJS, ecrirePrive } from "./direct.js?v=34";
-import { S } from "./etat.js?v=34";
-import { rangComp, rangSavoir } from "./regles.js?v=34";
-import { visib } from "./visibilite.js?v=34";
+import { D, PJS, ecrirePrive } from "./direct.js?v=35";
+import { S } from "./etat.js?v=35";
+import { rangComp, rangSavoir } from "./regles.js?v=35";
+import { visib } from "./visibilite.js?v=35";
 
 const clone = o => JSON.parse(JSON.stringify(o));
 const VIDE = { coeurs: null, comp: {}, savoirs: [], ageCorps: null };
@@ -43,6 +43,14 @@ export function competencesDe(pj) {
   if (!S.mj) return d.competences || [];
   return catalogue(pj).map(c => { const e = d.comp[c.id] || {}; return { ...c, vue: !!e.vue, ouverts: e.ouverts || 0, rang: e.rang || 0, niveau: rangComp(c, e.rang || 0) }; });
 }
+/* ── Biographie, phrase par phrase : le MJ cache celles qu'il veut (ligne bio:<id>). Une phrase nouvelle ou corrigée reste cachée tant qu'il ne l'a pas revue. ── */
+export const texteLu = p => (p.joueurs || {}).description !== undefined ? p.joueurs.description : p.description || "";
+export function phrasesBio(p) {
+  const choix = (D.prive.get("bio:" + p.id) || {}).phrases;
+  return (texteLu(p).match(/[^.!?…]+(?:[.!?…]+|$)\s*/g) || []).map(t => { const cle = empreinte(t.trim()); return { t, cle, vu: !choix || choix[cle] === true }; });
+}
+export const bioLue = p => phrasesBio(p).filter(x => x.vu).map(x => x.t).join("").trim();
+export const montrerPhrase = (p, cle, vu) => ecrirePrive("bio:" + p.id, { phrases: Object.fromEntries(phrasesBio(p).map(x => [x.cle, x.cle === cle ? vu : x.vu])) });
 /* Empreinte courte : prévient le bon joueur que son dossier a changé, sans rien en dire. */
 export function empreinte(o) { let h = 5381; for (const c of JSON.stringify(o)) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); }
 export const dossiersAPublier = () => Object.fromEntries(Object.keys(PJS).filter(pj => S.pays.codex.personnages.some(p => p.id === pj)).map(pj => [pj, projDossier(pj)]));

@@ -32,6 +32,7 @@ Tester en local : `python3 -m http.server 8000` à la racine, puis http://localh
 | `js/regles.js` | Règles des fiches (tranches d'âge, scores, heures, XP), sans affichage |
 | `js/dossier.js` | Dossier privé d'un PJ : ce que le MJ ouvre, et ce que son joueur en reçoit |
 | `js/seance.js` | Table de Séance et dés |
+| `js/des3d.js` | Dés animés et choix de leur couleur (le tirage reste dans `seance.js`) |
 | `js/musique.js` | Musique d'ambiance |
 | `js/meca/alchimie.js` | Onglet Mécaniques — Alchimie |
 | `js/ui.js` | Navigation entre onglets, bouton MJ, recherche, branchement des contrôles |

@@ -1,11 +1,12 @@
 /* ASTERRE — joueur.js · Espace Joueur : tête de fiche, inventaire, quêtes, journal, export/import. Le reste de la fiche est dans fiche.js. */
-import { D, PJS, peutEditer, pousserFiche } from "./direct.js?v=34";
-import { boutonAjouter, boutonModifier } from "./edition.js?v=34";
-import { S } from "./etat.js?v=34";
-import * as F from "./fiche.js?v=34";
-import { pnj } from "./panneaux.js?v=34";
-import { $, esc, toast } from "./utils.js?v=34";
-import { cleDetail, cocheMJ, detailsHTML, visib } from "./visibilite.js?v=34";
+import { D, PJS, peutEditer, pousserFiche } from "./direct.js?v=35";
+import { montrerPhrase, phrasesBio } from "./dossier.js?v=35";
+import { boutonAjouter, boutonModifier, fenetreDirect } from "./edition.js?v=35";
+import { S } from "./etat.js?v=35";
+import * as F from "./fiche.js?v=35";
+import { pnj } from "./panneaux.js?v=35";
+import { $, esc, toast } from "./utils.js?v=35";
+import { cocheMJ, detailsHTML, visib } from "./visibilite.js?v=35";
 
 /* Toujours le même objet pour un personnage : les boutons déjà affichés gardent la bonne fiche. */
 export function ficheJ(pid) {
@@ -14,7 +15,13 @@ export function ficheJ(pid) {
   return f;
 }
 export function chargeFiches() { try { S.fichesJoueur = JSON.parse(localStorage.getItem("asterre-fiches") || "{}"); } catch (e) { S.fichesJoueur = {}; } }
-export function sauveFiches() { try { localStorage.setItem("asterre-fiches", JSON.stringify(S.fichesJoueur)); } catch (e) {} pousserFiche(S.joueur.perso); }
+export function sauveFiches(pj = S.joueur.perso) { try { localStorage.setItem("asterre-fiches", JSON.stringify(S.fichesJoueur)); } catch (e) {} pousserFiche(pj); }
+/* Pastilles du journal : chacun leur donne le sens qu'il veut. */
+const PASTILLES = [["rouge", "Rouge", "#a8322d"], ["orange", "Orange", "#d07a25"], ["jaune", "Jaune", "#e0b92e"], ["vert", "Vert", "#4f8a4b"], ["bleu", "Bleu", "#3373a3"], ["violet", "Violet", "#8553a6"]];
+const pastille = (id, attr, choisie) => { const p = PASTILLES.find(x => x[0] === id); return `<button type="button" class="pastille ${p ? "" : "sans"} ${choisie ? "choisie" : ""}" style="--p:${p ? p[2] : "transparent"}" ${attr} aria-pressed="${!!choisie}" title="${p ? p[1] : "Sans couleur"}" aria-label="${p ? p[1] : "Sans couleur"}"></button>`; };
+const palettePastilles = (attr, choisie) => ["", ...PASTILLES.map(p => p[0])].map(id => pastille(id, `${attr}="${id}"`, (choisie || "") === id)).join("");
+/* Le MJ coche les phrases que les joueurs lisent. */
+const bioMJ = pn => `<p class="fell">Coché : les joueurs le lisent.</p>${phrasesBio(pn).map(x => `<label class="bio-phrase ${x.vu ? "" : "pt-cache"}"><input type="checkbox" data-phrase="${x.cle}" ${x.vu ? "checked" : ""}> <span>${esc(x.t)}</span></label>`).join("")}${cocheMJ("desc-pnj-" + pn.id, true, "Biographie visible")}`;
 /* Objets confiés par le MJ : image, description, et les points qu'il choisit de révéler. */
 function objetsHTML(pid) {
   const l = D.objets.filter(o => S.mj && !o.porteur || o.porteur === pid || o.porteur === "groupe");
@@ -83,18 +90,21 @@ export function renderSousJoueur() {
   const corps = $("#j-corps"), f = ficheJ(S.joueur.perso), pn = pnj(S.joueur.perso), o = S.joueur.sousOnglet;
   corps.querySelectorAll("[data-det]").forEach(d => { S.joueur.deplies[d.dataset.det] = d.open; }); // ce qui était déplié le reste
   if (o === "fiche") {
-    const dets = (pn.details || []).map((d, i) => ({ d: typeof d === "string" ? { texte: d } : d, i })).filter(x => S.mj || visib(cleDetail("det-" + pn.id, x.d, x.i), !x.d.mj));
     corps.innerHTML = `${F.htmlCoeurs()}${F.htmlInvocations()}${F.htmlAptitudes()}
       <div class="j-cols">
         <div class="carte-outil"><h4>📖 Biographie</h4>
-          ${visib("desc-pnj-" + pn.id, true) || S.mj ? `<p>${esc(pn.description)}</p>` : "<p class='fell'>—</p>"}
-          ${dets.length ? `<ul class="tensions">${dets.map(x => `<li>${esc(x.d.texte)}</li>`).join("")}</ul>` : ""}</div>
+          ${S.mj ? bioMJ(pn) : `<p>${esc(pn.description) || "—"}</p>`}
+          ${detailsHTML(pn.details, "det-" + pn.id)}</div>
         ${F.htmlPhilies()}
       </div>
       <div class="carte-outil"><h4>💗 États & Conditions</h4>
         <div id="liste-etats">${f.etats.length ? f.etats.map((e, i) => `<span class="etat-chip">${esc(e)} <button data-etat="${i}">✕</button></span>`).join("") : "<span class='fell'>Aucun état actif.</span>"}</div>
         <div class="add-row"><input id="add-etat" placeholder="Ajouter un état (blessure, addiction, malédiction…)"><button class="btn" id="btn-etat">+</button></div></div>`;
     F.brancherPouvoirs(corps); F.brancherAptitudes(corps); F.brancherPhilies(corps);
+    corps.querySelectorAll("[data-phrase]").forEach(b => b.addEventListener("change", async () => {
+      if (!D.mjPret) { b.checked = !b.checked; return void fenetreDirect(); }
+      if (await montrerPhrase(pn, b.dataset.phrase, b.checked)) toast(b.checked ? "🔓 Visible chez les joueurs." : "🔒 Caché aux joueurs."); renderSousJoueur();
+    }));
     corps.querySelectorAll("[data-etat]").forEach(b => b.addEventListener("click", () => { f.etats.splice(+b.dataset.etat, 1); sauveFiches(); renderSousJoueur(); }));
     const ae = corps.querySelector("#add-etat");
     corps.querySelector("#btn-etat").addEventListener("click", () => { if (ae.value.trim()) { f.etats.push(ae.value.trim()); sauveFiches(); renderSousJoueur(); } });
@@ -126,14 +136,23 @@ export function renderSousJoueur() {
   } else if (o === "savoirs") { corps.innerHTML = F.htmlSavoirs(); F.brancherSavoirs(corps);
   } else if (o === "entrainement") { corps.innerHTML = F.htmlEntrainement(); F.brancherEntrainement(corps);
   } else if (o === "journal") {
+    const J = S.joueur, prises = PASTILLES.filter(p => f.journal.some(e => e.couleur === p[0])); if (!prises.some(p => p[0] === J.filtre)) J.filtre = "";
+    const l = f.journal.map((e, i) => ({ e, i })).filter(x => !J.filtre || x.e.couleur === J.filtre), lecture = !!D.B && !peutEditer(J.perso), saisie = (corps.querySelector("#add-journal") || {}).value || "";
     corps.innerHTML = `<div class="carte-outil"><h4>📖 Journal de bord</h4>
-      <div class="add-row"><input id="add-journal" placeholder="Ce qui s'est passé…" style="flex:1"><button class="btn" id="btn-journal">Noter</button></div>
-      <ul class="journal-liste">${f.journal.length ? f.journal.map((e, i) => `<li><small>${esc(e.date)}</small> ${esc(e.texte)} <button class="sup" data-jsup="${i}">✕</button></li>`).join("") : "<li class='fell'>Journal vierge.</li>"}</ul></div>`;
-    corps.querySelector("#btn-journal").addEventListener("click", () => {
-      const v = corps.querySelector("#add-journal").value.trim();
-      if (v) { const d = (S.pays.calendrier && S.pays.calendrier.actuelle) || new Date().toLocaleDateString("fr-FR"); f.journal.unshift({ date: d, texte: v }); sauveFiches(); renderSousJoueur(); }
-    });
-    corps.querySelectorAll("[data-jsup]").forEach(b => b.addEventListener("click", () => { f.journal.splice(+b.dataset.jsup, 1); sauveFiches(); renderSousJoueur(); }));
+      ${lecture ? "" : `<div class="add-row"><input id="add-journal" placeholder="Ce qui s'est passé…" value="${esc(saisie)}" style="flex:1"><button class="btn" id="btn-journal">Noter</button></div>
+      <div class="pastilles" role="group" aria-label="Couleur de la note">${palettePastilles("data-note-couleur", J.encre)}</div>`}
+      ${prises.length ? `<div class="pastilles filtre" role="group" aria-label="Filtrer le journal"><span>Filtrer</span><button type="button" class="chip ${J.filtre ? "" : "chip-active"}" data-filtre="">Tout</button>${prises.map(p => pastille(p[0], `data-filtre="${p[0]}"`, J.filtre === p[0])).join("")}</div>` : ""}
+      <ul class="journal-liste">${l.length ? l.map(({ e, i }) => `<li><div class="note">${lecture ? (e.couleur ? pastille(e.couleur, "disabled") : "") : pastille(e.couleur || "", `data-peindre="${i}" aria-expanded="${J.peint === i}"`)}<div><small>${esc(e.date)}</small> ${esc(e.texte)}</div><button class="sup" data-jsup="${i}" aria-label="Supprimer la note">✕</button></div>${J.peint === i && !lecture ? `<div class="pastilles">${palettePastilles("data-peinture", e.couleur)}</div>` : ""}</li>`).join("") : "<li class='fell'>Journal vierge.</li>"}</ul></div>`;
+    const ecouter = (s, g) => corps.querySelectorAll(s).forEach(b => b.addEventListener("click", () => { g(b.dataset); renderSousJoueur(); }));
+    const noter = () => { const z = corps.querySelector("#add-journal"), v = z.value.trim(); if (!v) return;
+      const d = (S.pays.calendrier && S.pays.calendrier.actuelle) || new Date().toLocaleDateString("fr-FR"); z.value = ""; J.peint = null; if (J.filtre !== (J.encre || "")) J.filtre = "";
+      f.journal.unshift({ date: d, texte: v, ...(J.encre ? { couleur: J.encre } : {}) }); sauveFiches(); renderSousJoueur(); };
+    if (!lecture) { corps.querySelector("#btn-journal").addEventListener("click", noter); corps.querySelector("#add-journal").addEventListener("keydown", e => { if (e.key === "Enter") noter(); }); }
+    ecouter("[data-note-couleur]", d => { J.encre = d.noteCouleur; });
+    ecouter("[data-filtre]", d => { J.filtre = d.filtre; J.peint = null; });
+    ecouter("[data-peindre]", d => { J.peint = J.peint === +d.peindre ? null : +d.peindre; });
+    ecouter("[data-peinture]", d => { const e = f.journal[J.peint]; if (d.peinture) e.couleur = d.peinture; else delete e.couleur; J.peint = null; sauveFiches(); });
+    ecouter("[data-jsup]", d => { f.journal.splice(+d.jsup, 1); J.peint = null; sauveFiches(); });
   }
   corps.querySelectorAll("[data-det]").forEach(d => { d.open = !!S.joueur.deplies[d.dataset.det]; });
 }

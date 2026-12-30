@@ -1,12 +1,14 @@
 /* ASTERRE — seance.js · Table de Séance : scène partageable, cartes personnage, dés. */
-import { D, PJS, lancerEnLigne, peutLancer, sauverScene } from "./direct.js?v=34";
-import { S } from "./etat.js?v=34";
-import { majPistesUI } from "./musique.js?v=34";
-import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=34";
-import { chargerPays } from "./donnees.js?v=34";
-import { montrerVue } from "./ui.js?v=34";
-import { $, esc, imgHTML, toast } from "./utils.js?v=34";
-import { cleDetail, visib } from "./visibilite.js?v=34";
+import { D, PJS, lancerEnLigne, peutLancer, sauverScene } from "./direct.js?v=35";
+import { COULEUR_DEFAUT, brancherCouleurDe, couleurValide, htmlCouleurDe, roulerDes } from "./des3d.js?v=35";
+import { S } from "./etat.js?v=35";
+import { ficheJ, sauveFiches } from "./joueur.js?v=35";
+import { majPistesUI } from "./musique.js?v=35";
+import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=35";
+import { chargerPays } from "./donnees.js?v=35";
+import { montrerVue } from "./ui.js?v=35";
+import { $, esc, imgHTML, toast } from "./utils.js?v=35";
+import { cleDetail, visib } from "./visibilite.js?v=35";
 
 /* ── Table de Séance ── */
 export function chargerSeanceHash() {
@@ -27,6 +29,12 @@ export function lieuDe(id) {
   return null;
 }
 /* ── Dés ── */
+/* Chaque joueur a sa couleur de dé, gardée dans sa fiche : toute la table la voit. Sans lien, elle reste sur l'appareil. */
+export const monPJ = () => D.pj || (D.B ? null : S.joueur.perso);
+export function couleurDe(pj) { let c = pj && (S.fichesJoueur[pj] || {}).couleurDe; if (!pj) try { c = localStorage.getItem("asterre-de"); } catch (e) {} return couleurValide(c); }
+export function changerCouleurDe(c) { const pj = monPJ(); if (pj) { ficheJ(pj).couleurDe = c; sauveFiches(pj); } else try { localStorage.setItem("asterre-de", c); } catch (e) {} }
+const idDe = nom => Object.keys(PJS).find(k => PJS[k] === nom);
+const couleurJet = j => j.qui === "MJ" || (!j.qui && S.mj) ? COULEUR_DEFAUT : couleurDe(j.qui ? idDe(j.qui) : monPJ());
 export function tirage(faces) {
   const u = new Uint32Array(1); crypto.getRandomValues(u);
   return 1 + (u[0] % faces);
@@ -38,7 +46,7 @@ export function lancerDes(n, faces, mod) {
   const total = rolls.reduce((s, x) => s + x, 0) + mod;
   S.des.historique.unshift(unJet(n, faces, mod, rolls, total));
   S.des.historique = S.des.historique.slice(0, 8);
-  majDesUI();
+  majDesUI(true);
 }
 /* Un d100 de la table pour la fiche : le même dé, vu par tous ; rend la valeur tirée. */
 export async function jetD100() {
@@ -51,26 +59,31 @@ export async function jetD100() {
 function unJet(n, faces, mod, rolls, total, qui) {
   const v = rolls[0];
   const palier = faces === 100 && n === 1 ? (v === 1 ? "un" : (v <= 5 ? "reussite" : (v === 100 ? "cent" : (v >= 96 ? "echec" : "")))) : "";
-  return { txt: `${n}d${faces}${mod ? (mod > 0 ? "+" + mod : mod) : ""}`, rolls, mod, total, palier, qui };
+  return { faces, txt: `${n}d${faces}${mod ? (mod > 0 ? "+" + mod : mod) : ""}`, rolls, mod, total, palier, qui };
 }
 /* Jets de la table, tirés par le serveur et partagés par tous. */
 export function appliquerDes(jets, muet) {
   const l = jets.map(d => unJet(d.n, d.faces, d.modif, d.jets, d.total, d.qui === "mj" ? "MJ" : PJS[d.qui] || d.qui));
-  const neuf = jets[0] && jets[0].id !== S.des.dernier; S.des.dernier = jets[0] && jets[0].id;
-  S.des.historique = l.slice(0, 8); majDesUI();
+  const neuf = jets[0] && jets[0].id !== S.des.dernier, premier = S.des.dernier === undefined; S.des.dernier = jets[0] ? jets[0].id : 0;
+  S.des.historique = l.slice(0, 8); if (neuf || !jets.length) majDesUI(!premier);
   if (neuf && !muet && S.vue !== "seance") toast(`🎲 ${l[0].qui} : ${l[0].total}`);
 }
-export function majDesUI() {
+let roule = 0;
+/* anime : les dés roulent d'abord, le résultat s'écrit quand ils sont posés. */
+export function majDesUI(anime) {
   const z = document.querySelector("#zone-des"); if (!z) return;
   const h = S.des.historique;
   const P = { un: ["crit-un", "✨ UN — Critique doré !"], reussite: ["crit-reussite", "⭐ Réussite critique !"],
               echec: ["crit-echec", "💀 Échec critique !"], cent: ["crit-cent", "☠️ CENT — Échec catastrophique !"] };
   const p0 = h.length ? P[h[0].palier] : null;
-  z.innerHTML = h.length ? `
+  const tour = ++roule; z.innerHTML = h.length ? `<div class="de-tapis"></div><div class="de-lu" aria-live="polite"></div>` : `<div class="de-detail fell">Les dés attendent votre main…</div>`;
+  if (!h.length) return;
+  const ecrire = () => { if (tour === roule) z.querySelector(".de-lu").innerHTML = `
     <div class="de-resultat ${p0 ? p0[0] : ""}">${h[0].total}</div>
     <div class="de-detail">${h[0].qui ? `<b>${esc(h[0].qui)}</b> · ` : ""}${esc(h[0].txt)} → [${h[0].rolls.join(" · ")}]${h[0].mod ? (h[0].mod > 0 ? " + " + h[0].mod : " − " + (-h[0].mod)) : ""}${p0 ? ` — <b class="${p0[0]}-t">${p0[1]}</b>` : ""}</div>
-    <div class="de-histo">${h.slice(1).map(x => `<span>${x.qui ? esc(x.qui) + " " : ""}${esc(x.txt)}=${x.total}</span>`).join(" ")}</div>`
-    : `<div class="de-detail fell">Les dés attendent votre main…</div>`;
+    <div class="de-histo">${h.slice(1).map(x => `<span>${x.qui ? esc(x.qui) + " " : ""}${esc(x.txt)}=${x.total}</span>`).join(" ")}</div>`; };
+  const pose = roulerDes(z.querySelector(".de-tapis"), { faces: h[0].faces, jets: h[0].rolls, couleur: couleurJet(h[0]), anime });
+  if (anime) pose.then(ecrire); else ecrire();
 }
 export function imagesDe(pn) {
   const base = [pn.portrait || `images/pnj/${pn.id}.jpg`, ...(pn.galerie || [])];
@@ -124,7 +137,7 @@ export function renderSeance() {
         <label>Mod <input type="number" id="de-mod" value="${S.des.mod || 0}"></label>
       </div>
       ${!S.mj && !D.pj ? `<p class="fell">Ouvrez votre lien de joueur pour que la table voie vos jets.</p>` : ""}
-      <div id="zone-des"></div>
+      ${S.mj ? "" : `<div id="de-couleur"></div>`}<div id="zone-des"></div>
     </div>
     <div class="carte-outil">
       <h4>🎵 Ambiance</h4>
@@ -184,5 +197,7 @@ export function renderSeance() {
     S.des.nb = +c.querySelector("#de-nb").value; S.des.mod = +c.querySelector("#de-mod").value;
     lancerDes(S.des.nb, +b.dataset.de, S.des.mod);
   }));
+  const zc = c.querySelector("#de-couleur"), palette = () => { zc.innerHTML = htmlCouleurDe(couleurDe(monPJ())); brancherCouleurDe(zc, x => { changerCouleurDe(x); palette(); majDesUI(); }); };
+  if (zc) palette();
   majDesUI(); majPistesUI();
 }

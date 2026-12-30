@@ -1,18 +1,19 @@
 /* ASTERRE — panneaux.js · Panneau latéral : fiches de lieu, lieu notable, personnage, famille. */
-import { zoomVers } from "./carte/vue.js?v=34";
-import { boutonAjouter, boutonModifier } from "./edition.js?v=34";
-import { S } from "./etat.js?v=34";
-import { ouvrirGroupe, renderLignees } from "./lignees.js?v=34";
-import { imagesDe } from "./seance.js?v=34";
-import { montrerVue } from "./ui.js?v=34";
-import { $, esc, imgHTML } from "./utils.js?v=34";
-import { blocMJ, cocheMJ, detailsHTML, estRevele, secretsHTML, visib } from "./visibilite.js?v=34";
+import { zoomVers } from "./carte/vue.js?v=35";
+import { boutonAjouter, boutonModifier } from "./edition.js?v=35";
+import { bioLue } from "./dossier.js?v=35";
+import { S } from "./etat.js?v=35";
+import { ouvrirGroupe, renderLignees } from "./lignees.js?v=35";
+import { imagesDe } from "./seance.js?v=35";
+import { montrerVue } from "./ui.js?v=35";
+import { $, esc, imgHTML } from "./utils.js?v=35";
+import { blocMJ, cocheMJ, detailsHTML, estRevele, secretsHTML, visib } from "./visibilite.js?v=35";
 
 /* Réservé au MJ : sa note, et ce que lisent les joueurs quand leur texte diffère. */
 function noteHTML(o) {
   if (!S.mj) return "";
   const j = o.joueurs;
-  return (j ? `<div class="secret revele"><span class="sceau-secret">👁 Ce que lisent les joueurs</span><b class="t">${esc(j.nom || o.nom)}${j.race ? " · " + esc(j.race) : ""}</b><p>${esc(j.description)}</p></div>` : "")
+  return (j ? `<div class="secret revele"><span class="sceau-secret">👁 Ce que lisent les joueurs</span><b class="t">${esc(j.nom || o.nom)}${j.race ? " · " + esc(j.race) : ""}</b><p>${esc(bioLue(o))}</p></div>` : "")
     + (o.noteMJ ? `<div class="secret"><span class="sceau-secret">🔒 Note du MJ</span><p>${esc(o.noteMJ)}</p></div>` : "");
 }
 

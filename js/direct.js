@@ -1,22 +1,22 @@
 /* ASTERRE — direct.js · Le direct : ce que le MJ révèle est publié en ligne et arrive aussitôt chez les joueurs.
    Le site d'un joueur ne reçoit QUE la table « vue » ; tout le reste demeure chiffré (.mj) ou réservé au MJ (« prive »). */
-import { renderCarte, renderLegende } from "./carte/rendu.js?v=34";
-import { polyLength } from "./carte/geometrie.js?v=34";
-import { renderChapitre, majChapitres } from "./codex.js?v=34";
-import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=34";
-import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=34";
-import { S } from "./etat.js?v=34";
-import { renderJoueur } from "./joueur.js?v=34";
-import { renderLignees } from "./lignees.js?v=34";
-import { renderMeca } from "./meca/alchimie.js?v=34";
-import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=34";
-import { appliquerDes, lieuDe, renderSeance } from "./seance.js?v=34";
-import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=34";
-import { $, toast } from "./utils.js?v=34";
-import { renderBibliotheque } from "./bibliotheque.js?v=34";
-import { renderCalendrier } from "./calendrier.js?v=34";
-import { dossiersAPublier, empreinte } from "./dossier.js?v=34";
-import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=34";
+import { renderCarte, renderLegende } from "./carte/rendu.js?v=35";
+import { polyLength } from "./carte/geometrie.js?v=35";
+import { renderChapitre, majChapitres } from "./codex.js?v=35";
+import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=35";
+import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=35";
+import { S } from "./etat.js?v=35";
+import { renderJoueur } from "./joueur.js?v=35";
+import { renderLignees } from "./lignees.js?v=35";
+import { renderMeca } from "./meca/alchimie.js?v=35";
+import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=35";
+import { appliquerDes, lieuDe, renderSeance } from "./seance.js?v=35";
+import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=35";
+import { $, toast } from "./utils.js?v=35";
+import { renderBibliotheque } from "./bibliotheque.js?v=35";
+import { renderCalendrier } from "./calendrier.js?v=35";
+import { bioLue, dossiersAPublier, empreinte } from "./dossier.js?v=35";
+import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=35";
 
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);
 export const PJS = { thomas: "Thomas", rebecca: "Rebecca" };
@@ -106,7 +106,7 @@ function projPnj(p) {
   const j = p.joueurs || {}, ou = (k, d) => j[k] !== undefined ? j[k] : d;
   return {
     id: p.id, nom: ou("nom", p.nom), titre: ou("titre", p.titre), origine: p.origine, race: p.raceVraie && visib("race-vraie-" + p.id, false) ? p.raceVraie : ou("race", p.race), statut: p.statut, naissance: p.naissance, religion: p.religion,
-    portrait: j.image || p.portrait, description: visib("desc-pnj-" + p.id, true) ? ou("description", p.description) : "",
+    portrait: j.image || p.portrait, description: visib("desc-pnj-" + p.id, true) ? bioLue(p) : "",
     details: details(p.details, "det-" + p.id), secrets: secrets(p.secrets),
     galerie: (p.galerie || []).filter((src, i) => visib(`img-${p.id}-${i + 1}`, true)),
     lieux: (p.lieux || []).filter(id => visib("lieu-" + id, true)),
