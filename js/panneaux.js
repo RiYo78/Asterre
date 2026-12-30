@@ -1,13 +1,14 @@
 /* ASTERRE — panneaux.js · Panneau latéral : fiches de lieu, lieu notable, personnage, famille. */
-import { zoomVers } from "./carte/vue.js?v=41";
-import { boutonAjouter, boutonModifier } from "./edition.js?v=41";
-import { bioLue } from "./dossier.js?v=41";
-import { S } from "./etat.js?v=41";
-import { allerGroupe, groupesDe } from "./groupes.js?v=41";
-import { boutonPlateau, boutonsForme, imagesDe } from "./seance.js?v=41";
-import { montrerVue } from "./ui.js?v=41";
-import { $, esc, estPiece, imgHTML } from "./utils.js?v=41";
-import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=41";
+import { zoomVers } from "./carte/vue.js?v=42";
+import { boutonAjouter, boutonModifier } from "./edition.js?v=42";
+import { bioLue } from "./dossier.js?v=42";
+import { S } from "./etat.js?v=42";
+import { allerGroupe, groupesDe } from "./groupes.js?v=42";
+import { deposesHTML } from "./objets.js?v=42";
+import { boutonPlateau, boutonsForme, imagesDe } from "./seance.js?v=42";
+import { montrerVue } from "./ui.js?v=42";
+import { $, esc, estPiece, imgHTML } from "./utils.js?v=42";
+import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=42";
 
 /* Réservé au MJ : sa note, et ce que lisent les joueurs quand leur texte diffère. */
 function noteHTML(o) {
@@ -53,6 +54,7 @@ export function ouvrirLieu(id) {
       l.personnages.map(id2 => { const pn = pnj(id2); return pn ? `<span class="chip" data-pnj="${id2}">${esc(pn.nom)}</span>` : ""; }).join("") + `</div>`;
   }
   if (l.tensions && l.tensions.length) { const th = detailsHTML(l.tensions, "ten-" + l.id); if (th) html += `<h3>⚡ En jeu</h3>` + th; }
+  html += deposesHTML("lieu:" + id, "Déposé ici");
   html += secretsHTML(l.secrets);
   p.innerHTML = html; p.classList.add("ouvert"); p.scrollTop = 0;
   p.querySelector(".fermer").addEventListener("click", fermerPanneau);
@@ -88,6 +90,7 @@ export function ouvrirSousLieu(sid) {
   if (sl.ajout) html += boutonModifier("sl", sid);
   if (sl.pnj && sl.pnj.length) html += `<h3>PNJ présents</h3><div class="chips">` +
     sl.pnj.map(id2 => { const pn = pnj(id2); return pn ? `<span class="chip" data-pnj="${id2}">${esc(pn.nom)}</span>` : ""; }).join("") + `</div>`;
+  html += deposesHTML("sl:" + sid, "Déposé ici");
   html += secretsHTML(sl.secrets);
   p.innerHTML = html; p.classList.add("ouvert"); p.scrollTop = 0; // ouvrable aussi depuis la carte
   p.querySelector(".fermer").addEventListener("click", fermerPanneau);
@@ -128,6 +131,7 @@ export function ouvrirPnj(id, retourVers) {
   const grps = groupesDe(pn.id), fams = (S.pays.codex.lignees || []).filter(f => JSON.stringify(f.racines).includes(`"ref":"${pn.id}"`));
   if (grps.length) html += `<h3>Groupes</h3><div class="chips">` + grps.map(({ g, m, cache }) => `<span class="chip chip-grp" data-grp="${esc(g.id)}">${cache ? "🔒 " : ""}${esc(g.nom)}${m.rang ? ` · <i>${esc(m.rang)}</i>` : ""}</span>`).join("") + `</div>`;
   if (fams.length) html += `<h3>Famille</h3><div class="chips">` + fams.map(f => `<span class="chip" data-arbre="${esc(f.id)}">🌳 ${esc(f.nom)}</span>`).join("") + `</div>`;
+  html += deposesHTML("pnj:" + pn.id, "Objets reçus");
   html += secretsHTML(pn.secrets);
   if (pn.lieux && pn.lieux.length) html += `<h3>Lié aux lieux</h3><div class="chips">` +
     pn.lieux.map(lid => S.lieux[lid] ? `<span class="chip" data-lieu="${lid}">📍 ${esc(S.lieux[lid].nom)}</span>` : "").join("") + `</div>`;

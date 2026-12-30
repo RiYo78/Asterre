@@ -885,3 +885,19 @@ button.coeur { cursor: pointer; } button.coeur:hover b { text-decoration: underl
 .forme-mj { margin: 8px 0; } .forme-mj b { display: block; margin-bottom: 4px; } .ed-forme { margin: 10px 0; } .ed-forme summary { cursor: pointer; font-weight: 700; }
 .apt-bonus { display: block; color: var(--or); font-size: 13px; } .note-texte { white-space: pre-line; } .note form { flex: 1; min-width: 0; } .note textarea { width: 100%; font: inherit; padding: 8px; } .cs-inconnu { border-left: 3px solid var(--sang); padding-left: 8px; margin: 6px 0; }
 .de-verdict { margin: 6px 0; } .de-verdict b { font: 700 22px/1.2 "Cinzel", serif; display: block; } .de-verdict small { font-size: 14px; color: var(--encre-2); } .choix-jets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; } .choix-jets .chip { min-height: 40px; margin: 0; } .jet-fiche { margin: 10px 0; }
+
+/* Photo en grand dans une carte de la Séance */
+[data-grand] .cs-portrait img, [data-grand] .inv-images img { cursor: zoom-in; }
+.carte-seance.en-grand { display: block; padding: 8px; }
+.carte-seance.en-grand .cs-infos, .carte-seance.en-grand .cs-vignettes { display: none; }
+.carte-seance.en-grand .cs-portrait { width: 100%; aspect-ratio: auto; }
+.carte-seance.en-grand .cs-portrait img, .carte-seance.en-grand .inv-images img { width: 100%; height: auto; aspect-ratio: auto; object-fit: contain; cursor: zoom-out; }
+.carte-seance.en-grand .inv-images img { flex: 1; min-width: 0; }
+.lecture [data-chanson] { margin-bottom: 14px; }
+.ent-sous { margin-bottom: 12px; } .ent-sous .j-tab { min-height: 40px; }
+#ent [name=prof] { width: 210px; max-width: 100%; }
+/* Argent, dons */
+.piece-autre .piece-rond { background: radial-gradient(circle at 40% 35%, #8d6a4a, #4d3524); }
+.bourse-total { margin: 12px 0 4px; } .obj-argent { font-size: 15px; }
+.liste-dons { list-style: none; padding: 0; margin: 8px 0 0; } .liste-dons li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--encre-3); } .liste-dons li:last-child { border: 0; } .liste-dons small { display: block; color: var(--encre-2); }
+.depose { padding: 8px 0; } .depose p { margin: 4px 0; } [data-donner] { min-height: 40px; }

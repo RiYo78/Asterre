@@ -1,20 +1,22 @@
 /* ASTERRE — fiche.js · Fiche de personnage : aptitudes, cœurs, invocations, compétences, savoirs, entraînement et leurs jets. Règles : regles.js. */
-import { CARNETS } from "./calendrier.js?v=41";
-import { D, ecrirePrive, peutEditer } from "./direct.js?v=41";
-import { catalogue, changerDossier, competencesDe, dossier } from "./dossier.js?v=41";
-import { COULEUR_DEFAUT, brancherCouleurDe, htmlCouleurDe, roulerDes } from "./des3d.js?v=41";
-import { champ, fenetre, fenetreDirect, jeton, zone } from "./edition.js?v=41";
-import { S } from "./etat.js?v=41";
-import { ficheJ, renderSousJoueur, sauveFiches } from "./joueur.js?v=41";
-import { ouvrirLieu, ouvrirPnj, pnj } from "./panneaux.js?v=41";
-import { DIFFICULTES, GAINS, MAITRISE, RANGS, RUBRIQUES, SCORE_SAVOIR, SEUILS, THEMES, TYPES_COMP, aptitude, aptitudesDe, bonusCoeurs, borner, categorie, rangSavoir, rangTranche, scoreEcart, scoreSavoir, tranche, verdict } from "./regles.js?v=41";
-import { changerCouleurDe, couleurDe, jetD100, monPJ, noterVerdict } from "./seance.js?v=41";
-import { montrerVue } from "./ui.js?v=41";
-import { esc, toast } from "./utils.js?v=41";
+import { CARNETS } from "./calendrier.js?v=42";
+import { D, ecrirePrive, peutEditer } from "./direct.js?v=42";
+import { catalogue, changerDossier, competencesDe, dossier } from "./dossier.js?v=42";
+import { COULEUR_DEFAUT, brancherCouleurDe, htmlCouleurDe, roulerDes } from "./des3d.js?v=42";
+import { champ, fenetre, fenetreDirect, jeton, zone } from "./edition.js?v=42";
+import { S } from "./etat.js?v=42";
+import { ficheJ, renderSousJoueur, sauveFiches } from "./joueur.js?v=42";
+import { ouvrirLieu, ouvrirPnj, pnj } from "./panneaux.js?v=42";
+import { COEURS, DIFFICULTES, GAINS, MAITRISE, RANGS, RUBRIQUES, SCORE_SAVOIR, SEUILS, THEMES, TYPES_COMP, aptitude, aptitudesDe, bonusCoeurs, borner, categorie, rangSavoir, jetHeures, rangTranche, scoreEcart, scoreSavoir, tranche, verdict } from "./regles.js?v=42";
+import { changerCouleurDe, couleurDe, jetD100, monPJ, noterVerdict } from "./seance.js?v=42";
+import { montrerVue } from "./ui.js?v=42";
+import { esc, toast } from "./utils.js?v=42";
+import { visib } from "./visibilite.js?v=42";
 
 const pj = () => S.joueur.perso, fiche = () => ficheJ(pj());
 /* Hors ligne, chacun essaie sur son appareil ; en direct, seulement sa fiche. */
 const modifiable = () => !D.B || peutEditer(pj());
+const nb = n => String(n).replace(".", ",");
 const signe = n => n > 0 ? "+" + n : "" + n;
 const $$ = (z, s, ev, f) => z.querySelectorAll(s).forEach(b => b.addEventListener(ev, e => f(b, e)));
 const enregistrer = () => { sauveFiches(); renderSousJoueur(); };
@@ -65,20 +67,21 @@ function fenetreJet({ titre, note, choix, score, apres, public: nomPublic = () =
 }
 const boutons = (nom, l, def) => `<div class="jet-choix">${l.map(([t, v]) => `<label><input type="radio" name="${nom}" value="${v}" ${v === def ? "checked" : ""}><span>${esc(t)}</span></label>`).join("")}</div>`;
 const difficulte = `<p>Difficulté, annoncée par le MJ</p>${boutons("diff", DIFFICULTES.map(([n, v]) => [v ? `${n} ${signe(v)}` : n, v]), 0)}`;
+const autreBonus = () => champ("plus", "Autre bonus ou malus, si le MJ en donne un", 0, 'type="number" step="1"');
 function jetAptitude(id, compId) {
   const f = fiche(), a = aptitude(id), v0 = valeur(f, id), l = aides(id), cb = coeursPour(id), choisie = compId === undefined ? (l[0] || {}).id : compId;
   fenetreJet({
     titre: a.nom, public: w => { const c = w.elements.comp && l.find(x => x.id === w.elements.comp.selectedOptions[0].dataset.c); return a.nom + (c ? `, ${c.nom}` : ""); }, note: `Aptitude : ${v0}${cb ? `. Cœurs : ${signe(cb)}` : ""}`,
     choix: difficulte + (l.length ? `<label class="champ">Compétence utilisée<select name="comp"><option value="0">Aucune</option>${l.map(c => `<option value="${MAITRISE[c.niveau]}" data-c="${esc(c.id)}" ${c.id === choisie ? "selected" : ""}>${esc(c.nom)}, ${RANGS[c.niveau]} +${MAITRISE[c.niveau]}</option>`).join("")}</select></label>` : "")
-      + champ("plus", "Autre bonus ou malus, si le MJ en donne un", 0, 'type="number" step="1"'),
+      + autreBonus(),
     score: v => borner(v0 + cb + +v.diff + +(v.comp || 0) + (+v.plus || 0))
   });
 }
 function jetCompetence(c) {
   if (c.maitrise && c.apt) return jetAptitude(c.apt, c.id);
-  fenetreJet({ titre: c.nom, note: c.niveau ? `Rang : ${RANGS[c.niveau]}` : "Pas encore de rang", choix: `<p>Rang de l'action tentée</p>${boutons("action", RANGS.slice(1).map((r, i) => [r, i + 1]), Math.max(1, c.niveau))}`, score: v => scoreEcart(c.niveau, +v.action) });
+  fenetreJet({ titre: c.nom, note: c.niveau ? `Rang : ${RANGS[c.niveau]}` : "Pas encore de rang", choix: `<p>Rang de l'action tentée</p>${boutons("action", RANGS.slice(1).map((r, i) => [r, i + 1]), Math.max(1, c.niveau))}${autreBonus()}`, score: v => { const s = scoreEcart(c.niveau, +v.action); return s === null ? null : borner(s + (+v.plus || 0)); } });
 }
-const jetSavoir = (nom, rang) => fenetreJet({ titre: nom, public: () => "Un savoir", note: rang ? `Rang : ${RANGS[rang]}, score ${SCORE_SAVOIR[rang]}` : `Sans ce savoir, le score est de ${SCORE_SAVOIR[0]}.`, choix: difficulte, score: v => scoreSavoir(rang, +v.diff) });
+const jetSavoir = (nom, rang) => fenetreJet({ titre: nom, public: () => "Un savoir", note: rang ? `Rang : ${RANGS[rang]}, score ${SCORE_SAVOIR[rang]}` : `Sans ce savoir, le score est de ${SCORE_SAVOIR[0]}.`, choix: difficulte + autreBonus(), score: v => scoreSavoir(rang, +v.diff, +v.plus || 0) });
 
 /* Depuis la Table de Séance : tous les jets de la fiche, dans une seule fenêtre. */
 export function choisirJet(id) {
@@ -128,7 +131,7 @@ export function brancherAptitudes(z) {
 export function htmlCoeurs() {
   const d = dossier(pj()); if (!d || !d.coeurs) return "";
   const n = d.coeurs.filter(c => c.plein).length;
-  return `<div class="carte-outil coeurs-carte"><h4>Cœurs</h4><p>${n} sur ${d.coeurs.length}${n > 1 ? `, endurance multipliée par ${["", "", "deux", "trois", "quatre", "cinq"][n] || n}` : ""}.${coeursPour("athletisme") ? ` Aux jets d'Athlétisme : ${signe(coeursPour("athletisme"))}.` : ""}</p>
+  return `<div class="carte-outil coeurs-carte"><h4>Cœurs</h4><p>${n} sur ${d.coeurs.length}${n > 1 ? `, endurance multipliée par ${["", "", "deux", "trois", "quatre", "cinq"][n] || n}` : ""}.${coeursPour(COEURS.apts[0]) ? ` Aux jets de ${COEURS.apts.map(x => aptitude(x).nom).join(", ").replace(/, ([^,]*)$/, " et $1")} : ${signe(coeursPour(COEURS.apts[0]))}.` : ""}</p>
     <div class="coeurs">${d.coeurs.map((c, i) => `<${S.mj ? `button data-coeur="${i}"` : "div"} class="coeur ${c.plein ? "" : "vide"}"><img src="images/fiche/coeur.jpg" alt="${c.plein ? "Cœur plein" : "Cœur vide"}">
       <b>${c.plein ? (c.sien ? "Le sien" : esc(c.nom || "Inconnu")) : "Vide"}</b>${c.plein ? `<small>Magie : ${esc(c.magie || "inconnue")}</small>` : ""}</${S.mj ? "button" : "div"}>`).join("")}</div></div>`;
 }
@@ -198,7 +201,7 @@ function paliersHTML(c) {
 function condition(c, p) { const r = RANGS.indexOf(p.nom.split(" ")[0]); return c.autonome ? "" : r === 4 ? " Il faut un défi ou une quête." : r >= 2 || c.prof ? " Il faut un professeur d'au moins ce rang." : ""; }
 function carteCompetence(c) {
   const suiv = c.paliers[c.rang], h = heures(c.id), vu = suiv && (S.mj || !suiv.ferme);
-  const barre = suiv ? (vu && suiv.h ? `<div class="barre"><div class="barre-f" style="width:${Math.min(100, h / suiv.h * 100)}%;background:var(--or)"></div></div><small>${h} h sur ${suiv.h} pour ${esc(suiv.nom)}.${condition(c, suiv)}${h >= suiv.h && !S.mj ? " <b>Le MJ peut valider.</b>" : ""}</small>` : h ? `<small>${h} h d'entraînement.</small>` : "") : "";
+  const barre = suiv ? (vu && suiv.h ? `<div class="barre"><div class="barre-f" style="width:${Math.min(100, h / suiv.h * 100)}%;background:var(--or)"></div></div><small>${nb(h)} h sur ${suiv.h} pour ${esc(suiv.nom)}.${condition(c, suiv)}${h >= suiv.h && !S.mj ? " <b>Le MJ peut valider.</b>" : ""}</small>` : h ? `<small>${nb(h)} h d'entraînement.</small>` : "") : "";
   const mj = S.mj && D.mjPret ? `<div class="add-row mj-actions">
       ${c.ouverts < c.paliers.length ? `<button class="chip" data-comp="${c.id}|derouler">Dérouler ${esc(c.paliers[c.ouverts].nom)}</button>` : ""}${c.ouverts ? `<button class="chip" data-comp="${c.id}|refermer">Refermer ${esc(c.paliers[c.ouverts - 1].nom)}</button>` : ""}
       ${suiv ? `<button class="chip ${suiv.h && h >= suiv.h ? "chip-active" : ""}" data-comp="${c.id}|valider">Valider ${esc(suiv.nom)}</button>` : ""}${c.rang ? `<button class="chip" data-comp="${c.id}|baisser">Retirer un rang</button>` : ""}
@@ -324,43 +327,65 @@ const resteJour = cat => { const h = tranche(age()).h, j = compteJour(); return 
 const dateJeu = d => d ? `${d.j} ${((S.cal.mois || [])[d.m - 1] || [""])[0]} ${d.an}` : "Sans date";
 /* Une séance s'efface le jour même (date de jeu) ; ensuite, seul le MJ peut le faire. */
 const seanceDuJour = s => { const d = jourDeJeu(); return !!d && (s.cle ? s.cle === cleJour(d) : s.cle === undefined && s.date === dateJeu(d)); };
+/* Heures gagnées, après le jet ; les anciennes séances comptent telles quelles. */
+const gagnees = s => s.gain === undefined ? s.h : s.gain;
 const effacable = s => modifiable() && (S.mj || seanceDuJour(s));
 export function htmlEntrainement() {
   const f = fiche(), t = tranche(age()), d = jourDeJeu(), pris = d && f.journee === cleJour(d), mois = d && ((S.cal.mois || [])[d.m - 1] || [""])[0];
-  const comps = competencesDe(pj()).filter(c => (!S.mj || c.vue) && c.rang < c.paliers.length), peut = modifiable() && (S.mj || (d && !pris));
-  return `<div class="carte-outil"><h4>Aujourd'hui</h4>
-      <p>${d ? `${d.j} ${esc(mois)} ${d.an}. ${pris ? "La journée est déjà prise : pas d'entraînement." : `Il reste <b>${Math.max(0, t.h.total - compteJour().total)} h</b> : ${Object.entries(CATS).map(([k, n]) => `${n} ${resteJour(k)} h`).join(", ")}.`}` : S.mj ? "La date du jour n'est pas posée dans le Calendrier. Le joueur ne peut pas encore noter ses heures." : "Le MJ n'a pas encore posé la date du jour. L'entraînement s'ouvrira ensuite."}</p>
-      <p class="fell">${t.nom} : ${t.h.total} h par jour au plus.</p></div>
-    ${peut && !comps.length ? `<div class="carte-outil"><h4>S'entraîner</h4><p class="fell">Aucune compétence à travailler pour l'instant.</p></div>` : ""}
-    ${peut && comps.length ? `<div class="carte-outil"><h4>S'entraîner</h4><form id="ent" class="add-row">
+  const prof = S.joueur.ent === "prof", comps = competencesDe(pj()).filter(c => (!S.mj || c.vue) && c.rang < c.paliers.length && !(prof && c.autonome)), peut = modifiable() && (S.mj || (d && !pris));
+  const titre = prof ? "Recevoir un enseignement" : "S'entraîner", gens = prof ? S.pays.codex.personnages.filter(p => p.id !== pj() && visib("pnj-" + p.id, !p.mjOnly)) : [];
+  return `<nav class="j-sous ent-sous" aria-label="Façon d'apprendre">${[["", "🏋️ S'entraîner seul"], ["prof", "🎓 Enseignement"]].map(([k, n]) => `<button class="j-tab ${prof === !!k ? "actif" : ""}" aria-pressed="${prof === !!k}" data-ent="${k}">${n}</button>`).join("")}</nav>
+    <div class="carte-outil"><h4>Aujourd'hui</h4>
+      <p>${d ? `${d.j} ${esc(mois)} ${d.an}. ${pris ? "La journée est déjà prise : pas d'entraînement." : `Il reste <b>${nb(Math.max(0, t.h.total - compteJour().total))} h</b> : ${Object.entries(CATS).map(([k, n]) => `${n} ${nb(resteJour(k))} h`).join(", ")}.`}` : S.mj ? "La date du jour n'est pas posée dans le Calendrier. Le joueur ne peut pas encore noter ses heures." : "Le MJ n'a pas encore posé la date du jour. L'entraînement s'ouvrira ensuite."}</p>
+      <p class="fell">${t.nom} : ${t.h.total} h par jour au plus, seul et avec un professeur réunis.</p></div>
+    ${peut && !comps.length ? `<div class="carte-outil"><h4>${titre}</h4><p class="fell">${prof ? "Aucune compétence à apprendre avec un professeur pour l'instant." : "Aucune compétence à travailler pour l'instant."}</p></div>` : ""}
+    ${peut && comps.length ? `<div class="carte-outil"><h4>${titre}</h4><form id="ent" class="add-row">
+      ${prof ? `<label>Professeur <input name="prof" list="ent-profs" required maxlength="60" autocomplete="off" placeholder="Qui enseigne ?"></label><datalist id="ent-profs">${gens.map(p => `<option value="${esc(p.nom)}">`).join("")}</datalist>` : ""}
       <select name="cible" aria-label="Quelle compétence travailler">${comps.map(c => `<option value="${esc(c.id)}">${esc(c.nom)}</option>`).join("")}</select>
       <label>Heures ${S.mj ? "par jour " : ""}<input type="number" name="h" min="0.5" step="0.5" value="1" inputmode="decimal"></label>
-      ${S.mj ? `<label>Jours <input type="number" name="jours" min="1" step="1" value="1"></label>` : ""}<button class="btn">${S.mj ? "Compter" : "Noter"}</button></form>
-      <p class="fell">${S.mj ? "Plusieurs jours : pratique quand le temps passe en jeu. La limite de chaque jour est respectée." : "L'exercice doit correspondre à la compétence travaillée."}</p></div>` : ""}
-    <div class="carte-outil"><h4>Dernières séances</h4>${(f.seances || []).length ? `<ul class="journal-liste">${f.seances.map((s, i) => `<li><div class="note"><div><small>${esc(s.date)}</small> ${esc(s.nom)} : ${s.h} h</div>${effacable(s) ? `<button class="sup" data-seance="${i}" aria-label="Supprimer la séance : ${esc(s.nom)}, ${s.h} h">✕</button>` : ""}</div></li>`).join("")}</ul>${S.mj ? "" : `<p class="fell">Une erreur ? Supprime la séance avec ✕, puis note-la de nouveau. C'est possible seulement le jour même.</p>`}` : `<p class="fell">Aucune séance notée.</p>`}</div>`;
+      ${S.mj ? `<label>Jours <input type="number" name="jours" min="1" step="1" value="1"></label><label class="coche-mj"><input type="checkbox" name="jet" checked> Avec le jet</label>` : ""}<button class="btn">🎲 Valider les heures</button></form>
+      <p class="fell">Le d100 décide : de 1 à 10, les heures comptent double ; de 11 à 90, normalement ; de 91 à 100, pour moitié.</p>
+      <p class="fell">${S.mj ? `Plusieurs jours : un seul jet pour tout. La limite de chaque jour est respectée. Décoche le jet pour compter les heures telles quelles.${prof ? " Le joueur lit le nom du professeur." : ""}` : prof ? "À partir du rang Adepte, le professeur doit avoir au moins le rang visé." : "L'exercice doit correspondre à la compétence travaillée."}</p></div>` : ""}
+    <div class="carte-outil"><h4>Dernières séances</h4>${(f.seances || []).length ? `<ul class="journal-liste">${f.seances.map((s, i) => `<li><div class="note"><div><small>${esc(s.date)}</small> ${esc(s.nom)}${s.prof ? `, avec ${esc(s.prof)}` : ""} : ${nb(s.h)} h${s.de ? ` <small>🎲 ${+s.de}, comptent pour ${nb(gagnees(s))} h</small>` : ""}</div>${effacable(s) ? `<button class="sup" data-seance="${i}" aria-label="Supprimer la séance : ${esc(s.nom)}, ${nb(s.h)} h">✕</button>` : ""}</div></li>`).join("")}</ul>${S.mj ? "" : `<p class="fell">Une erreur ? Supprime la séance avec ✕, puis note-la de nouveau : le jet déjà fait est gardé. C'est possible seulement le jour même.</p>`}` : `<p class="fell">Aucune séance notée.</p>`}</div>`;
 }
 export function brancherEntrainement(z) {
+  $$(z, "[data-ent]", "click", b => { S.joueur.ent = b.dataset.ent; renderSousJoueur(); });
   $$(z, "[data-seance]", "click", b => {
     const f = fiche(), i = +b.dataset.seance, s = (f.seances || [])[i]; if (!s) return;
     if (!effacable(s)) { renderSousJoueur(); return toast("La journée est passée : seul le MJ peut la supprimer."); }
     const c = competencesDe(pj()).find(x => s.comp ? x.id === s.comp : x.nom === s.nom), id = s.comp || (c && c.id);
-    if (!S.mj && (!id || heures(id) < s.h)) return toast("Ces heures ont déjà servi à passer un rang.");
-    if (!confirm(`Supprimer la séance « ${s.nom} : ${s.h} h » ?`)) return;
-    if (id) f.compH = { ...f.compH, [id]: Math.max(0, heures(id) - s.h) };
+    if (!S.mj && (!id || heures(id) < gagnees(s))) return toast("Ces heures ont déjà servi à passer un rang.");
+    if (!confirm(`Supprimer la séance « ${s.nom} : ${nb(s.h)} h » ?`)) return;
+    if (id) f.compH = { ...f.compH, [id]: Math.max(0, heures(id) - gagnees(s)) };
+    /* Le dé d'une séance supprimée sert à la suivante du même jour : on corrige une erreur, on ne relance pas sa chance. */
+    if (s.de && !S.mj && seanceDuJour(s)) { const g = f.jetGarde || {}, k = cleJour(jourDeJeu()); f.jetGarde = { cle: k, des: [...(g.cle === k ? g.des : []), s.de] }; }
     if (id && seanceDuJour(s)) { const j = compteJour(), cat = s.cat || categorie(c); f.jour = { ...j, total: Math.max(0, j.total - s.h), [cat]: Math.max(0, j[cat] - s.h) }; }
     f.seances = f.seances.filter((x, n) => n !== i); enregistrer(); toast("Séance supprimée, ses heures sont rendues.");
   });
-  $$(z, "#ent", "submit", (b, e) => {
-    e.preventDefault(); const f = fiche(), v = new FormData(b), id = v.get("cible"), h = +v.get("h"), jours = S.mj ? Math.max(1, Math.trunc(+v.get("jours")) || 1) : 1, t = tranche(age()), d = jourDeJeu();
-    if (!id || !(h > 0)) return;
-    const c = competencesDe(pj()).find(x => x.id === id), cat = categorie(c);
+  $$(z, "#ent", "submit", async (b, e) => {
+    e.preventDefault(); if (b.dataset.occupe) return;
+    const qui = pj(), v = new FormData(b), id = v.get("cible"), h = +v.get("h"), jours = S.mj ? Math.max(1, Math.trunc(+v.get("jours")) || 1) : 1, prof = (v.get("prof") || "").trim(), avecJet = !S.mj || v.has("jet"), t = tranche(age()), d = jourDeJeu();
+    if (!id || !(h > 0)) return; if (v.has("prof") && !prof) return toast("Qui enseigne ?");
+    const c = competencesDe(qui).find(x => x.id === id), cat = categorie(c);
     const unJour = jours === 1 && d, max = unJour ? resteJour(cat) : Math.min(t.h.total, t.h[cat]);
-    if (unJour && f.journee === cleJour(d)) return toast("La journée est déjà prise.");
-    if (h > max) return toast(max ? `Trop d'heures : ${max} h au plus aujourd'hui en ${CATS[cat]}.` : `Plus d'heures aujourd'hui en ${CATS[cat]}.`);
-    const total = h * jours; f.compH = { ...f.compH, [id]: heures(id) + total };
-    if (unJour) { const j = compteJour(); f.jour = { ...j, total: j.total + h, [cat]: j[cat] + h }; }
-    f.seances = [{ date: dateJeu(d), nom: c.nom, h: total, comp: id, cat, cle: unJour ? cleJour(d) : null }, ...(f.seances || [])].slice(0, 12);
-    enregistrer();
-    toast("Séance notée.");
+    if (unJour && fiche().journee === cleJour(d)) return toast("La journée est déjà prise.");
+    if (h > max) return toast(max ? `Trop d'heures : ${nb(max)} h au plus aujourd'hui en ${CATS[cat]}.` : `Plus d'heures aujourd'hui en ${CATS[cat]}.`);
+    const total = h * jours, k = cleJour(d); let de = null, garde = false;
+    if (avecJet) {
+      const g = ficheJ(qui).jetGarde; garde = !S.mj && !!g && g.cle === k && g.des.length > 0;
+      if (garde) de = g.des[0]; else { b.dataset.occupe = "1"; b.querySelector(".btn").disabled = true; de = await jetD100(); delete b.dataset.occupe; b.querySelector(".btn").disabled = false; if (de === null) return; }
+    }
+    /* La fiche est relue après le jet : elle a pu changer entre-temps. Les heures sont notées avant l'animation. */
+    const f = ficheJ(qui), r = de ? jetHeures(de) : { fois: 1 }, gain = total * r.fois;
+    f.compH = { ...f.compH, [id]: ((f.compH || {})[id] || 0) + gain };
+    if (unJour) { const j = f.jour && f.jour.cle === k ? f.jour : { cle: k, total: 0, etude: 0, physique: 0, magie: 0 }; f.jour = { ...j, total: j.total + h, [cat]: j[cat] + h }; }
+    if (garde) f.jetGarde = { ...f.jetGarde, des: f.jetGarde.des.slice(1) };
+    f.seances = [{ date: dateJeu(d), nom: c.nom, h: total, gain, comp: id, cat, cle: unJour ? k : null, ...(de ? { de } : {}), ...(prof ? { prof } : {}) }, ...(f.seances || [])].slice(0, 12);
+    if (de && !garde) noterVerdict(qui, { nom: `Entraînement, ${c.nom}`, ok: null, texte: r.texte });
+    sauveFiches(qui); renderSousJoueur();
+    if (!de) return toast("Séance notée.");
+    const w = fenetre(`<form class="jet"><h2>${esc(c.nom)}</h2><p class="fell">${prof ? `Avec ${esc(prof)}. ` : ""}${nb(total)} h de travail.${garde ? " Le jet déjà fait aujourd'hui est gardé." : ""}</p><div class="jet-des"></div><div class="jet-resultat" aria-live="assertive"></div><div class="add-row"><button type="button" class="btn" data-fermer>Fermer</button></div></form>`), res = w.querySelector(".jet-resultat");
+    await roulerDes(w.querySelector(".jet-des"), { faces: 100, jets: [de], couleur: S.mj ? COULEUR_DEFAUT : couleurDe(monPJ()), anime: !garde });
+    res.innerHTML = `<b>${de}</b><span>${r.texte}. <strong>${nb(gain)} h</strong> en plus.</span>`;
   });
 }

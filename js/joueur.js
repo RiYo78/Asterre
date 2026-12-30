@@ -1,12 +1,14 @@
 /* ASTERRE — joueur.js · Espace Joueur : tête de fiche, inventaire, quêtes, journal, export/import. Le reste de la fiche est dans fiche.js. */
-import { D, PJS, peutEditer, pousserFiche } from "./direct.js?v=41";
-import { montrerPhrase, phrasesBio } from "./dossier.js?v=41";
-import { boutonAjouter, boutonModifier, fenetreDirect } from "./edition.js?v=41";
-import { S } from "./etat.js?v=41";
-import * as F from "./fiche.js?v=41";
-import { pnj } from "./panneaux.js?v=41";
-import { $, esc, toast } from "./utils.js?v=41";
-import { cocheMJ, detailsHTML, visib } from "./visibilite.js?v=41";
+import { D, PJS, peutEditer, pousserFiche } from "./direct.js?v=42";
+import { montrerPhrase, phrasesBio } from "./dossier.js?v=42";
+import { boutonAjouter, fenetreDirect } from "./edition.js?v=42";
+import { S } from "./etat.js?v=42";
+import * as F from "./fiche.js?v=42";
+import { euros, nbPieces, objetsHTML, valeurDe } from "./objets.js?v=42";
+import { pnj } from "./panneaux.js?v=42";
+import { MAX_BOURSE } from "./regles.js?v=42";
+import { $, esc, toast } from "./utils.js?v=42";
+import { cocheMJ, detailsHTML, visib } from "./visibilite.js?v=42";
 
 /* Toujours le même objet pour un personnage : les boutons déjà affichés gardent la bonne fiche. */
 export function ficheJ(pid) {
@@ -22,19 +24,6 @@ const pastille = (id, attr, choisie) => { const p = PASTILLES.find(x => x[0] ===
 const palettePastilles = (attr, choisie) => ["", ...PASTILLES.map(p => p[0])].map(id => pastille(id, `${attr}="${id}"`, (choisie || "") === id)).join("");
 /* Le MJ coche les phrases que les joueurs lisent. */
 const bioMJ = pn => `<p class="fell">Coché : les joueurs le lisent.</p>${phrasesBio(pn).map(x => `<label class="bio-phrase ${x.vu ? "" : "pt-cache"}"><input type="checkbox" data-phrase="${x.cle}" ${x.vu ? "checked" : ""}> <span>${esc(x.t)}</span></label>`).join("")}${cocheMJ("desc-pnj-" + pn.id, true, "Biographie visible")}`;
-/* Objets confiés par le MJ : image, description, et les points qu'il choisit de révéler. */
-function objetsHTML(pid) {
-  const l = D.objets.filter(o => S.mj && !o.porteur || o.porteur === pid || o.porteur === "groupe");
-  return `<div class="carte-outil"><h4>🗝 Objets trouvés</h4>${boutonAjouter("objet", "Ajouter un objet", { porteur: pid })}
-    ${l.length ? `<div class="grille-objets">${l.map(o => { const v = visib("obj-" + o.id, false); return `
-      <article class="carte-objet ${v ? "" : "bete-mj"}">
-        ${o.image ? `<img src="${esc(o.image)}" alt="${esc(o.nom)}" loading="lazy">` : ""}
-        <div><b>${v ? "" : "🔒 "}${esc(o.nom)}${o.quantite > 1 ? ` × ${esc(o.quantite)}` : ""}</b>
-        <small class="fell">${esc(o.titre || "")}${o.porteur === "groupe" ? " · au groupe" : ""}${!o.porteur ? " · à donner" : ""}</small>
-        <p>${esc(o.description)}</p>${detailsHTML(o.infos, "oi-" + o.id)}
-        ${S.mj && o.noteMJ ? `<p class="pt-cache">🔒 ${esc(o.noteMJ)}</p>` : ""}${cocheMJ("obj-" + o.id, false)}${boutonModifier("objet", o.id)}</div>
-      </article>`; }).join("")}</div>` : `<p class="fell">Rien pour l'instant.</p>`}</div>`;
-}
 /* ═══════════════ PARTIE JOUEUR ═══════════════ */
 export function renderJoueur() {
   const c = $("#joueur-contenu"), J = S.joueur;
@@ -109,18 +98,26 @@ export function renderSousJoueur() {
     const ae = corps.querySelector("#add-etat");
     corps.querySelector("#btn-etat").addEventListener("click", () => { if (ae.value.trim()) { f.etats.push(ae.value.trim()); sauveFiches(); renderSousJoueur(); } });
   } else if (o === "inventaire") {
+    const place = () => (f.bourse.nb || 1) * MAX_BOURSE;
+    const poser = (k, n) => { const v = Math.max(0, Math.trunc(n) || 0), libre = place() - nbPieces(f.bourse) + f.bourse[k];
+      if (v > f.bourse[k] && v > libre) toast(`Bourse pleine : ${place()} pièces au plus.`); else { f.bourse[k] = v; sauveFiches(); } renderSousJoueur(); };
     corps.innerHTML = `
       <div class="carte-outil"><h4>💰 Bourse</h4>
         <div class="bourse">${[["or", "🟡 Or"], ["argent", "⚪ Argent"], ["bronze", "🟤 Bronze"]].map(([k, l]) =>
           `<div class="piece"><span>${l}</span><div><button class="mini-pm" data-piece="${k}" data-d="-1">−</button><b>${f.bourse[k]}</b><button class="mini-pm" data-piece="${k}" data-d="1">+</button></div>
-           <input type="number" class="piece-set" data-piece="${k}" value="${f.bourse[k]}"></div>`).join("")}</div></div>
-      ${objetsHTML(S.joueur.perso)}
+           <input type="number" class="piece-set" data-piece="${k}" value="${f.bourse[k]}"></div>`).join("")}
+          <div class="piece"><span>👛 Bourses</span><div><button class="mini-pm" data-bourses="-1" aria-label="Une bourse de moins">−</button><b>${f.bourse.nb || 1}</b><button class="mini-pm" data-bourses="1" aria-label="Une bourse de plus">+</button></div></div></div>
+        <p class="bourse-total"><b>${nbPieces(f.bourse)}</b> pièces sur ${place()}. Valeur : <b>${euros(valeurDe(f.bourse))}</b>.</p>
+        <p class="fell">1 or = ${euros(1000)}, 1 argent = 10 €, 1 bronze = 1 €. Une bourse tient ${MAX_BOURSE} pièces au plus.</p></div>
+      ${objetsHTML(S.joueur.perso, boutonAjouter("objet", "Ajouter un objet", { porteur: S.joueur.perso }))}
       <div class="carte-outil"><h4>🎒 Affaires</h4>
         <table class="inv-table"><tbody>${f.inventaire.length ? f.inventaire.map((it, i) =>
           `<tr><td>${esc(it.nom)}</td><td class="qte"><button class="mini-pm" data-inv="${i}" data-d="-1">−</button>${it.qte}<button class="mini-pm" data-inv="${i}" data-d="1">+</button></td><td><button class="sup" data-suppr="${i}">✕</button></td></tr>`).join("") : "<tr><td class='fell'>Sac vide.</td></tr>"}</tbody></table>
         <div class="add-row"><input id="add-obj" placeholder="Nom de l'objet"><input type="number" id="add-qte" value="1" min="1" style="width:60px"><button class="btn" id="btn-obj">Ajouter</button></div></div>`;
-    corps.querySelectorAll("[data-piece][data-d]").forEach(b => b.addEventListener("click", () => { f.bourse[b.dataset.piece] = Math.max(0, f.bourse[b.dataset.piece] + (+b.dataset.d)); sauveFiches(); renderSousJoueur(); }));
-    corps.querySelectorAll(".piece-set").forEach(inp => inp.addEventListener("change", () => { f.bourse[inp.dataset.piece] = Math.max(0, +inp.value || 0); sauveFiches(); renderSousJoueur(); }));
+    corps.querySelectorAll("[data-piece][data-d]").forEach(b => b.addEventListener("click", () => { poser(b.dataset.piece, f.bourse[b.dataset.piece] + +b.dataset.d); }));
+    corps.querySelectorAll("[data-bourses]").forEach(b => b.addEventListener("click", () => { const n = Math.max(1, (f.bourse.nb || 1) + +b.dataset.bourses);
+      if (n * MAX_BOURSE < nbPieces(f.bourse)) return toast("Il y a trop de pièces pour enlever une bourse."); f.bourse.nb = n; sauveFiches(); renderSousJoueur(); }));
+    corps.querySelectorAll(".piece-set").forEach(inp => inp.addEventListener("change", () => { poser(inp.dataset.piece, +inp.value); }));
     corps.querySelectorAll("[data-inv]").forEach(b => b.addEventListener("click", () => { const it = f.inventaire[+b.dataset.inv]; it.qte = Math.max(1, it.qte + (+b.dataset.d)); sauveFiches(); renderSousJoueur(); }));
     corps.querySelectorAll("[data-suppr]").forEach(b => b.addEventListener("click", () => { f.inventaire.splice(+b.dataset.suppr, 1); sauveFiches(); renderSousJoueur(); }));
     corps.querySelector("#btn-obj").addEventListener("click", () => { const n = corps.querySelector("#add-obj").value.trim(); if (n) { f.inventaire.push({ nom: n, qte: Math.max(1, +corps.querySelector("#add-qte").value || 1) }); sauveFiches(); renderSousJoueur(); } });

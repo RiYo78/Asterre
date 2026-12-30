@@ -1,17 +1,20 @@
 /* ASTERRE — bibliotheque.js · Onglet Bibliothèque : les livres trouvés en jeu, ouverts un par un par le MJ, et leur page de lecture. */
-import { S } from "./etat.js?v=41";
-import { $, esc } from "./utils.js?v=41";
-import { blocMJ, cocheMJ, visib } from "./visibilite.js?v=41";
+import { S } from "./etat.js?v=42";
+import { $, esc } from "./utils.js?v=42";
+import { arreterIci, ecouterIci, joueIci } from "./musique.js?v=42";
+import { blocMJ, cocheMJ, visib } from "./visibilite.js?v=42";
 
 const livres = () => S.pays.codex.livres || [];
 let ouvert = null; // id du livre en cours de lecture
 
 export function renderBibliotheque() {
   const c = $("#bibliotheque-contenu"), l = livres().find(x => x.id === ouvert);
+  if (!l || !(l.parties || []).some(p => p.piste)) arreterIci();
   if (!l) ouvert = null; // livre refermé par le MJ pendant la lecture
   c.innerHTML = l ? lecture(l) : etagere();
   const aller = id => { ouvert = id; renderBibliotheque(); c.scrollTop = 0; };
   c.querySelectorAll("[data-livre]").forEach(b => b.addEventListener("click", () => aller(b.dataset.livre)));
+  c.querySelectorAll("[data-chanson]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); ecouterIci(b.dataset.chanson); }));
   c.querySelectorAll("[data-etagere]").forEach(b => b.addEventListener("click", () => aller(null)));
 }
 function etagere() {
@@ -24,7 +27,7 @@ function lecture(l) {
   return `${retour}
     ${S.mj ? `<div class="livre-mj">${l.noteMJ ? `<p><b>Note MJ :</b> ${esc(l.noteMJ)}</p>` : ""}${cocheMJ("livre-" + l.id, false, "Livre trouvé par les joueurs")}</div>` : ""}
     <article class="lecture culte-${esc(l.theme)}"><h2>${esc(l.nom)}</h2><p class="lecture-sous">${esc(l.sousTitre)}</p>
-    ${l.parties.map(p => `<section><h3>${esc(p.titre)}</h3>${(p.texte || []).map(t => `<p>${esc(t)}</p>`).join("")}
+    ${l.parties.map(p => `<section><h3>${esc(p.titre)}</h3>${p.piste ? `<button class="btn" data-chanson="${esc(p.piste)}">${joueIci(p.piste) ? "⏹ Arrêter la chanson" : "🎵 Écouter la chanson"}</button>` : ""}${(p.texte || []).map(t => `<p>${esc(t)}</p>`).join("")}
       ${(p.vers || []).map(s => `<p class="lecture-vers">${s.map(esc).join("<br>")}</p>`).join("")}
       ${p.loi ? `<blockquote><b>${esc(p.loi)}</b><em>${esc(p.devise)}</em></blockquote>` : ""}</section>`).join("")}</article>${retour}`;
 }

@@ -1,9 +1,11 @@
 /* ASTERRE — edition.js · Fenêtres du MJ : direct (connexion, liens, ouvertures), textes joueurs, personnages, lieux et objets ajoutés. */
-import { D, PJS, ecrirePrive, ouvrirMJ, composer, publierBientot, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=41";
-import { S } from "./etat.js?v=41";
-import { fermerPanneau, NOMS_TYPES, pnj } from "./panneaux.js?v=41";
-import { $, esc, toast } from "./utils.js?v=41";
-import { cocheMJ, visib } from "./visibilite.js?v=41";
+import { D, PJS, ecrirePrive, ouvrirMJ, composer, publierBientot, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=42";
+import { S } from "./etat.js?v=42";
+import { instantApres, nbPieces, nomPorteur, stock } from "./objets.js?v=42";
+import { MAX_BOURSE, PIECES } from "./regles.js?v=42";
+import { fermerPanneau, NOMS_TYPES, pnj } from "./panneaux.js?v=42";
+import { $, esc, toast } from "./utils.js?v=42";
+import { cocheMJ, visib } from "./visibilite.js?v=42";
 
 let dlg = null;
 export function fenetre(html) {
@@ -86,7 +88,8 @@ export function editer(genre, cle, defauts = {}) {
     ${genre === "fiche" ? champ("race", "Race (vide : rien d'affiché)", d.race) + (canon ? "" : champ("origine", "Origine", d.origine)) : ""}
     ${genre === "sl" ? `<label class="champ">Type<select name="type">${Object.entries(NOMS_TYPES).map(([k, n]) => `<option value="${k}" ${(d.type || "lieu-dit") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>` : ""}
     ${genre === "sl" && accueil.length ? `<label class="champ">Où se trouve-t-il ?<select name="dans"><option value="">Directement dans ${esc((S.lieux[d.parent] || {}).nom || "la ville")} (visible sur la carte)</option>${accueil.map(x => `<option value="${esc(x.id)}" ${d.dans === x.id ? "selected" : ""}>Une pièce de : ${esc(x.nom)}</option>`).join("")}</select></label>` : ""}
-    ${genre === "objet" ? `<label class="champ">Qui le porte ?<select name="porteur">${[...Object.entries(PJS), ["groupe", "Le groupe"], ["", "Personne"]].map(([k, n]) => `<option value="${k}" ${(d.porteur || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>${champ("quantite", "Quantité", d.quantite || 1, 'type="number" min="1"')}` : ""}
+    ${genre === "objet" ? `<label class="champ">Qui le porte ?<select name="porteur">${neuf ? "" : `<option value="=" selected>Ne pas changer : ${esc(Object.entries(stock({ ...d, id: cle })).map(([k, n]) => nomPorteur(k) + (n > 1 ? ` × ${n}` : "")).join(", "))}</option>`}${[...Object.entries(PJS), ["groupe", "Le groupe"], ["", "Personne"]].map(([k, n]) => `<option value="${k}" ${neuf && (d.porteur || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>${champ("quantite", "Quantité", d.quantite || 1, 'type="number" min="1"')}
+      <details class="ed-forme" ${nbPieces(d.pieces) ? "open" : ""}><summary>C'est une bourse</summary><p class="fell">Pièces dans chaque bourse, ${MAX_BOURSE} au plus en tout.</p>${PIECES.map(([k, n, v]) => champ("p-" + k, `Pièces ${n} (${v} €)`, (d.pieces || {})[k] || 0, `type="number" min="0" max="${MAX_BOURSE}" step="1"`)).join("")}</details>` : ""}
     ${zone("description", "Description lue par les joueurs", d.description)}
     ${image ? `<img class="ed-image" src="${esc(image)}" alt="" onerror="this.remove()">` : ""}
     <label class="champ">Image<input type="file" name="fichier" accept="image/*"></label>
@@ -106,6 +109,12 @@ export function editer(genre, cle, defauts = {}) {
     e.preventDefault(); const v = new FormData(e.target), b = f.querySelector("#ed-ok"); b.disabled = true; b.textContent = "Enregistrement…";
     try {
       const doc = { ...d };
+      if (genre === "objet") {
+        const pieces = Object.fromEntries(PIECES.map(([k]) => [k, Math.max(0, Math.trunc(+v.get("p-" + k)) || 0)]).filter(x => x[1]));
+        if (nbPieces(pieces) > MAX_BOURSE) throw new Error(`une bourse tient ${MAX_BOURSE} pièces au plus`);
+        if (nbPieces(pieces)) doc.pieces = pieces; else delete doc.pieces;
+        if (v.get("porteur") === "=") v.delete("porteur"); else if (!neuf) { doc.depuis = instantApres({ ...d, id: cle }); delete doc.dons; } // le MJ redonne tout : les dons d'avant ne comptent plus
+      }
       for (const k of ["nom", "titre", "race", "origine", "type", "dans", "porteur", "description", "noteMJ"]) if (v.has(k)) doc[k] = v.get(k).trim();
       if (v.has("quantite")) doc.quantite = Math.max(1, +v.get("quantite") || 1);
       if (v.get("fichier") && v.get("fichier").size) doc.image = await D.B.envoyerImage(await reduire(v.get("fichier")));

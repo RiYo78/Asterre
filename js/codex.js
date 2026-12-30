@@ -1,12 +1,12 @@
 /* ASTERRE — codex.js · Onglet Codex : chapitres (géographie, lois, religions, chronologie, personnages, races, bestiaire…). */
-import { majAmbiance } from "./musique.js?v=41";
-import { chargerPays } from "./donnees.js?v=41";
-import { S } from "./etat.js?v=41";
-import { renderExplorer } from "./explorer.js?v=41";
-import { allerGroupe } from "./groupes.js?v=41";
-import { famille, ouvrirPnj, pnj } from "./panneaux.js?v=41";
-import { $, esc, imgHTML } from "./utils.js?v=41";
-import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=41";
+import { majAmbiance } from "./musique.js?v=42";
+import { chargerPays } from "./donnees.js?v=42";
+import { S } from "./etat.js?v=42";
+import { renderExplorer } from "./explorer.js?v=42";
+import { allerGroupe } from "./groupes.js?v=42";
+import { famille, ouvrirPnj, pnj } from "./panneaux.js?v=42";
+import { $, esc, imgHTML } from "./utils.js?v=42";
+import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=42";
 
 /* ─────────────── Codex ─────────────── */
 export const CHAPITRES = [
@@ -249,7 +249,7 @@ export function rendreChapPays(ch, pid) {
     h += tableHTML(D.piliers);
     h += `<div class="chap-carte">${blocMJ(`eco-guilde-${pid}`, true, `<h4>${esc(D.guilde.titre)}</h4><p>${esc(D.guilde.texte)}</p>`, "Section visible")}</div>`;
     h += `<h4 class="chap-h4">Monnaie</h4><div class="monnaie">` + D.monnaie.map(m => {
-      const cls = m[0].includes("or") ? "or" : m[0].includes("argent") ? "argent" : "bronze";
+      const cls = m[0].includes("or") ? "or" : m[0].includes("argent") ? "argent" : m[0].includes("bronze") ? "bronze" : "autre";
       return `<div class="piece-eco piece-${cls}"><div class="piece-rond"></div><b>${esc(m[0])}</b><small>${esc(m[1])}</small></div>`;
     }).join("") + `</div>`;
     return h;

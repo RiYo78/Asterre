@@ -46,13 +46,13 @@ export const DIFFICULTES = [["Facile", 20], ["Normale", 0], ["Difficile", -20], 
 export const RANGS = ["Aucun", "Novice", "Adepte", "Expert", "Maître"];
 export const MAITRISE = [0, 10, 20, 25, 30];
 /* Cœurs en plus du sien : chacun ajoute ce bonus aux jets des aptitudes citées, selon la tranche d'âge. */
-export const COEURS = { apts: ["athletisme"], bonus: [5, 6, 7, 8, 10] };
+export const COEURS = { apts: ["vitalite", "recuperation", "athletisme", "combat"], bonus: [5, 6, 7, 8, 10] };
 export const bonusCoeurs = (id, pleins, age) => COEURS.apts.includes(id) ? Math.max(0, pleins - 1) * COEURS.bonus[rangTranche(age)] : 0;
 export const borner = s => Math.max(5, Math.min(95, s));
 /* Table d'écart : rang de l'action moins rang du personnage. null = impossible. */
 export const scoreEcart = (rang, action) => { const e = action - rang; return e >= 3 ? null : e <= -2 ? 90 : { "-1": 70, 0: 50, 1: 30, 2: 10 }[e]; };
 export const SCORE_SAVOIR = [10, 30, 50, 70, 90];
-export const scoreSavoir = (rang, diff) => { const s = SCORE_SAVOIR[rang] + diff; return s <= 0 ? null : borner(s); };
+export const scoreSavoir = (rang, diff, plus = 0) => { const s = SCORE_SAVOIR[rang] + diff + plus; return s <= 0 ? null : borner(s); };
 export function verdict(de, score, philie, phobie) {
   if (de <= (philie ? 15 : 5)) return { ok: true, crit: true, texte: de === 1 ? "Critique doré !" : "Réussite critique !" };
   if (de >= (phobie ? 86 : 96)) return { ok: false, crit: true, texte: de === 100 ? "Échec catastrophique !" : "Échec critique !" };
@@ -67,6 +67,11 @@ export const rangComp = (c, n) => { const p = n ? c.paliers[n - 1] : null; retur
 
 /* ── Savoirs ── */
 export const THEMES = ["Religions", "Régions et lieux", "Peuples", "Créatures", "Histoire", "Personnes et familles", "Magie et objets"];
+/* La monnaie, la même partout en Asterre : [clé, nom, valeur en euros]. Une bourse tient 100 pièces au plus. */
+export const PIECES = [["or", "d'or", 1000], ["argent", "d'argent", 10], ["bronze", "de bronze", 1]];
+export const MAX_BOURSE = 100;
+/* Jet qui valide des heures d'entraînement : 1 à 10 elles comptent double, 11 à 90 telles quelles, 91 à 100 pour moitié. */
+export const jetHeures = de => de <= 10 ? { fois: 2, texte: "Très bonne séance, les heures comptent double" } : de <= 90 ? { fois: 1, texte: "Bonne séance, les heures comptent normalement" } : { fois: .5, texte: "Séance difficile, les heures comptent pour moitié" };
 export const GAINS = [["rumeur", "Entendre une rumeur", 2], ["lire", "Lire", 5], ["parler", "Parler avec quelqu'un qui sait", 5], ["journee", "Une journée sur place", 10], ["scene", "Un moment marquant", 20], ["quete", "Une quête", 50]];
 export const SEUILS = [0, 20, 100, 300, 1000];
 export const rangSavoir = s => s.maitre && s.xp >= SEUILS[4] ? 4 : SEUILS.slice(0, 4).reduce((r, x, i) => s.xp >= x ? i : r, 0);

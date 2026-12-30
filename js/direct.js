@@ -1,24 +1,24 @@
 /* ASTERRE — direct.js · Le direct : ce que le MJ révèle est publié en ligne et arrive aussitôt chez les joueurs.
    Le site d'un joueur ne reçoit QUE la table « vue » ; tout le reste demeure chiffré (.mj) ou réservé au MJ (« prive »). */
-import { renderCarte, renderLegende } from "./carte/rendu.js?v=41";
-import { polyLength } from "./carte/geometrie.js?v=41";
-import { renderChapitre, majChapitres } from "./codex.js?v=41";
-import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=41";
-import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=41";
-import { S } from "./etat.js?v=41";
-import { renderJoueur } from "./joueur.js?v=41";
-import { projGroupe, renderGroupes } from "./groupes.js?v=41";
-import { appliquerMusique } from "./musique.js?v=41";
-import { projFamille, renderLignees } from "./lignees.js?v=41";
-import { renderMeca } from "./meca/alchimie.js?v=41";
-import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=41";
-import { appliquerDes, lieuDe, renderSeance, majTerrain, majVerdict } from "./seance.js?v=41";
-import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=41";
-import { $, estPiece, toast } from "./utils.js?v=41";
-import { renderBibliotheque } from "./bibliotheque.js?v=41";
-import { renderCalendrier } from "./calendrier.js?v=41";
-import { bioLue, dossiersAPublier, empreinte } from "./dossier.js?v=41";
-import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=41";
+import { renderCarte, renderLegende } from "./carte/rendu.js?v=42";
+import { polyLength } from "./carte/geometrie.js?v=42";
+import { renderChapitre, majChapitres } from "./codex.js?v=42";
+import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=42";
+import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=42";
+import { S } from "./etat.js?v=42";
+import { renderJoueur } from "./joueur.js?v=42";
+import { projGroupe, renderGroupes } from "./groupes.js?v=42";
+import { appliquerMusique } from "./musique.js?v=42";
+import { projFamille, renderLignees } from "./lignees.js?v=42";
+import { renderMeca } from "./meca/alchimie.js?v=42";
+import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=42";
+import { appliquerDes, lieuDe, renderSeance, majTerrain, majVerdict } from "./seance.js?v=42";
+import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=42";
+import { $, estPiece, toast } from "./utils.js?v=42";
+import { renderBibliotheque } from "./bibliotheque.js?v=42";
+import { renderCalendrier } from "./calendrier.js?v=42";
+import { bioLue, dossiersAPublier, empreinte } from "./dossier.js?v=42";
+import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=42";
 
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);
 export const PJS = { thomas: "Thomas", rebecca: "Rebecca" };
@@ -208,7 +208,7 @@ export function projeter() {
   (cx.groupes || []).filter(g => visib("grp-" + g.id, false)).forEach((g, i) => pose("groupe:" + g.id, projGroupe(g, details), i));
   (cx.livres || []).forEach((l, i) => { if (visib("livre-" + l.id, false)) pose("livre:" + l.id, nettoyer(l), i); });
   if (visib("onglet-meca", false) && S.mecaData.alchimie) pose("meca:alchimie", nettoyer(S.mecaData.alchimie));
-  D.objets.forEach((o, i) => { if (visib("obj-" + o.id, false)) pose("objet:" + o.id, { id: o.id, nom: o.nom, titre: o.titre, description: o.description, image: o.image, porteur: o.porteur, quantite: o.quantite, infos: details(o.infos, "oi-" + o.id) }, i); });
+  D.objets.forEach((o, i) => { if (visib("obj-" + o.id, false)) pose("objet:" + o.id, { id: o.id, nom: o.nom, titre: o.titre, description: o.description, image: o.image, porteur: o.porteur, quantite: o.quantite, pieces: o.pieces, dons: o.dons, depuis: o.depuis, infos: details(o.infos, "oi-" + o.id) }, i); });
   const k = S.cal;
   if (k && k.mois) {
     const l = (k.evenements || []).filter(e => visib("cal-" + e.id, !!e.ouvert));

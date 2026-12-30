@@ -1,7 +1,7 @@
 /* ASTERRE — musique.js · Musique d'ambiance. Le MJ la lance pour toute la table ; tant qu'il en joue une, un joueur ne règle que son propre son. */
-import { D, ecrirePrive } from "./direct.js?v=41";
-import { S } from "./etat.js?v=41";
-import { $, esc, toast } from "./utils.js?v=41";
+import { D, ecrirePrive } from "./direct.js?v=42";
+import { S } from "./etat.js?v=42";
+import { $, esc, toast } from "./utils.js?v=42";
 
 /* Une musique en cours : { fichier, titre, boucle, joue, position (s), depuis (heure du lancement, ms) }. */
 export let AUDIO = null;
@@ -11,12 +11,23 @@ export const musiqueTable = () => valable(S.mj ? null : D.vue.get("musique"));
 /* Une page peut avoir sa musique (champ « ambiance » d'une piste = thème d'un culte). Elle ne joue que sur cet appareil, et s'efface devant toute autre. */
 let ambiance = null, coupee = false;
 export function majAmbiance() {
+  if (ambiance && ambiance.page === S.vue && ambiance.page) return;
   const p = S.vue === "codex" && $("#codex-contenu").dataset.ch === "religions" ? S.musiques.find(x => x.ambiance && document.querySelector(`#codex-contenu .culte-${x.ambiance}`)) : null;
   if (!p) { if (!ambiance && !coupee) return; ambiance = null; coupee = false; }
   else if (coupee || (ambiance && ambiance.fichier === p.fichier)) return;
   else ambiance = { fichier: p.fichier, titre: p.titre, boucle: true, joue: true, position: 0, depuis: Date.now(), ambiance: true };
   appliquerMusique();
 }
+/* Un livre peut avoir sa chanson : elle joue sur cet appareil, une fois, tant qu'on reste sur la page. */
+export const joueIci = f => !!ambiance && ambiance.fichier === f && !AUDIO.paused;
+export function ecouterIci(fichier) {
+  if (musiqueTable()) return toast("Le Maître du Jeu a mis une musique.");
+  if (ambiance && ambiance.fichier === fichier) { if (AUDIO.paused) return appliquerMusique(); ambiance = null; return appliquerMusique(); }
+  if (valable(S.musique)) { if (S.mj) return toast("Arrête d'abord la musique de la table."); S.musique = null; }
+  ambiance = { fichier, titre: (S.musiques.find(x => x.fichier === fichier) || {}).titre || "Chanson", boucle: false, joue: true, position: 0, depuis: Date.now(), ambiance: true, page: S.vue };
+  appliquerMusique();
+}
+export function arreterIci() { if (ambiance && ambiance.page) { ambiance = null; appliquerMusique(); } }
 const enCours = () => musiqueTable() || valable(S.musique) || ambiance;
 const position = m => Math.max(0, m.position + (m.joue ? (Date.now() - m.depuis) / 1000 : 0));
 let charge = null;
@@ -63,8 +74,9 @@ export function jouerPiste(i) {
   const m = valable(S.musique); if (m && m.fichier === p.fichier) return basculer();
   changer({ fichier: p.fichier, titre: p.titre, boucle: p.boucle !== false, joue: true, position: 0, depuis: Date.now() });
 }
-export function stopPiste() { if (!S.musique && ambiance) { ambiance = null; coupee = true; } if (S.musique) changer(null); else appliquerMusique(); }
-function majUI() { majBarreMusique(); majPistesUI(); }
+export function stopPiste() { if (!S.musique && ambiance) { coupee = !ambiance.page; ambiance = null; } if (S.musique) changer(null); else appliquerMusique(); }
+function majUI() { majBarreMusique(); majPistesUI();
+  document.querySelectorAll("[data-chanson]").forEach(b => { b.textContent = joueIci(b.dataset.chanson) ? "⏹ Arrêter la chanson" : "🎵 Écouter la chanson"; }); }
 const garderSon = () => { try { localStorage.setItem("asterre-son", JSON.stringify({ volume: AUDIO.volume, muet: AUDIO.muted })); } catch (e) {} };
 export function majBarreMusique() {
   const b = $("#musique-bar"), t = musiqueTable(), m = enCours();
