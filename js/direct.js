@@ -1,27 +1,29 @@
 /* ASTERRE — direct.js · Le direct : ce que le MJ révèle est publié en ligne et arrive aussitôt chez les joueurs.
    Le site d'un joueur ne reçoit QUE la table « vue » ; tout le reste demeure chiffré (.mj) ou réservé au MJ (« prive »). */
-import { renderCarte, renderLegende } from "./carte/rendu.js?v=33";
-import { polyLength } from "./carte/geometrie.js?v=33";
-import { renderChapitre, majChapitres } from "./codex.js?v=33";
-import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=33";
-import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=33";
-import { S } from "./etat.js?v=33";
-import { renderJoueur } from "./joueur.js?v=33";
-import { renderLignees } from "./lignees.js?v=33";
-import { renderMeca } from "./meca/alchimie.js?v=33";
-import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=33";
-import { appliquerDes, lieuDe, renderSeance } from "./seance.js?v=33";
-import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=33";
-import { $, toast } from "./utils.js?v=33";
-import { renderBibliotheque } from "./bibliotheque.js?v=33";
-import { renderCalendrier } from "./calendrier.js?v=33";
-import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=33";
+import { renderCarte, renderLegende } from "./carte/rendu.js?v=34";
+import { polyLength } from "./carte/geometrie.js?v=34";
+import { renderChapitre, majChapitres } from "./codex.js?v=34";
+import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=34";
+import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=34";
+import { S } from "./etat.js?v=34";
+import { renderJoueur } from "./joueur.js?v=34";
+import { renderLignees } from "./lignees.js?v=34";
+import { renderMeca } from "./meca/alchimie.js?v=34";
+import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=34";
+import { appliquerDes, lieuDe, renderSeance } from "./seance.js?v=34";
+import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=34";
+import { $, toast } from "./utils.js?v=34";
+import { renderBibliotheque } from "./bibliotheque.js?v=34";
+import { renderCalendrier } from "./calendrier.js?v=34";
+import { dossiersAPublier, empreinte } from "./dossier.js?v=34";
+import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=34";
 
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);
 export const PJS = { thomas: "Thomas", rebecca: "Rebecca" };
 export const D = {
   mode: URL_BASE ? "ligne" : (local ? "essai" : "ferme"), B: null, etat: "", mjPret: false,
-  pj: null, code: "", codes: [], vue: new Map(), prive: new Map(), fiches: {}, objets: []
+  pj: null, code: "", codes: [], vue: new Map(), prive: new Map(), fiches: {}, objets: [],
+  dossier: null, dossiers: new Map() // celui du joueur, reçu par son lien ; tous ceux déjà envoyés, côté MJ
 };
 const clone = o => o === undefined ? undefined : JSON.parse(JSON.stringify(o));
 // Écriture stable : la base réordonne les clés, on compare donc sans tenir compte de leur ordre.
@@ -40,6 +42,7 @@ async function moteurLigne() {
     ecrireFiche: async (pj, code, m) => { ok(await sb.rpc("ecrire_fiche", { p_pj: pj, p_code: code || "", p_modif: m })); },
     lireCarnet: async (pj, code) => ok(await sb.rpc("lire_carnet", { p_pj: pj, p_code: code || "" })),
     ecrireCarnet: async (pj, code, doc) => { ok(await sb.rpc("ecrire_carnet", { p_pj: pj, p_code: code || "", p_doc: doc })); },
+    lireDossier: async (pj, code) => ok(await sb.rpc("lire_dossier", { p_pj: pj, p_code: code || "" })),
     lancer: async (pj, code, n, f, m) => { ok(await sb.rpc("lancer", { p_pj: pj, p_code: code || "", p_n: n, p_faces: f, p_modif: m })); },
     envoyerImage: async blob => {
       const nom = crypto.randomUUID() + ".jpg";
@@ -71,6 +74,7 @@ function moteurEssai() {
     },
     lireCarnet: async pj => (lire("carnets").find(x => x.pj === pj) || {}).doc,
     ecrireCarnet: async (pj, code, doc) => { if (code !== "essai") throw new Error("Lien de joueur invalide"); poser("carnets", [...lire("carnets").filter(x => x.pj !== pj), { pj, doc }]); },
+    lireDossier: async (pj, code) => { if (code !== "essai") throw new Error("Lien de joueur invalide"); return (lire("dossiers").find(x => x.id === pj) || {}).doc; },
     lancer: async (pj, code, n, faces, modif) => {
       const d = lire("des"), jets = Array.from({ length: n }, () => 1 + crypto.getRandomValues(new Uint32Array(1))[0] % faces);
       poser("des", [{ id: ((d[0] && d[0].id) || 0) + 1, qui: pj, n, faces, modif, jets, total: jets.reduce((a, b) => a + b, 0) + modif }, ...d].slice(0, 20));
@@ -101,7 +105,7 @@ const pnjVu = id => { const p = S.pays.codex.personnages.find(x => x.id === id);
 function projPnj(p) {
   const j = p.joueurs || {}, ou = (k, d) => j[k] !== undefined ? j[k] : d;
   return {
-    id: p.id, nom: ou("nom", p.nom), titre: ou("titre", p.titre), origine: p.origine, race: ou("race", p.race), statut: p.statut, naissance: p.naissance, religion: p.religion,
+    id: p.id, nom: ou("nom", p.nom), titre: ou("titre", p.titre), origine: p.origine, race: p.raceVraie && visib("race-vraie-" + p.id, false) ? p.raceVraie : ou("race", p.race), statut: p.statut, naissance: p.naissance, religion: p.religion,
     portrait: j.image || p.portrait, description: visib("desc-pnj-" + p.id, true) ? ou("description", p.description) : "",
     details: details(p.details, "det-" + p.id), secrets: secrets(p.secrets),
     galerie: (p.galerie || []).filter((src, i) => visib(`img-${p.id}-${i + 1}`, true)),
@@ -196,6 +200,7 @@ export function projeter() {
     pose("calendrier", { mois: k.mois, joursParMois: k.joursParMois, dates: k.dates || {} });
     l.forEach((e, i) => { const { ouvert, origine, ref, ...r } = nettoyer(e); pose("cal:" + e.id, r, i); });
   }
+  for (const [pj, d] of Object.entries(dossiersAPublier())) pose("signal:" + pj, { e: empreinte(d) }); // le contenu passe par « dossiers », lu avec le lien du joueur
   const s = S.seance, q = s.lieu && lieuDe(s.lieu);
   const lieuOk = s.lieu && q && visib("lieu-" + q.parent, true) && (q.parent === s.lieu || visib("sl-" + s.lieu, true));
   pose("scene", { pnj: s.pnj.map(id => pnjVu(id) ? id : "?"), lieu: lieuOk ? s.lieu : null, texte: s.texte || "",
@@ -209,6 +214,7 @@ export function publierBientot() { if (!D.mjPret) return; clearTimeout(minut); m
 async function publier() {
   if (!D.mjPret || !S.mj) return;
   try {
+    await publierDossiers();
     const cible = projeter(), avant = D.vue;
     const plus = [...cible].filter(([id, doc]) => !avant.has(id) || stable(avant.get(id)) !== stable(doc)).map(([id, doc]) => ({ id, doc }));
     const moins = [...avant.keys()].filter(id => !cible.has(id));
@@ -217,6 +223,15 @@ async function publier() {
     D.vue = cible;
   } catch (e) { console.error(e); toast("⚠ Pas envoyé aux joueurs : " + e.message); }
 }
+
+/* Les dossiers partent avant les signaux de « vue », pour que le joueur relise la bonne version. */
+async function publierDossiers() {
+  try {
+    const l = Object.entries(dossiersAPublier()).filter(([id, doc]) => stable(D.dossiers.get(id)) !== stable(doc)).map(([id, doc]) => ({ id, doc: clone(doc) }));
+    await D.B.ecrire("dossiers", l); l.forEach(r => D.dossiers.set(r.id, r.doc));
+  } catch (e) { console.error(e); toast("⚠ Fiche pas envoyée au joueur : " + e.message); }
+}
+async function lireDossier() { if (!S.mj && D.pj) try { D.dossier = (await D.B.lireDossier(D.pj, D.code)) || null; } catch (e) { console.error("Dossier :", e); } }
 
 /* ─────────────── Côté joueur : reconstruire le site avec ce qui est révélé ─────────────── */
 function depuisVue() {
@@ -308,12 +323,14 @@ async function relire(t, muet) {
     try { localStorage.setItem("asterre-vue", JSON.stringify([...D.vue])); } catch (e) {}
     const touche = [...new Set([...avant.keys(), ...D.vue.keys()])].filter(id => stable(avant.get(id)) !== stable(D.vue.get(id)));
     if (!touche.length) return;
+    const signe = touche.includes("signal:" + D.pj); if (signe) await lireDossier();
     composer(); if (muet) return;
     rafraichir(touche.some(id => /^(lieu|pays)/.test(id))); annoncer(avant);
+    if (signe) { toast("📋 Ta fiche a changé."); if (S.vue !== "joueur") $("#ong-joueur").classList.add("neuf"); }
   } else if (t === "fiches") {
     for (const f of await D.B.lire("fiches")) {
       D.fiches[f.pj] = clone(f.doc);
-      if (Object.keys(f.doc).length) S.fichesJoueur[f.pj] = { ...S.fichesJoueur[f.pj], ...clone(f.doc), ...(aEnvoyer[f.pj] || {}) };
+      if (Object.keys(f.doc).length) S.fichesJoueur[f.pj] = Object.assign(S.fichesJoueur[f.pj] || {}, clone(f.doc), clone(aEnvoyer[f.pj]) || {}); // même objet : une saisie en cours continue
       else if (peutEditer(f.pj) && S.fichesJoueur[f.pj]) pousserFiche(f.pj); // fiche déjà remplie sur cet appareil : on la met en ligne
     }
     if (!muet && S.vue === "joueur") rafraichir();
@@ -336,6 +353,7 @@ export async function demarrer() {
 }
 export async function suivre() {
   if (!D.B) return;
+  await lireDossier();
   const tout = muet => Promise.all(["vue", "fiches", "des"].map(t => relire(t, muet))).catch(e => { console.error(e); etat(false); });
   await tout(true);
   const m = {}; let premier = true;
@@ -350,6 +368,7 @@ export async function ouvrirMJ() {
   try {
     if (!D.B || !(await D.B.estMJ())) return false;
     [D.prive, D.vue, D.codes] = [enMap(await D.B.lire("prive")), enMap(await D.B.lire("vue")), await D.B.lire("codes")];
+    try { D.dossiers = enMap(await D.B.lire("dossiers")); } catch (e) { console.error("Dossiers :", e); }
   } catch (e) { console.error(e); toast("⚠ Direct : " + e.message); return false; }
   const e = D.prive.get("etat") || {}, s = D.prive.get("scene") || {};
   S.reveals = new Set(e.reveals || []); S.masques = new Set(e.masques || []);
@@ -388,5 +407,5 @@ async function envoyerFiches() {
 }
 export const peutLancer = () => !!D.B && (S.mj ? D.mjPret : !!D.pj);
 export async function lancerEnLigne(n, faces, mod) {
-  try { await D.B.lancer(S.mj ? "mj" : D.pj, D.code, n, faces, mod); await relire("des", true); } catch (e) { toast("⚠ Jet impossible : " + e.message); }
+  try { await D.B.lancer(S.mj ? "mj" : D.pj, D.code, n, faces, mod); await relire("des", true); return true; } catch (e) { toast("⚠ Jet impossible : " + e.message); }
 }

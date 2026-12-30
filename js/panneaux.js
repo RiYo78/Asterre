@@ -1,12 +1,12 @@
 /* ASTERRE — panneaux.js · Panneau latéral : fiches de lieu, lieu notable, personnage, famille. */
-import { zoomVers } from "./carte/vue.js?v=33";
-import { boutonAjouter, boutonModifier } from "./edition.js?v=33";
-import { S } from "./etat.js?v=33";
-import { ouvrirGroupe, renderLignees } from "./lignees.js?v=33";
-import { imagesDe } from "./seance.js?v=33";
-import { montrerVue } from "./ui.js?v=33";
-import { $, esc, imgHTML } from "./utils.js?v=33";
-import { blocMJ, cocheMJ, detailsHTML, estRevele, secretsHTML, visib } from "./visibilite.js?v=33";
+import { zoomVers } from "./carte/vue.js?v=34";
+import { boutonAjouter, boutonModifier } from "./edition.js?v=34";
+import { S } from "./etat.js?v=34";
+import { ouvrirGroupe, renderLignees } from "./lignees.js?v=34";
+import { imagesDe } from "./seance.js?v=34";
+import { montrerVue } from "./ui.js?v=34";
+import { $, esc, imgHTML } from "./utils.js?v=34";
+import { blocMJ, cocheMJ, detailsHTML, estRevele, secretsHTML, visib } from "./visibilite.js?v=34";
 
 /* Réservé au MJ : sa note, et ce que lisent les joueurs quand leur texte diffère. */
 function noteHTML(o) {
@@ -99,6 +99,7 @@ export function ouvrirPnj(id, retourVers) {
   const meta = [["Origine", pn.origine], ["Race", pn.race], ["Statut", pn.statut], ["Naissance", pn.naissance], ["Religion", pn.religion]]
     .filter(x => x[1]);
   if (meta.length) html += `<table class="meta">` + meta.map(m => `<tr><td>${m[0]}</td><td>${esc(m[1])}</td></tr>`).join("") + `</table>`;
+  if (S.mj && pn.raceVraie) html += `<div class="secret"><span class="sceau-secret">🔒 Vraie race</span> <b class="t">${esc(pn.raceVraie)}</b>${cocheMJ("race-vraie-" + pn.id, false, "Révéler aux joueurs")}</div>`;
   if (S.mj) html += `<div class="secret ${ficheVisible ? "revele" : ""}"><span class="sceau-secret">${ficheVisible ? "👁 Fiche visible des joueurs" : "🔒 Fiche cachée aux joueurs"}</span>
     ${cocheMJ("pnj-" + pn.id, !pn.mjOnly, "Fiche visible pour les joueurs")} ${boutonModifier("fiche", pn.id)}</div>${noteHTML(pn)}`;
   html += blocMJ("desc-pnj-" + pn.id, true, `<p>${esc(pn.description)}</p>`, "Description visible");

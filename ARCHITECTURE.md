@@ -27,7 +27,10 @@ Tester en local : `python3 -m http.server 8000` à la racine, puis http://localh
 | `js/codex.js` | Onglet Codex |
 | `js/bibliotheque.js` | Onglet Bibliothèque : livres ouverts un par un (`codex.livres`, clés `livre-<id>`) et page de lecture |
 | `js/lignees.js` | Onglet Lignées (arbres, groupes) |
-| `js/joueur.js` | Espace Joueur (fiche, inventaire, quêtes…) |
+| `js/joueur.js` | Espace Joueur : tête de fiche, inventaire, quêtes, journal |
+| `js/fiche.js` | Aptitudes, cœurs, invocations, compétences, savoirs, entraînement et leurs jets |
+| `js/regles.js` | Règles des fiches (tranches d'âge, scores, heures, XP), sans affichage |
+| `js/dossier.js` | Dossier privé d'un PJ : ce que le MJ ouvre, et ce que son joueur en reçoit |
 | `js/seance.js` | Table de Séance et dés |
 | `js/musique.js` | Musique d'ambiance |
 | `js/meca/alchimie.js` | Onglet Mécaniques — Alchimie |
@@ -42,6 +45,7 @@ Tester en local : `python3 -m http.server 8000` à la racine, puis http://localh
 - **Source complète** (avec secrets) : `../Asterre-prive/data/` — hors dépôt. On n'édite que là.
 - `outils/publier.py --ecrire` régénère `data/*.json.mj` (chiffré, phrase dans le Trousseau macOS).
 - **Joueurs** : aucune donnée en clair dans le dépôt. Leur site est construit avec la table `vue`, où le site du MJ n'écrit que ce qui est révélé. Tout est fermé par défaut.
+- **Dossier d'un PJ** (table `dossiers`) : compétences ouvertes, savoirs, cœurs. Source chez le MJ (`prive`, ligne `pj:<id>`, défauts dans `personnage.fichePJ`, catalogue `codex.competences` et lignes `comp:<id>`). Un joueur ne lit que le sien, avec son lien (`lire_dossier`) ; `vue` ne porte qu'une empreinte `signal:<pj>`.
 - **Atelier du MJ** (table `prive`) : coches, scène, textes pour les joueurs, personnages, lieux et objets ajoutés en ligne.
 - En local, sans base configurée : mode essai, enregistré dans le navigateur.
 - Format d'un fichier pays : voir `SCHEMA.md`.

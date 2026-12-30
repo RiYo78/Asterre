@@ -1,12 +1,12 @@
 /* ASTERRE — seance.js · Table de Séance : scène partageable, cartes personnage, dés. */
-import { D, PJS, lancerEnLigne, peutLancer, sauverScene } from "./direct.js?v=33";
-import { S } from "./etat.js?v=33";
-import { majPistesUI } from "./musique.js?v=33";
-import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=33";
-import { chargerPays } from "./donnees.js?v=33";
-import { montrerVue } from "./ui.js?v=33";
-import { $, esc, imgHTML, toast } from "./utils.js?v=33";
-import { cleDetail, visib } from "./visibilite.js?v=33";
+import { D, PJS, lancerEnLigne, peutLancer, sauverScene } from "./direct.js?v=34";
+import { S } from "./etat.js?v=34";
+import { majPistesUI } from "./musique.js?v=34";
+import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=34";
+import { chargerPays } from "./donnees.js?v=34";
+import { montrerVue } from "./ui.js?v=34";
+import { $, esc, imgHTML, toast } from "./utils.js?v=34";
+import { cleDetail, visib } from "./visibilite.js?v=34";
 
 /* ── Table de Séance ── */
 export function chargerSeanceHash() {
@@ -39,6 +39,14 @@ export function lancerDes(n, faces, mod) {
   S.des.historique.unshift(unJet(n, faces, mod, rolls, total));
   S.des.historique = S.des.historique.slice(0, 8);
   majDesUI();
+}
+/* Un d100 de la table pour la fiche : le même dé, vu par tous ; rend la valeur tirée. */
+export async function jetD100() {
+  if (peutLancer()) {
+    if (!await lancerEnLigne(1, 100, 0)) return null;
+    const qui = S.mj ? "MJ" : PJS[D.pj], j = S.des.historique.find(x => x.qui === qui && x.txt === "1d100"); return j ? j.rolls[0] : null;
+  }
+  const v = tirage(100); S.des.historique.unshift(unJet(1, 100, 0, [v], v)); S.des.historique = S.des.historique.slice(0, 8); return v;
 }
 function unJet(n, faces, mod, rolls, total, qui) {
   const v = rolls[0];

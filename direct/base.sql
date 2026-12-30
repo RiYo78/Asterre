@@ -96,6 +96,23 @@ end $$;
 revoke all on function public.ecrire_carnet(text, text, jsonb) from public;
 grant execute on function public.ecrire_carnet(text, text, jsonb) to anon, authenticated;
 
+-- Dossiers des PJ (compétences ouvertes, savoirs, cœurs) : écrits par le MJ, lus par chaque joueur avec SON lien ------
+create table if not exists public.dossiers (id text primary key references public.fiches(pj) on delete cascade, doc jsonb not null default '{}', maj timestamptz not null default now());
+alter table public.dossiers enable row level security;
+revoke all on public.dossiers from anon, authenticated;
+grant select, insert, update, delete on public.dossiers to authenticated;
+drop policy if exists mj on public.dossiers;
+create policy mj on public.dossiers for all to authenticated using ((select public.est_mj())) with check ((select public.est_mj()));
+
+create or replace function public.lire_dossier(p_pj text, p_code text) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.peut_jouer(p_pj, p_code) then raise exception 'Lien de joueur invalide'; end if;
+  return (select doc from public.dossiers where id = p_pj);
+end $$;
+revoke all on function public.lire_dossier(text, text) from public;
+grant execute on function public.lire_dossier(text, text) to anon, authenticated;
+
 -- Dés : tirés par le serveur --------------------------------------------------
 create table if not exists public.des (id bigint generated always as identity primary key, qui text not null,
   n int not null, faces int not null, modif int not null, jets int[] not null, total int not null, cree timestamptz not null default now());

@@ -1,12 +1,12 @@
 /* ASTERRE — carte/rendu.js · Dessin SVG de la carte : mer, îles, régions, voisins, routes, portails, marqueurs, rose des vents, échelle, légende. */
-import { catmullPath, pointInPoly, scatterInPoly, wobble } from "./geometrie.js?v=33";
-import { appliquerVB } from "./vue.js?v=33";
-import { MARGE, imagePaysage } from "./peinture.js?v=33";
-import { S } from "../etat.js?v=33";
-import { $, el, rng } from "../utils.js?v=33";
-import { visib } from "../visibilite.js?v=33";
-import { clicLieu } from "../voyage/ui.js?v=33";
-import { ouvrirSousLieu } from "../panneaux.js?v=33";
+import { catmullPath, pointInPoly, scatterInPoly, wobble } from "./geometrie.js?v=34";
+import { appliquerVB } from "./vue.js?v=34";
+import { MARGE, imagePaysage } from "./peinture.js?v=34";
+import { S } from "../etat.js?v=34";
+import { $, el, rng } from "../utils.js?v=34";
+import { visib } from "../visibilite.js?v=34";
+import { clicLieu } from "../voyage/ui.js?v=34";
+import { ouvrirSousLieu } from "../panneaux.js?v=34";
 
 /* ─────────────── Rendu de la carte ─────────────── */
 export const COULEURS = {

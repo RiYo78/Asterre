@@ -9,7 +9,7 @@ export const S = {
   voyage: { actif: false, etapes: [], modifs: new Set(), choix: {} },
   seance: { pnj: [], lieu: null, images: {} },
   des: { historique: [] }, musiques: [], pisteActive: null,
-  joueur: { perso: null, sousOnglet: "fiche" }, fichesJoueur: {},
+  joueur: { perso: null, sousOnglet: "fiche", deplies: {} }, fichesJoueur: {},
   meca: { fiche: "alchimie", tab: "bases", sel: {} }, mecaData: {},
   lignees: { mode: "arbres", ouvert: null },
   vb: { x: 0, y: 0, w: 2000, h: 1500 }, vb0: null,
