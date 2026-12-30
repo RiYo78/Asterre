@@ -25,6 +25,7 @@ Tester en local : `python3 -m http.server 8000` à la racine, puis http://localh
 | `js/voyage/ui.js` | Panneau de calcul de voyage (étapes, tableau, trajet mixte, réglages repos/nage) |
 | `js/panneaux.js` | Fiches latérales : lieu, lieu notable, personnage, famille |
 | `js/codex.js` | Onglet Codex |
+| `js/bibliotheque.js` | Onglet Bibliothèque : livres ouverts un par un (`codex.livres`, clés `livre-<id>`) et page de lecture |
 | `js/lignees.js` | Onglet Lignées (arbres, groupes) |
 | `js/joueur.js` | Espace Joueur (fiche, inventaire, quêtes…) |
 | `js/seance.js` | Table de Séance et dés |

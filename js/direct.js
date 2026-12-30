@@ -1,20 +1,21 @@
 /* ASTERRE — direct.js · Le direct : ce que le MJ révèle est publié en ligne et arrive aussitôt chez les joueurs.
    Le site d'un joueur ne reçoit QUE la table « vue » ; tout le reste demeure chiffré (.mj) ou réservé au MJ (« prive »). */
-import { renderCarte, renderLegende } from "./carte/rendu.js?v=32";
-import { polyLength } from "./carte/geometrie.js?v=32";
-import { renderChapitre, majChapitres } from "./codex.js?v=32";
-import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=32";
-import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=32";
-import { S } from "./etat.js?v=32";
-import { renderJoueur } from "./joueur.js?v=32";
-import { renderLignees } from "./lignees.js?v=32";
-import { renderMeca } from "./meca/alchimie.js?v=32";
-import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=32";
-import { appliquerDes, lieuDe, renderSeance } from "./seance.js?v=32";
-import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=32";
-import { $, toast } from "./utils.js?v=32";
-import { renderCalendrier } from "./calendrier.js?v=32";
-import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=32";
+import { renderCarte, renderLegende } from "./carte/rendu.js?v=33";
+import { polyLength } from "./carte/geometrie.js?v=33";
+import { renderChapitre, majChapitres } from "./codex.js?v=33";
+import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=33";
+import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=33";
+import { S } from "./etat.js?v=33";
+import { renderJoueur } from "./joueur.js?v=33";
+import { renderLignees } from "./lignees.js?v=33";
+import { renderMeca } from "./meca/alchimie.js?v=33";
+import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=33";
+import { appliquerDes, lieuDe, renderSeance } from "./seance.js?v=33";
+import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=33";
+import { $, toast } from "./utils.js?v=33";
+import { renderBibliotheque } from "./bibliotheque.js?v=33";
+import { renderCalendrier } from "./calendrier.js?v=33";
+import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=33";
 
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);
 export const PJS = { thomas: "Thomas", rebecca: "Rebecca" };
@@ -186,6 +187,7 @@ export function projeter() {
     lignees: (cx.lignees || []).filter(a => !a.mj && !a.mjOnly).map(a => ({ ...nettoyer(a), racine: elaguer(a.racine) })).filter(a => a.racine),
     groupes: (cx.groupes || []).filter(g => !g.mj || estRevele("grp-" + g.id)).map(g => ({ ...nettoyer({ ...g, mj: undefined, membres: [], details: [] }), details: details(g.details, "grp-det-" + g.id), membres: g.membres.filter(x => x.ref ? pnjVu(x.ref) : !x.mj).map(x => nettoyer({ ...x, mj: undefined })) }))
   });
+  (cx.livres || []).forEach((l, i) => { if (visib("livre-" + l.id, false)) pose("livre:" + l.id, nettoyer(l), i); });
   if (visib("onglet-meca", false) && S.mecaData.alchimie) pose("meca:alchimie", nettoyer(S.mecaData.alchimie));
   D.objets.forEach((o, i) => { if (visib("obj-" + o.id, false)) pose("objet:" + o.id, { id: o.id, nom: o.nom, titre: o.titre, description: o.description, image: o.image, porteur: o.porteur, quantite: o.quantite, infos: details(o.infos, "oi-" + o.id) }, i); });
   const k = S.cal;
@@ -223,6 +225,7 @@ function depuisVue() {
   const cx = { personnages: tri("pnj:").map(x => x[1]), chronologie: tri("chrono:").map(x => x[1]), pays_codex: tri("payscodex:").map(x => x[1]), lignees: [], groupes: [], ...(un("lignees") || {}) };
   for (const [ch] of FICHES_CODEX) cx[ch] = tri(`codex:${ch}:`).map(x => x[1]);
   for (const ch of ["lois", "religions", "politique", "economie", "armees", "familles"]) cx[ch] = Object.fromEntries(tri(`chap:${ch}:`));
+  cx.livres = tri("livre:").map(x => x[1]);
   if (D.vue.has("chap:geographie")) cx.geographie = un("chap:geographie");
   const familles = Object.values(cx.familles).flatMap(f => f.familles || []);
   S.brut = {};
@@ -275,6 +278,7 @@ export function rafraichir(carte) {
   if (S.vue === "seance") renderSeance();
   if (S.vue === "joueur") renderJoueur();
   if (S.vue === "lignees") renderLignees();
+  if (S.vue === "bibliotheque") renderBibliotheque();
   if (S.vue === "calendrier") renderCalendrier();
   if (S.vue === "meca" && S.mecaData.alchimie) renderMeca();
   if (z) z.scrollTop = haut;
@@ -284,7 +288,7 @@ export function rafraichir(carte) {
     ({ lieu: ouvrirLieu, sl: ouvrirSousLieu, pnj: ouvrirPnj })[f](id, retour); p.scrollTop = y;
   }
 }
-const ONGLET_DE = { scene: "seance", pnj: "codex", codex: "codex", chrono: "codex", chap: "codex", objet: "joueur", lieu: "carte", pays: "carte", lignees: "lignees", meca: "meca", cal: "calendrier", calendrier: "calendrier" };
+const ONGLET_DE = { scene: "seance", pnj: "codex", codex: "codex", chrono: "codex", chap: "codex", objet: "joueur", lieu: "carte", pays: "carte", lignees: "lignees", meca: "meca", livre: "bibliotheque", cal: "calendrier", calendrier: "calendrier" };
 function annoncer(avant) {
   const neufs = [...D.vue].filter(([id, d]) => !avant.has(id) || stable(avant.get(id)) !== stable(d));
   for (const [id, d] of neufs) {

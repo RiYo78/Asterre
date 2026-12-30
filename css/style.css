@@ -734,7 +734,7 @@ body.vue-monde #btn-voyage, body.vue-monde #recherche { display: none; }
 .ed-image { display: block; max-height: 180px; max-width: 100%; border-radius: 4px; }
 .coche-mj input { width: 17px; height: 17px; flex: none; }
 body[data-vue]:not([data-vue="carte"]) :is(#ctl-zoom, #legende) { display: none; }
-main:is(#codex, #seance, #joueur, #meca, #lignees, #calendrier) { padding-top: var(--tete, 58px); }
+main:is(#codex, #seance, #joueur, #meca, #lignees, #calendrier, #bibliotheque) { padding-top: var(--tete, 58px); }
 
 /* ── Page de culte : l'Église de la Mort (noir, gris os, violet éteint, cinq bougies) ── */
 .culte-mort { --os: #d9d2c3; --violet: #a596b8; max-width: 860px; padding: 26px 24px; border-radius: 6px; color: var(--os); border: 1px solid #4a4354;
@@ -767,12 +767,12 @@ main:is(#codex, #seance, #joueur, #meca, #lignees, #calendrier) { padding-top: v
 .culte-mort .cs-meta, .culte-mort .cs-meta b { color: #c3bbc9; }
 
 /* ── Calendrier ── */
-#calendrier { position: fixed; inset: 0; z-index: 20; display: none; overflow: hidden; padding-top: 58px;
+#calendrier, #bibliotheque { position: fixed; inset: 0; z-index: 20; display: none; overflow: hidden; padding-top: 58px;
   background: radial-gradient(1200px 700px at 65% -10%, rgba(255,250,232,.6), transparent 60%),
     repeating-linear-gradient(0deg, transparent 0 90px, rgba(92,75,52,.045) 90px 91px), var(--parchemin); }
-#calendrier.ouvert { display: flex; }
-#calendrier .contenu { flex: 1; overflow-y: auto; padding: 26px 4vw 80px; }
-#calendrier .contenu > h2 { font-size: 30px; margin-bottom: 4px; }
+#calendrier.ouvert, #bibliotheque.ouvert { display: flex; }
+#calendrier .contenu, #bibliotheque .contenu { flex: 1; overflow-y: auto; padding: 26px 4vw 80px; }
+#calendrier .contenu > h2, #bibliotheque .contenu > h2 { font-size: 30px; margin-bottom: 4px; }
 .cal-date { font-size: 18px; margin: 10px 0 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .cal-tete { display: flex; align-items: center; justify-content: space-between; max-width: 860px; margin-bottom: 8px; }
 .cal-tete h3 { font-size: 21px; } .cal-tete small { font-size: 14px; color: var(--encre-2); font-weight: 400; }
@@ -785,3 +785,19 @@ main:is(#codex, #seance, #joueur, #meca, #lignees, #calendrier) { padding-top: v
 .cal-quand { font-family: "Cinzel", serif; font-size: 13.5px; color: var(--sang); }
 .cal-duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
 @media (max-width: 640px) { .cal-grille { grid-template-columns: repeat(6, 1fr); } .cal-jour { min-height: 50px; } .cal-ligne { grid-template-columns: 1fr; gap: 2px; } }
+
+/* ── Bibliothèque ── */
+.etagere { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 210px)); gap: 22px; margin-top: 16px; }
+.livre { width: 100%; aspect-ratio: 2 / 3; padding: 18px 16px 18px 26px; display: flex; flex-direction: column; justify-content: space-between; text-align: center; cursor: pointer;
+  border: 1px solid #2c2018; border-radius: 3px 7px 7px 3px; color: #ead9b0; background: linear-gradient(90deg, rgba(0,0,0,.5) 0 10px, rgba(255,255,255,.07) 11px, transparent 16px), #5a3a26; box-shadow: 3px 4px 10px rgba(40,25,10,.45); }
+.livre b { font: 600 21px/1.35 "Cinzel", serif; margin-top: 22%; } .livre small { font: italic 16px "EB Garamond", serif; }
+.livre:hover { transform: translateY(-3px); }
+.livre-mort { color: #d9d2c3; border-color: #4a4354; background: linear-gradient(90deg, rgba(0,0,0,.6) 0 10px, rgba(165,150,184,.22) 11px, transparent 16px), radial-gradient(ellipse at 50% 25%, #2f2838, #121016 75%); }
+.livre-mj { max-width: 680px; margin: 12px 0 0; padding: 10px 14px; border: 1px dashed var(--sang); border-radius: 4px; }
+.lecture { max-width: 680px; margin: 16px 0; font: 19px/1.7 "EB Garamond", serif; }
+.lecture h2 { text-align: center; font-size: 28px; color: inherit; } .lecture-sous { text-align: center; font-style: italic; margin-bottom: 28px; }
+.lecture section { margin-top: 38px; } .lecture h3 { font-size: 19px; line-height: 1.4; margin-bottom: 12px; color: var(--violet, inherit); }
+.lecture section > p { margin-bottom: 14px; }
+.lecture blockquote { margin: 22px 0 0; padding: 14px 10px; text-align: center; border-top: 1px solid #4a4354; border-bottom: 1px solid #4a4354; }
+.lecture blockquote b { display: block; } .lecture blockquote em, .lecture-vers { font-style: italic; }
+.lecture-vers { text-align: center; }
