@@ -1,12 +1,12 @@
 /* ASTERRE — explorer.js · Codex : personnages et lieux rangés par pays, puis par région, avec le raccourci vers le plateau. */
-import { chargerPays } from "./donnees.js?v=39";
-import { boutonAjouter } from "./edition.js?v=39";
-import { S } from "./etat.js?v=39";
-import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=39";
-import { boutonPlateau, lieuDe } from "./seance.js?v=39";
-import { montrerVue } from "./ui.js?v=39";
-import { esc } from "./utils.js?v=39";
-import { visib } from "./visibilite.js?v=39";
+import { chargerPays } from "./donnees.js?v=40";
+import { boutonAjouter } from "./edition.js?v=40";
+import { S } from "./etat.js?v=40";
+import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=40";
+import { boutonPlateau, lieuDe } from "./seance.js?v=40";
+import { montrerVue } from "./ui.js?v=40";
+import { esc } from "./utils.js?v=40";
+import { visib } from "./visibilite.js?v=40";
 
 const E = { pays: null, region: "", cherche: "" }, SANS = "Sans lieu précis";
 const ORDRE = ["Drémora", "Îles Saintes", "Désert Magistral", "Babel", "Avelorn", "Le Continent"];
@@ -17,7 +17,9 @@ function regionLieu(d, l) {
   if (l.region) return l.region;
   const i = (d.iles || []).find(x => x.id === l.ile); return (i && i.nom) || SANS;
 }
-const lieux = () => Object.values(S.paysData || {}).filter(d => !d.estMonde).flatMap(d => (d.lieux || []).filter(l => S.mj || visib("lieu-" + l.id, true)).map(l => ({ l, pays: d.nom, region: regionLieu(d, l) })));
+/* « L'Empire de Drémora » et « Drémora » sont un seul pays : les fiches emploient le nom court. */
+const nomCourt = n => n.replace(/^(L.Empire de|Le Royaume des) /, "");
+const lieux = () => Object.values(S.paysData || {}).filter(d => !d.estMonde).flatMap(d => (d.lieux || []).filter(l => S.mj || visib("lieu-" + l.id, true)).map(l => ({ l, pays: nomCourt(d.nom), region: regionLieu(d, l) })));
 /* Le pays d'un personnage vient de son origine ; sa région, de l'origine (« Drémora — Valmorne ») ou de son premier lieu dans ce pays. */
 function situer(p, tous) {
   let [pays, region] = (p.origine || "Origine inconnue").replace(/\s*\(.*\)/, "").split(" — ").map(x => x.trim());

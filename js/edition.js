@@ -1,9 +1,9 @@
 /* ASTERRE — edition.js · Fenêtres du MJ : direct (connexion, liens, ouvertures), textes joueurs, personnages, lieux et objets ajoutés. */
-import { D, PJS, ecrirePrive, ouvrirMJ, composer, publierBientot, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=39";
-import { S } from "./etat.js?v=39";
-import { fermerPanneau, NOMS_TYPES, pnj } from "./panneaux.js?v=39";
-import { $, esc, toast } from "./utils.js?v=39";
-import { cocheMJ, visib } from "./visibilite.js?v=39";
+import { D, PJS, ecrirePrive, ouvrirMJ, composer, publierBientot, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=40";
+import { S } from "./etat.js?v=40";
+import { fermerPanneau, NOMS_TYPES, pnj } from "./panneaux.js?v=40";
+import { $, esc, toast } from "./utils.js?v=40";
+import { cocheMJ, visib } from "./visibilite.js?v=40";
 
 let dlg = null;
 export function fenetre(html) {

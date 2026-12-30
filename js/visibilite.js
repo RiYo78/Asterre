@@ -1,8 +1,8 @@
 /* ASTERRE — visibilite.js · Règles de visibilité joueur / MJ : révélations et masquages locaux, blocs MJ, secrets, détails, bouton de publication. */
-import { IS_BROWSER, S } from "./etat.js?v=39";
-import { D, sauverEtat } from "./direct.js?v=39";
-import { fenetreDirect } from "./edition.js?v=39";
-import { $, esc, toast } from "./utils.js?v=39";
+import { IS_BROWSER, S } from "./etat.js?v=40";
+import { D, sauverEtat } from "./direct.js?v=40";
+import { fenetreDirect } from "./edition.js?v=40";
+import { $, esc, toast } from "./utils.js?v=40";
 
 /* Tout est fermé aux joueurs tant que le MJ ne l'a pas ouvert ; les points d'une fiche ouverte suivent leur réglage d'origine. */
 const FERMES = /^(pnj|lieu|race|bete|art|esp|chr|chap|pays|noms|onglet|obj|livre|fam|grp)-/;
