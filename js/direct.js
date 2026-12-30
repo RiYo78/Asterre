@@ -1,22 +1,22 @@
 /* ASTERRE — direct.js · Le direct : ce que le MJ révèle est publié en ligne et arrive aussitôt chez les joueurs.
    Le site d'un joueur ne reçoit QUE la table « vue » ; tout le reste demeure chiffré (.mj) ou réservé au MJ (« prive »). */
-import { renderCarte, renderLegende } from "./carte/rendu.js?v=37";
-import { polyLength } from "./carte/geometrie.js?v=37";
-import { renderChapitre, majChapitres } from "./codex.js?v=37";
-import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=37";
-import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=37";
-import { S } from "./etat.js?v=37";
-import { renderJoueur } from "./joueur.js?v=37";
-import { renderLignees } from "./lignees.js?v=37";
-import { renderMeca } from "./meca/alchimie.js?v=37";
-import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=37";
-import { appliquerDes, lieuDe, renderSeance, majTerrain } from "./seance.js?v=37";
-import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=37";
-import { $, estPiece, toast } from "./utils.js?v=37";
-import { renderBibliotheque } from "./bibliotheque.js?v=37";
-import { renderCalendrier } from "./calendrier.js?v=37";
-import { bioLue, dossiersAPublier, empreinte } from "./dossier.js?v=37";
-import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=37";
+import { renderCarte, renderLegende } from "./carte/rendu.js?v=38";
+import { polyLength } from "./carte/geometrie.js?v=38";
+import { renderChapitre, majChapitres } from "./codex.js?v=38";
+import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=38";
+import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=38";
+import { S } from "./etat.js?v=38";
+import { renderJoueur } from "./joueur.js?v=38";
+import { renderLignees } from "./lignees.js?v=38";
+import { renderMeca } from "./meca/alchimie.js?v=38";
+import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=38";
+import { appliquerDes, lieuDe, renderSeance, majTerrain } from "./seance.js?v=38";
+import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=38";
+import { $, estPiece, toast } from "./utils.js?v=38";
+import { renderBibliotheque } from "./bibliotheque.js?v=38";
+import { renderCalendrier } from "./calendrier.js?v=38";
+import { bioLue, dossiersAPublier, empreinte } from "./dossier.js?v=38";
+import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=38";
 
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);
 export const PJS = { thomas: "Thomas", rebecca: "Rebecca" };
@@ -202,8 +202,11 @@ export function projeter() {
   }
   for (const [pj, d] of Object.entries(dossiersAPublier())) pose("signal:" + pj, { e: empreinte(d) }); // le contenu passe par « dossiers », lu avec le lien du joueur
   const s = S.seance, q = s.lieu && lieuDe(s.lieu);
-  const lieuOk = s.lieu && q && visib("lieu-" + q.parent, true) && (q.parent === s.lieu || visib("sl-" + s.lieu, true));
+  const lieuOk = s.lieu && q && visib("lieu-" + q.parent, true) && (q.parent === s.lieu || visib("sl-" + s.lieu, true)) && (!q.dans || visib("sl-" + q.dans, true));
   pose("scene", { pnj: s.pnj.map(id => pnjVu(id) ? id : "?"), lieu: lieuOk ? s.lieu : null, texte: s.texte || "",
+    // Une transformation se voit à la table, même si la personne n'est pas connue : alors sans son nom ni son identifiant.
+    formes: Object.entries(s.formes || {}).map(([id, etat], i) => [S.pays.codex.personnages.find(p => p.id === id), etat, i]).filter(([p]) => p && p.forme)
+      .map(([p, etat, i]) => ({ id: pnjVu(p.id) ? p.id : "?" + i, nom: pnjVu(p.id) ? (p.joueurs || {}).nom || p.nom : "Un garou inconnu", image: p.forme.image || "", libre: etat === "libre" })),
     images: Object.fromEntries(Object.entries(s.images || {}).filter(([id, src]) => pnjVu(id) && !((S.pays.codex.personnages.find(p => p.id === id).galerie || []).some((g, i) => g === src && !visib(`img-${id}-${i + 1}`, true))))) });
   return m;
 }
@@ -261,8 +264,8 @@ function depuisAtelier() {
     const [genre, cle] = id.split(/:(.*)/), infos = (d.infos || []).map(i => ({ ...i, mj: true }));
     if (genre === "fiche") {
       const p = ps.find(x => x.id === cle);
-      if (p) { p.joueurs = { nom: d.nom, titre: d.titre, race: d.race, description: d.description, image: d.image }; p.details = [...(p.details || []), ...infos]; p.noteMJ = d.noteMJ; }
-      else ps.push({ id: cle, nom: d.nom, titre: d.titre, origine: d.origine, race: d.race, portrait: d.image || `images/pnj/${cle}.jpg`, description: d.description, details: infos, galerie: [], secrets: [], lieux: [], affiliations: [], noteMJ: d.noteMJ, ajout: true });
+      if (p) { p.joueurs = { nom: d.nom, titre: d.titre, race: d.race, description: d.description, image: d.image }; p.details = [...(p.details || []), ...infos]; p.noteMJ = d.noteMJ; p.forme = d.forme; }
+      else ps.push({ id: cle, nom: d.nom, titre: d.titre, origine: d.origine, race: d.race, portrait: d.image || `images/pnj/${cle}.jpg`, description: d.description, details: infos, galerie: [], secrets: [], lieux: [], affiliations: [], noteMJ: d.noteMJ, forme: d.forme, ajout: true });
     } else if (genre === "sl") {
       for (const b of Object.values(S.brut)) { const l = (b.lieux || []).find(x => x.id === d.parent); if (l) (l.lieuxNotables = l.lieuxNotables || []).push({ id: cle, nom: d.nom, type: d.type, utilite: d.titre, description: d.description, image: d.image, dans: d.dans, details: infos, noteMJ: d.noteMJ, ajout: true }); }
     } else if (genre === "cal") { // une date ajoutée, ou une date d'origine corrigée
@@ -373,7 +376,7 @@ export async function ouvrirMJ() {
   } catch (e) { console.error(e); toast("⚠ Direct : " + e.message); return false; }
   const e = D.prive.get("etat") || {}, s = D.prive.get("scene") || {};
   S.reveals = new Set(e.reveals || []); S.masques = new Set(e.masques || []);
-  S.seance = { pnj: s.pnj || [], lieu: s.lieu || null, images: s.images || {}, texte: s.texte || "" };
+  S.seance = { pnj: s.pnj || [], lieu: s.lieu || null, images: s.images || {}, texte: s.texte || "", formes: s.formes || {} };
   D.mjPret = true; composer(); publierBientot();
   return true;
 }
@@ -388,7 +391,7 @@ export async function retirerPrive(id) {
   try { await D.B.retirer("prive", [id]); D.prive.delete(id); publierBientot(); return true; } catch (e) { toast("⚠ " + e.message); return false; }
 }
 export const sauverEtat = () => ecrirePrive("etat", { reveals: [...S.reveals], masques: [...S.masques] });
-export const sauverScene = () => ecrirePrive("scene", { pnj: S.seance.pnj, lieu: S.seance.lieu, images: S.seance.images, texte: S.seance.texte || "" });
+export const sauverScene = () => ecrirePrive("scene", { pnj: S.seance.pnj, lieu: S.seance.lieu, images: S.seance.images, texte: S.seance.texte || "", formes: S.seance.formes || {} });
 
 /* ─────────────── Fiches et dés ─────────────── */
 export const peutEditer = pj => S.mj ? D.mjPret : !!D.pj && D.pj === pj;

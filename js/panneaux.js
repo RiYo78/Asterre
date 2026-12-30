@@ -1,13 +1,13 @@
 /* ASTERRE — panneaux.js · Panneau latéral : fiches de lieu, lieu notable, personnage, famille. */
-import { zoomVers } from "./carte/vue.js?v=37";
-import { boutonAjouter, boutonModifier } from "./edition.js?v=37";
-import { bioLue } from "./dossier.js?v=37";
-import { S } from "./etat.js?v=37";
-import { ouvrirGroupe, renderLignees } from "./lignees.js?v=37";
-import { imagesDe } from "./seance.js?v=37";
-import { montrerVue } from "./ui.js?v=37";
-import { $, esc, estPiece, imgHTML } from "./utils.js?v=37";
-import { blocMJ, cocheMJ, detailsHTML, estRevele, secretsHTML, visib } from "./visibilite.js?v=37";
+import { zoomVers } from "./carte/vue.js?v=38";
+import { boutonAjouter, boutonModifier } from "./edition.js?v=38";
+import { bioLue } from "./dossier.js?v=38";
+import { S } from "./etat.js?v=38";
+import { ouvrirGroupe, renderLignees } from "./lignees.js?v=38";
+import { boutonsForme, imagesDe } from "./seance.js?v=38";
+import { montrerVue } from "./ui.js?v=38";
+import { $, esc, estPiece, imgHTML } from "./utils.js?v=38";
+import { blocMJ, cocheMJ, detailsHTML, estRevele, secretsHTML, visib } from "./visibilite.js?v=38";
 
 /* Réservé au MJ : sa note, et ce que lisent les joueurs quand leur texte diffère. */
 function noteHTML(o) {
@@ -113,6 +113,7 @@ export function ouvrirPnj(id, retourVers) {
   if (S.mj && pn.raceVraie) html += `<div class="secret"><span class="sceau-secret">🔒 Vraie race</span> <b class="t">${esc(pn.raceVraie)}</b>${cocheMJ("race-vraie-" + pn.id, false, "Révéler aux joueurs")}</div>`;
   if (S.mj) html += `<div class="secret ${ficheVisible ? "revele" : ""}"><span class="sceau-secret">${ficheVisible ? "👁 Fiche visible des joueurs" : "🔒 Fiche cachée aux joueurs"}</span>
     ${cocheMJ("pnj-" + pn.id, !pn.mjOnly, "Fiche visible pour les joueurs")} ${boutonModifier("fiche", pn.id)}</div>${noteHTML(pn)}`;
+  if (S.mj && pn.forme) html += `<div class="secret"><span class="sceau-secret">🔒 Forme garou</span>${pn.forme.image ? imgHTML(pn.forme.image, pn.nom + ", forme garou") : ""}${boutonsForme(pn)}</div>`;
   html += blocMJ("desc-pnj-" + pn.id, true, `<p>${esc(pn.description)}</p>`, "Description visible");
   if (pn.details && pn.details.length) { html += `<h3>À savoir</h3>` + detailsHTML(pn.details, "det-" + pn.id); }
   const toutes = imagesDe(pn);

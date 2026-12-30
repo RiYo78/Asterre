@@ -1,15 +1,16 @@
 /* ASTERRE — seance.js · Table de Séance : scène partageable, cartes personnage, dés. */
-import { D, PJS, lancerEnLigne, peutLancer, sauverScene } from "./direct.js?v=37";
-import { COULEUR_DEFAUT, brancherCouleurDe, couleurValide, htmlCouleurDe, roulerDes } from "./des3d.js?v=37";
-import { S } from "./etat.js?v=37";
-import { boutonsInvocationMJ, dureeHTML, poserInvocation } from "./fiche.js?v=37";
-import { ficheJ, sauveFiches } from "./joueur.js?v=37";
-import { majPistesUI } from "./musique.js?v=37";
-import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=37";
-import { chargerPays } from "./donnees.js?v=37";
-import { montrerVue } from "./ui.js?v=37";
-import { $, esc, estPiece, imgHTML, toast } from "./utils.js?v=37";
-import { cleDetail, visib } from "./visibilite.js?v=37";
+import { D, PJS, lancerEnLigne, peutLancer, sauverScene } from "./direct.js?v=38";
+import { COULEUR_DEFAUT, brancherCouleurDe, couleurValide, htmlCouleurDe, roulerDes } from "./des3d.js?v=38";
+import { S } from "./etat.js?v=38";
+import { boutonsInvocationMJ, dureeHTML, poserInvocation } from "./fiche.js?v=38";
+import { ficheJ, sauveFiches } from "./joueur.js?v=38";
+import { majPistesUI } from "./musique.js?v=38";
+import { borner, verdict } from "./regles.js?v=38";
+import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=38";
+import { chargerPays } from "./donnees.js?v=38";
+import { montrerVue } from "./ui.js?v=38";
+import { $, esc, estPiece, imgHTML, toast } from "./utils.js?v=38";
+import { cleDetail, visib } from "./visibilite.js?v=38";
 
 /* ── Table de Séance ── */
 export function chargerSeanceHash() {
@@ -113,17 +114,33 @@ export function carteSeance(id) {
       ${meta.length ? `<div class="cs-meta">${meta.map(m => `<span><b>${m[0]}</b> ${esc(m[1])}</span>`).join("")}</div>` : ""}
       ${(vDesc || S.mj) ? `<p class="${vDesc ? "" : "pt-cache"}">${esc(pn.description)}</p>` : ""}
       ${dets.length ? `<ul class="tensions">${dets.map(x => `<li class="${visib(x.k, !x.d.mj) ? "" : "pt-cache"}">${esc(x.d.texte)}</li>`).join("")}</ul>` : ""}
+      ${(S.seance.formes || {})[pn.id] ? "" : boutonsForme(pn)}
       <button class="chip" data-fiche="${esc(pn.id)}">Fiche complète →</button>
     </div></div>`;
 }
 /* ── Sur le terrain : ce que les joueurs ont invoqué, vu par toute la table ── */
 let presents = null; // déjà montrés : l'animation et l'annonce ne jouent que pour une arrivée
-const surTerrain = () => Object.keys(PJS).flatMap(pj => ((S.fichesJoueur[pj] || {}).terrain || []).map(t => ({ ...t, pj, cle: pj + "|" + t.id })));
+const surTerrain = () => Object.keys(PJS).flatMap(pj => ((S.fichesJoueur[pj] || {}).terrain || []).map(t => ({ ...t, pj, cle: pj + "|" + t.id }))).concat(formes().map(t => ({ ...t, garou: true, cle: "forme|" + t.id })));
+/* ── Formes garou : le MJ décide de l'issue, ou laisse le dé 100 contre l'Esprit du personnage ── */
+const formes = () => S.mj ? Object.entries(S.seance.formes || {}).map(([id, e]) => ({ p: pnj(id), e })).filter(x => x.p && x.p.forme).map(({ p, e }) => ({ id: p.id, nom: p.nom, image: p.forme.image, libre: e === "libre" })) : S.seance.formes || [];
+export const boutonsForme = pn => { if (!S.mj || !D.mjPret || !pn || !pn.forme) return ""; const e = (S.seance.formes || {})[pn.id], b = (v, t) => `<button class="chip" data-forme="${esc(pn.id)}|${v}">${t}</button>`;
+  return `<div class="forme-mj"><b>🐺 ${e ? (e === "libre" ? "En forme garou, hors de contrôle" : "En forme garou, sous contrôle") : "Se transformer"}</b><div class="add-row">${b("calme", "Garde le contrôle")}${b("libre", "Perd le contrôle")}${pn.forme.esprit ? b("jet", `🎲 Lancer le dé (Esprit ${+pn.forme.esprit})`) : ""}${e ? b("", "Reprendre forme humaine") : ""}</div></div>`; };
+async function changerForme(id, choix) {
+  const pn = pnj(id); if (!pn || !pn.forme) return; let e = choix;
+  if (choix === "jet") {
+    const score = borner(+pn.forme.esprit), de = await jetD100(); if (de == null) return;
+    const v = verdict(de, score); e = v.ok ? "calme" : "libre"; toast(`${pn.nom} : ${de} contre ${score}. ${v.texte} ${v.ok ? "Garde le contrôle." : "Perd le contrôle."}`);
+  }
+  const f = { ...(S.seance.formes || {}) }; if (e) f[id] = e; else delete f[id];
+  S.seance.formes = f; await sauverScene(); if (S.vue === "seance") renderSeance(); if (S._panneau && S._panneau[0] === "pnj" && S._panneau[1] === id) ouvrirPnj(id, S._panneau[2]);
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-forme]"); if (b && S.mj) { b.disabled = true; const [id, c] = b.dataset.forme.split("|"); changerForme(id, c).finally(() => { b.disabled = false; }); } });
 export function majTerrain(muet) {
-  const l = surTerrain(), neufs = presents && !muet ? l.filter(t => !presents.has(t.cle)) : [], z = $("#terrain"); presents = new Set(l.map(t => t.cle));
-  if (neufs.length && S.vue !== "seance") { toast(`✨ Sur le terrain : ${neufs.map(t => t.nom).join(", ")}`); $("#ong-seance").classList.add("neuf"); }
+  const l = surTerrain(), neufs = presents ? l.filter(t => !presents.has(t.cle)) : [], z = $("#terrain"); presents = new Set(l.map(t => t.cle));
+  if (neufs.length && !muet && S.vue !== "seance") { toast(`✨ Sur le terrain : ${neufs.map(t => t.nom).join(", ")}`); $("#ong-seance").classList.add("neuf"); }
   if (!z) return;
-  z.innerHTML = l.length ? `<h3>Sur le terrain</h3><div class="invocations">${l.map(t => `<section class="carte-outil invocation ${t.libre ? "libre" : ""}"><h4>${esc(t.nom)} <small class="fell">avec ${esc(PJS[t.pj])}</small></h4>
+  z.innerHTML = l.length ? `<h3>Sur le terrain</h3><div class="invocations">${l.map(t => t.garou ? `<section class="carte-outil invocation ${t.libre ? "libre" : ""}"><h4>${esc(t.nom)} <small class="fell">forme garou</small></h4>
+    ${t.image ? `<div class="inv-images ${neufs.some(n => n.cle === t.cle) ? "arrive" : ""}"><img src="${esc(t.image)}" alt="${esc(t.nom)}, forme garou"></div>` : ""}<p class="${t.libre ? "inv-alerte" : ""}">${t.libre ? "Hors de contrôle." : "Sous contrôle."}</p>${S.mj ? boutonsForme(pnj(t.id)) : ""}</section>` : `<section class="carte-outil invocation ${t.libre ? "libre" : ""}"><h4>${esc(t.nom)} <small class="fell">avec ${esc(PJS[t.pj])}</small></h4>
     <div class="inv-images ${neufs.some(n => n.cle === t.cle) ? "arrive" : ""}">${(t.images || []).map(s => `<img src="${esc(s)}" alt="${esc(t.nom)}">`).join("")}</div>${t.libre ? `<p class="inv-alerte">Hors de contrôle.</p>` : ""}${dureeHTML(t)}
     ${S.mj && D.mjPret ? `<div class="add-row mj-actions">${boutonsInvocationMJ(t.cle, t.libre ? "libre" : "calme", t.controle)}</div>` : ""}</section>`).join("")}</div>` : "";
   z.querySelectorAll("[data-inv-mj]").forEach(b => b.addEventListener("click", () => {

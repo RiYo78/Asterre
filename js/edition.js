@@ -1,9 +1,9 @@
 /* ASTERRE — edition.js · Fenêtres du MJ : direct (connexion, liens, ouvertures), textes joueurs, personnages, lieux et objets ajoutés. */
-import { D, PJS, ecrirePrive, ouvrirMJ, composer, publierBientot, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=37";
-import { S } from "./etat.js?v=37";
-import { fermerPanneau, NOMS_TYPES, pnj } from "./panneaux.js?v=37";
-import { $, esc, toast } from "./utils.js?v=37";
-import { cocheMJ, visib } from "./visibilite.js?v=37";
+import { D, PJS, ecrirePrive, ouvrirMJ, composer, publierBientot, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=38";
+import { S } from "./etat.js?v=38";
+import { fermerPanneau, NOMS_TYPES, pnj } from "./panneaux.js?v=38";
+import { $, esc, toast } from "./utils.js?v=38";
+import { cocheMJ, visib } from "./visibilite.js?v=38";
 
 let dlg = null;
 export function fenetre(html) {
@@ -90,6 +90,9 @@ export function editer(genre, cle, defauts = {}) {
     ${zone("description", "Description lue par les joueurs", d.description)}
     ${image ? `<img class="ed-image" src="${esc(image)}" alt="" onerror="this.remove()">` : ""}
     <label class="champ">Image<input type="file" name="fichier" accept="image/*"></label>
+    ${genre === "fiche" ? `<details class="ed-forme" ${d.forme ? "open" : ""}><summary>Forme garou</summary><p class="fell">Laisse vide si le personnage ne se transforme pas. Les joueurs ne voient cette image qu'une fois transformé.</p>
+      ${champ("esprit", "Esprit, pour son jet de contrôle (sur 100)", (d.forme || {}).esprit || "", 'type="number" min="5" max="95"')}${d.forme && d.forme.image ? `<img class="ed-image" src="${esc(d.forme.image)}" alt="" onerror="this.remove()">` : ""}
+      <label class="champ">Image de la forme garou<input type="file" name="fichierForme" accept="image/*"></label></details>` : ""}
     <h3>Informations à révéler</h3><p class="fell">Coché : les joueurs la lisent. Décoché : toi seul.</p>
     <div id="ed-infos">${(d.infos || []).map(i => ligneInfo(i, visib(`${vInfo}-${i.id}`, false))).join("")}</div>
     <button type="button" class="btn" id="ed-plus">+ Information</button>
@@ -106,6 +109,11 @@ export function editer(genre, cle, defauts = {}) {
       for (const k of ["nom", "titre", "race", "origine", "type", "dans", "porteur", "description", "noteMJ"]) if (v.has(k)) doc[k] = v.get(k).trim();
       if (v.has("quantite")) doc.quantite = Math.max(1, +v.get("quantite") || 1);
       if (v.get("fichier") && v.get("fichier").size) doc.image = await D.B.envoyerImage(await reduire(v.get("fichier")));
+      if (genre === "fiche") {
+        const ff = v.get("fichierForme"), forme = { ...(d.forme || {}), esprit: +v.get("esprit") || 0 };
+        if (ff && ff.size) forme.image = await D.B.envoyerImage(await reduire(ff));
+        if (forme.image || forme.esprit) doc.forme = forme; else delete doc.forme;
+      }
       const vus = {}; doc.infos = [];
       f.querySelectorAll(".ligne-info").forEach(z => { const t = z.querySelector("textarea").value.trim(); if (t) { doc.infos.push({ id: z.dataset.iid, texte: t }); vus[z.dataset.iid] = z.querySelector("input").checked; } });
       // Les coches d'abord en mémoire : rien ne part chez les joueurs avant l'enregistrement complet.
