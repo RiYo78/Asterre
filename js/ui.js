@@ -1,21 +1,21 @@
 /* ASTERRE — ui.js · Interface générale : navigation entre onglets, mode MJ, recherche, branchement des contrôles. */
-import { renderCarte } from "./carte/rendu.js?v=35";
-import { animerVB, appliquerVB, coordsSouris, zoomer } from "./carte/vue.js?v=35";
-import { chapitresOuverts, construireCodex, renderChapitre } from "./codex.js?v=35";
-import { livresOuverts, renderBibliotheque } from "./bibliotheque.js?v=35";
-import { ouvrirCalendrier } from "./calendrier.js?v=35";
-import { chargerPays, deverrouillerMJ, remplirChoixPays } from "./donnees.js?v=35";
-import { D } from "./direct.js?v=35";
-import { fenetreDirect } from "./edition.js?v=35";
-import { S } from "./etat.js?v=35";
-import { renderJoueur } from "./joueur.js?v=35";
-import { renderLignees } from "./lignees.js?v=35";
-import { renderMeca } from "./meca/alchimie.js?v=35";
-import { fermerPanneau } from "./panneaux.js?v=35";
-import { renderSeance } from "./seance.js?v=35";
-import { $, esc, toast } from "./utils.js?v=35";
-import { majBoutonMJ, visib } from "./visibilite.js?v=35";
-import { clicLibre, clicLieu, toggleVoyage } from "./voyage/ui.js?v=35";
+import { renderCarte } from "./carte/rendu.js?v=36";
+import { animerVB, appliquerVB, coordsSouris, zoomer } from "./carte/vue.js?v=36";
+import { chapitresOuverts, construireCodex, renderChapitre } from "./codex.js?v=36";
+import { livresOuverts, renderBibliotheque } from "./bibliotheque.js?v=36";
+import { ouvrirCalendrier } from "./calendrier.js?v=36";
+import { chargerPays, deverrouillerMJ, remplirChoixPays } from "./donnees.js?v=36";
+import { D } from "./direct.js?v=36";
+import { fenetreDirect } from "./edition.js?v=36";
+import { S } from "./etat.js?v=36";
+import { renderJoueur } from "./joueur.js?v=36";
+import { renderLignees } from "./lignees.js?v=36";
+import { renderMeca } from "./meca/alchimie.js?v=36";
+import { fermerPanneau } from "./panneaux.js?v=36";
+import { renderSeance } from "./seance.js?v=36";
+import { $, esc, toast } from "./utils.js?v=36";
+import { majBoutonMJ, visib } from "./visibilite.js?v=36";
+import { clicLibre, clicLieu, toggleVoyage } from "./voyage/ui.js?v=36";
 
 /* ─────────────── UI générale ─────────────── */
 /* Un joueur ne voit que les onglets où le MJ a ouvert quelque chose. */

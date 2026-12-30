@@ -1,16 +1,16 @@
 /* ASTERRE — fiche.js · Fiche de personnage : aptitudes, cœurs, invocations, compétences, savoirs, entraînement et leurs jets. Règles : regles.js. */
-import { CARNETS } from "./calendrier.js?v=35";
-import { D, ecrirePrive, peutEditer } from "./direct.js?v=35";
-import { catalogue, changerDossier, competencesDe, dossier } from "./dossier.js?v=35";
-import { COULEUR_DEFAUT, brancherCouleurDe, htmlCouleurDe, roulerDes } from "./des3d.js?v=35";
-import { champ, fenetre, fenetreDirect, jeton, zone } from "./edition.js?v=35";
-import { S } from "./etat.js?v=35";
-import { ficheJ, renderSousJoueur, sauveFiches } from "./joueur.js?v=35";
-import { ouvrirLieu, ouvrirPnj, pnj } from "./panneaux.js?v=35";
-import { DIFFICULTES, GAINS, MAITRISE, RANGS, RUBRIQUES, SCORE_SAVOIR, SEUILS, THEMES, TYPES_COMP, aptitude, aptitudesDe, borner, categorie, rangSavoir, rangTranche, scoreEcart, scoreSavoir, tranche, verdict } from "./regles.js?v=35";
-import { changerCouleurDe, couleurDe, jetD100, monPJ } from "./seance.js?v=35";
-import { montrerVue } from "./ui.js?v=35";
-import { esc, toast } from "./utils.js?v=35";
+import { CARNETS } from "./calendrier.js?v=36";
+import { D, ecrirePrive, peutEditer } from "./direct.js?v=36";
+import { catalogue, changerDossier, competencesDe, dossier } from "./dossier.js?v=36";
+import { COULEUR_DEFAUT, brancherCouleurDe, htmlCouleurDe, roulerDes } from "./des3d.js?v=36";
+import { champ, fenetre, fenetreDirect, jeton, zone } from "./edition.js?v=36";
+import { S } from "./etat.js?v=36";
+import { ficheJ, renderSousJoueur, sauveFiches } from "./joueur.js?v=36";
+import { ouvrirLieu, ouvrirPnj, pnj } from "./panneaux.js?v=36";
+import { DIFFICULTES, GAINS, MAITRISE, RANGS, RUBRIQUES, SCORE_SAVOIR, SEUILS, THEMES, TYPES_COMP, aptitude, aptitudesDe, borner, categorie, rangSavoir, rangTranche, scoreEcart, scoreSavoir, tranche, verdict } from "./regles.js?v=36";
+import { changerCouleurDe, couleurDe, jetD100, monPJ } from "./seance.js?v=36";
+import { montrerVue } from "./ui.js?v=36";
+import { esc, toast } from "./utils.js?v=36";
 
 const pj = () => S.joueur.perso, fiche = () => ficheJ(pj());
 /* Hors ligne, chacun essaie sur son appareil ; en direct, seulement sa fiche. */
@@ -129,20 +129,34 @@ function editerCoeur(i) {
 /* ── Bouh et les goules ── */
 let vientDapparaitre = null; // l'animation ne joue qu'à l'invocation, pas à chaque redessin
 const invocations = () => competencesDe(pj()).filter(c => c.invocation && (!S.mj || c.vue));
+/* État d'une invocation : null, "calme" ou "libre". « terrain » est ce que toute la table voit : les compétences, elles, restent privées. */
+export function poserInvocation(id, c, e) {
+  const f = ficheJ(id), i = c.invocation || c;
+  f.invoque = { ...f.invoque, [c.id]: e };
+  f.terrain = [...(f.terrain || []).filter(t => t.id !== c.id), ...(e ? [{ id: c.id, nom: i.nom, images: i.images, duree: i.duree, controle: !!i.jet, libre: e === "libre" }] : [])];
+  sauveFiches(id);
+}
+/* Boutons du MJ, sur la fiche et sur la table : il décide sans jet ni rang. */
+export const boutonsInvocationMJ = (cle, e, controle) => (e ? [["", "Renvoyer"], ...(controle ? [e === "libre" ? ["calme", "Sous contrôle"] : ["libre", "Hors de contrôle"]] : [])]
+  : controle ? [["calme", "Invoquer, sous contrôle"], ["libre", "Invoquer, hors de contrôle"]] : [["calme", "Invoquer"]]).map(([v, t]) => `<button class="chip" data-inv-mj="${esc(cle)}|${v}">${t}</button>`).join("");
+export const dureeHTML = i => i.duree ? `<p>Temps en jeu : ${esc(i.duree)}.</p>` : "";
 export function htmlInvocations() {
   const l = invocations(), f = fiche(); if (!l.length) return "";
-  return `<div class="invocations">${l.map(c => { const e = (f.invoque || {})[c.id], i = c.invocation; return `<section class="carte-outil invocation ${e ? "la" : ""} ${e === "libre" ? "libre" : ""}"><h4>${esc(i.nom)}</h4>
-    ${e ? `<div class="inv-images ${vientDapparaitre === c.id ? "arrive" : ""}">${i.images.map(s => `<img src="${esc(s)}" alt="${esc(i.nom)}">`).join("")}</div>${e === "libre" ? `<p class="inv-alerte">Hors de contrôle.</p>` : ""}` : `<p class="fell">Pas là pour l'instant.</p>`}
-    ${modifiable() ? `<button class="btn" data-inv-id="${esc(c.id)}">${e ? "Renvoyer" : "Invoquer"}</button>` : ""}</section>`; }).join("")}</div>`;
+  return `<div class="invocations">${l.map(c => { const e = (f.invoque || {})[c.id], i = c.invocation, su = c.niveau > 0; return `<section class="carte-outil invocation ${e ? "la" : ""} ${e === "libre" ? "libre" : ""}"><h4>${esc(i.nom)}</h4>
+    ${e ? `<div class="inv-images ${vientDapparaitre === c.id ? "arrive" : ""}">${i.images.map(s => `<img src="${esc(s)}" alt="${esc(i.nom)}">`).join("")}</div>${e === "libre" ? `<p class="inv-alerte">Hors de contrôle.</p>` : ""}${dureeHTML(i)}` : `<p class="fell">Pas là pour l'instant.</p>`}
+    ${!modifiable() ? "" : S.mj ? `<div class="add-row mj-actions">${boutonsInvocationMJ(c.id, e, i.jet)}</div>${su ? "" : `<p class="fell">Bloqué pour le joueur tant que Novice n'est pas validé, dans Compétences.</p>`}`
+      : `<button class="btn" data-inv-id="${esc(c.id)}" ${su ? "" : "disabled"}>${su ? "" : "🔒 "}${e ? "Renvoyer" : "Invoquer"}</button>${su ? "" : `<p class="fell">Tu ne sais pas encore le faire. Il faut t'entraîner et devenir Novice.</p>`}`}</section>`; }).join("")}</div>`;
 }
 export function brancherPouvoirs(z) {
   vientDapparaitre = null;
   $$(z, "[data-coeur]", "click", b => editerCoeur(+b.dataset.coeur));
+  const pose = (c, e) => { vientDapparaitre = e && !(fiche().invoque || {})[c.id] ? c.id : null; poserInvocation(pj(), c, e); renderSousJoueur(); };
+  $$(z, "[data-inv-mj]", "click", b => { const [id, e] = b.dataset.invMj.split("|"); pose(invocations().find(x => x.id === id), e || null); });
   $$(z, "[data-inv-id]", "click", b => {
-    const f = fiche(), c = invocations().find(x => x.id === b.dataset.invId), pose = e => { vientDapparaitre = e ? c.id : null; f.invoque = { ...f.invoque, [c.id]: e }; enregistrer(); };
-    if ((f.invoque || {})[c.id]) return pose(null);
-    if (!c.invocation.jet) return pose("calme");
-    fenetreJet({ titre: `Invoquer : ${c.invocation.nom}`, note: "Si le jet est raté, elles sortent quand même, mais sans contrôle.", choix: "", score: () => scoreEcart(c.niveau, 1), apres: r => pose(r.ok ? "calme" : "libre") });
+    const c = invocations().find(x => x.id === b.dataset.invId); if (!c.niveau) return;
+    if ((fiche().invoque || {})[c.id]) return pose(c, null);
+    if (!c.invocation.jet) return pose(c, "calme");
+    fenetreJet({ titre: `Invoquer : ${c.invocation.nom}`, note: "Si le jet est raté, elles sortent quand même, mais sans contrôle.", choix: "", score: () => scoreEcart(c.niveau, 1), apres: r => pose(c, r.ok ? "calme" : "libre") });
   });
 }
 /* ── Philies et phobies ── */

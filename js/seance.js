@@ -1,14 +1,15 @@
 /* ASTERRE — seance.js · Table de Séance : scène partageable, cartes personnage, dés. */
-import { D, PJS, lancerEnLigne, peutLancer, sauverScene } from "./direct.js?v=35";
-import { COULEUR_DEFAUT, brancherCouleurDe, couleurValide, htmlCouleurDe, roulerDes } from "./des3d.js?v=35";
-import { S } from "./etat.js?v=35";
-import { ficheJ, sauveFiches } from "./joueur.js?v=35";
-import { majPistesUI } from "./musique.js?v=35";
-import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=35";
-import { chargerPays } from "./donnees.js?v=35";
-import { montrerVue } from "./ui.js?v=35";
-import { $, esc, imgHTML, toast } from "./utils.js?v=35";
-import { cleDetail, visib } from "./visibilite.js?v=35";
+import { D, PJS, lancerEnLigne, peutLancer, sauverScene } from "./direct.js?v=36";
+import { COULEUR_DEFAUT, brancherCouleurDe, couleurValide, htmlCouleurDe, roulerDes } from "./des3d.js?v=36";
+import { S } from "./etat.js?v=36";
+import { boutonsInvocationMJ, dureeHTML, poserInvocation } from "./fiche.js?v=36";
+import { ficheJ, sauveFiches } from "./joueur.js?v=36";
+import { majPistesUI } from "./musique.js?v=36";
+import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=36";
+import { chargerPays } from "./donnees.js?v=36";
+import { montrerVue } from "./ui.js?v=36";
+import { $, esc, imgHTML, toast } from "./utils.js?v=36";
+import { cleDetail, visib } from "./visibilite.js?v=36";
 
 /* ── Table de Séance ── */
 export function chargerSeanceHash() {
@@ -115,6 +116,20 @@ export function carteSeance(id) {
       <button class="chip" data-fiche="${esc(pn.id)}">Fiche complète →</button>
     </div></div>`;
 }
+/* ── Sur le terrain : ce que les joueurs ont invoqué, vu par toute la table ── */
+let presents = null; // déjà montrés : l'animation et l'annonce ne jouent que pour une arrivée
+const surTerrain = () => Object.keys(PJS).flatMap(pj => ((S.fichesJoueur[pj] || {}).terrain || []).map(t => ({ ...t, pj, cle: pj + "|" + t.id })));
+export function majTerrain(muet) {
+  const l = surTerrain(), neufs = presents && !muet ? l.filter(t => !presents.has(t.cle)) : [], z = $("#terrain"); presents = new Set(l.map(t => t.cle));
+  if (neufs.length && S.vue !== "seance") { toast(`✨ Sur le terrain : ${neufs.map(t => t.nom).join(", ")}`); $("#ong-seance").classList.add("neuf"); }
+  if (!z) return;
+  z.innerHTML = l.length ? `<h3>Sur le terrain</h3><div class="invocations">${l.map(t => `<section class="carte-outil invocation ${t.libre ? "libre" : ""}"><h4>${esc(t.nom)} <small class="fell">avec ${esc(PJS[t.pj])}</small></h4>
+    <div class="inv-images ${neufs.some(n => n.cle === t.cle) ? "arrive" : ""}">${(t.images || []).map(s => `<img src="${esc(s)}" alt="${esc(t.nom)}">`).join("")}</div>${t.libre ? `<p class="inv-alerte">Hors de contrôle.</p>` : ""}${dureeHTML(t)}
+    ${S.mj && D.mjPret ? `<div class="add-row mj-actions">${boutonsInvocationMJ(t.cle, t.libre ? "libre" : "calme", t.controle)}</div>` : ""}</section>`).join("")}</div>` : "";
+  z.querySelectorAll("[data-inv-mj]").forEach(b => b.addEventListener("click", () => {
+    const [pj, id, e] = b.dataset.invMj.split("|"), t = l.find(x => x.pj === pj && x.id === id); poserInvocation(pj, { id, nom: t.nom, images: t.images, duree: t.duree, jet: t.controle }, e || null); majTerrain();
+  }));
+}
 export function renderSeance() {
   const c = $("#seance-contenu"), sel = S.seance;
   const lieux = S.mj ? Object.values(S.paysData).flatMap(d => (d.lieux || []).flatMap(l => [l, ...(l.lieuxNotables || [])])) : [];
@@ -160,7 +175,7 @@ export function renderSeance() {
     </div>`;
   }
   if (sel.texte && !S.mj) html += `<p class="scene-texte">${esc(sel.texte)}</p>`;
-  html += `<div class="grille-seance">` + sel.pnj.map(carteSeance).join("") + `</div>`;
+  html += `<div id="terrain"></div><div class="grille-seance">` + sel.pnj.map(carteSeance).join("") + `</div>`;
   if (!sel.pnj.length && !sel.lieu && !sel.texte) html += `<p class="fell" style="max-width:640px">${S.mj ? "Composez votre scène : choisissez jusqu'à six personnages et un lieu. Vos joueurs la voient aussitôt, avec seulement ce que vous avez rendu visible." : "Le Maître du Jeu prépare la scène…"}</p>`;
   if (!S.mj) html += outils;
   c.innerHTML = html;
@@ -199,5 +214,5 @@ export function renderSeance() {
   }));
   const zc = c.querySelector("#de-couleur"), palette = () => { zc.innerHTML = htmlCouleurDe(couleurDe(monPJ())); brancherCouleurDe(zc, x => { changerCouleurDe(x); palette(); majDesUI(); }); };
   if (zc) palette();
-  majDesUI(); majPistesUI();
+  majDesUI(); majPistesUI(); majTerrain(true);
 }

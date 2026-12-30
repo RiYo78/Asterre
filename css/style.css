@@ -845,3 +845,4 @@ button.coeur { cursor: pointer; } button.coeur:hover b { text-decoration: underl
 .bio-phrase { display: flex; align-items: flex-start; gap: 9px; padding: 5px 0; cursor: pointer; } .bio-phrase input { flex: none; margin-top: 5px; }
 .de-libre { display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--encre-2); cursor: pointer; } .de-libre input { width: 34px; height: 28px; padding: 0; border: 1px solid var(--encre-3); background: none; cursor: pointer; }
 .de-toile { display: block; max-width: 100%; margin: 4px 0; } .jet-des .de-toile { margin: 4px auto; } .jet-des { min-height: 0; } #zone-des .de-lu { min-height: 92px; }
+#terrain h3 { margin-top: 6px; } #terrain h4 small { text-transform: none; letter-spacing: 0; } .btn:disabled { opacity: .55; cursor: not-allowed; }

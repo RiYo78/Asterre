@@ -1,9 +1,9 @@
 /* ASTERRE — dossier.js · Le dossier d'un personnage : ce que le MJ décide (compétences ouvertes, savoirs, cœurs).
    La source reste chez le MJ (« prive », ligne pj:<id>). Chaque joueur ne reçoit que son dossier, réduit à ce qui est ouvert. */
-import { D, PJS, ecrirePrive } from "./direct.js?v=35";
-import { S } from "./etat.js?v=35";
-import { rangComp, rangSavoir } from "./regles.js?v=35";
-import { visib } from "./visibilite.js?v=35";
+import { D, PJS, ecrirePrive } from "./direct.js?v=36";
+import { S } from "./etat.js?v=36";
+import { rangComp, rangSavoir } from "./regles.js?v=36";
+import { visib } from "./visibilite.js?v=36";
 
 const clone = o => JSON.parse(JSON.stringify(o));
 const VIDE = { coeurs: null, comp: {}, savoirs: [], ageCorps: null };
@@ -24,6 +24,8 @@ export async function changerDossier(pj, f) { const d = dossier(pj); f(d); retur
 
 const lienVu = r => !r ? false : r.genre === "livre" ? visib("livre-" + r.id, false) : r.genre === "lieu" ? visib("lieu-" + r.id, true)
   : r.genre === "pnj" ? S.pays.codex.personnages.some(p => p.id === r.id && visib("pnj-" + r.id, !p.mjOnly)) : false;
+/* La durée d'une invocation au rang atteint ; les suivantes restent chez le MJ. */
+const invocationAu = (i, niveau) => { if (!i) return i; const { durees, ...r } = i; return { ...r, duree: niveau ? (durees || [])[niveau - 1] : undefined }; };
 /* Ce que le joueur reçoit : jamais une compétence cachée, un palier fermé, un texte fermé ou une note. */
 export function projDossier(pj) {
   const d = dossier(pj);
@@ -31,7 +33,7 @@ export function projDossier(pj) {
     ageCorps: d.ageCorps, coeurs: d.coeurs && d.coeurs.map(c => ({ plein: !!c.plein, sien: !!c.sien, nom: c.nom || "", magie: c.magie || "" })),
     competences: catalogue(pj).filter(c => (d.comp[c.id] || {}).vue).map(c => {
       const e = d.comp[c.id], k = e.ouverts || 0;
-      return { id: c.id, nom: c.nom, type: c.type, apt: c.apt, maitrise: c.maitrise, autonome: c.autonome, prof: c.prof, invocation: c.invocation, description: k || c.invocation ? c.description : "", rang: e.rang || 0, niveau: rangComp(c, e.rang || 0),
+      return { id: c.id, nom: c.nom, type: c.type, apt: c.apt, maitrise: c.maitrise, autonome: c.autonome, prof: c.prof, invocation: invocationAu(c.invocation, rangComp(c, e.rang || 0)), description: k || c.invocation ? c.description : "", rang: e.rang || 0, niveau: rangComp(c, e.rang || 0),
         paliers: c.paliers.map((p, i) => i < k ? { nom: p.nom, h: p.h, objectif: p.objectif, debloque: p.debloque, technique: p.technique } : { nom: p.nom, ferme: true }) };
     }),
     savoirs: d.savoirs.filter(s => s.vu).map(s => ({ id: s.id, nom: s.nom, theme: s.theme, xp: s.xp, maitre: !!s.maitre, sources: s.sources, textes: Object.fromEntries(Object.entries(s.textes || {}).filter(([r]) => +r <= rangSavoir(s) && (s.ouverts || []).includes(+r))), lien: lienVu(s.lien) ? s.lien : undefined }))
@@ -41,7 +43,7 @@ export function projDossier(pj) {
 export function competencesDe(pj) {
   const d = dossier(pj); if (!d) return [];
   if (!S.mj) return d.competences || [];
-  return catalogue(pj).map(c => { const e = d.comp[c.id] || {}; return { ...c, vue: !!e.vue, ouverts: e.ouverts || 0, rang: e.rang || 0, niveau: rangComp(c, e.rang || 0) }; });
+  return catalogue(pj).map(c => { const e = d.comp[c.id] || {}; return { ...c, invocation: invocationAu(c.invocation, rangComp(c, e.rang || 0)), vue: !!e.vue, ouverts: e.ouverts || 0, rang: e.rang || 0, niveau: rangComp(c, e.rang || 0) }; });
 }
 /* ── Biographie, phrase par phrase : le MJ cache celles qu'il veut (ligne bio:<id>). Une phrase nouvelle ou corrigée reste cachée tant qu'il ne l'a pas revue. ── */
 export const texteLu = p => (p.joueurs || {}).description !== undefined ? p.joueurs.description : p.description || "";
