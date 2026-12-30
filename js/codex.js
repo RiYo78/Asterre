@@ -1,18 +1,17 @@
 /* ASTERRE — codex.js · Onglet Codex : chapitres (géographie, lois, religions, chronologie, personnages, races, bestiaire…). */
-import { chargerPays } from "./donnees.js?v=38";
-import { boutonAjouter } from "./edition.js?v=38";
-import { S } from "./etat.js?v=38";
-import { ouvrirGroupe, renderLignees } from "./lignees.js?v=38";
-import { famille, ouvrirPnj, pnj } from "./panneaux.js?v=38";
-import { montrerVue } from "./ui.js?v=38";
-import { $, esc, imgHTML } from "./utils.js?v=38";
-import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=38";
+import { chargerPays } from "./donnees.js?v=39";
+import { S } from "./etat.js?v=39";
+import { renderExplorer } from "./explorer.js?v=39";
+import { allerGroupe } from "./groupes.js?v=39";
+import { famille, ouvrirPnj, pnj } from "./panneaux.js?v=39";
+import { $, esc, imgHTML } from "./utils.js?v=39";
+import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=39";
 
 /* ─────────────── Codex ─────────────── */
 export const CHAPITRES = [
   ["geographie", "🌍 Géographie"], ["lois", "📜 Lois & Interdits"], ["religions", "⛪ Religions"], ["familles", "🛡 Familles & Blasons"],
   ["economie", "💰 Économie"], ["politique", "👑 Politique"], ["armees", "⚔ Armées"],
-  ["chronologie", "📅 Chronologie"], ["personnages", "👤 Personnages"], ["races", "🧬 Races"], ["bestiaire", "🩸 Bestiaire"], ["artefacts", "📿 Artefacts"], ["esprits", "🌀 Esprits Primordiaux"]
+  ["chronologie", "📅 Chronologie"], ["personnages", "👤 Personnages"], ["lieux", "🏰 Lieux"], ["races", "🧬 Races"], ["bestiaire", "🩸 Bestiaire"], ["artefacts", "📿 Artefacts"], ["esprits", "🌀 Esprits Primordiaux"]
 ];
 export function construireCodex() {
   const nav = $("#codex-nav");
@@ -29,7 +28,7 @@ export function construireCodex() {
 /* Chapitres où le joueur a quelque chose à lire (tous pour le MJ). */
 export function chapitresOuverts() {
   const cx = S.pays.codex;
-  return CHAPITRES.map(c => c[0]).filter(ch => S.mj || (Array.isArray(cx[ch]) ? cx[ch].length : cx[ch] && Object.keys(cx[ch]).length)).sort((a, b) => (b === "personnages") - (a === "personnages"));
+  return CHAPITRES.map(c => c[0]).filter(ch => S.mj || (ch === "lieux" ? Object.values(S.paysData || {}).some(d => (d.lieux || []).length) : Array.isArray(cx[ch]) ? cx[ch].length : cx[ch] && Object.keys(cx[ch]).length)).sort((a, b) => (b === "personnages") - (a === "personnages"));
 }
 export function majChapitres() {
   const o = chapitresOuverts(), nav = $("#codex-nav");
@@ -44,6 +43,8 @@ export function articleHTML(sec, prefix) {
 export function renderChapitre(ch) {
   const c = $("#codex-contenu"), cx = S.pays.codex;
   S._codexPerime = false;
+  if (ch === "personnages" || ch === "lieux") { const haut = c.dataset.ch === ch ? c.scrollTop : 0; c.dataset.ch = ch; renderExplorer(c, ch); c.scrollTop = haut; return; }
+  c.dataset.ch = ch;
   let html = "";
   const CHAP_NAT = { lois: "Lois & Interdits", religions: "Religions", politique: "Politique", economie: "Économie", armees: "Armées", familles: "Familles & Blasons" };
   if (CHAP_NAT[ch]) {
@@ -88,23 +89,6 @@ export function renderChapitre(ch) {
         .map(({ e, k, def }) => `
         <li class="${visib(k, def) ? "" : "pt-cache"}" data-bloc="${esc(k)}"><span class="date">${esc(e.date)}</span>${e.epoque ? ` <small class="epoque">· époque ${esc(e.epoque)}</small>` : ""}<br>${esc(e.evenement)}
         ${e.lieux.length ? `<div class="liens-lieux">📍 ${e.lieux.filter(id => tousLieux[id]).map(id => esc(tousLieux[id].nom)).join(" · ")}</div>` : ""}${cocheMJ(k, def, "Visible")}</li>`).join("") + `</ul>`;
-  } else if (ch === "personnages") {
-    const visiblesPnj = cx.personnages.filter(p => S.mj || visib("pnj-" + p.id, !p.mjOnly));
-    const ordre = ["Îles Saintes", "Drémora", "Babel", "Désert Magistral", "Eden"];
-    const groupes = {};
-    for (const p of visiblesPnj) (groupes[p.origine || "Origine inconnue"] = groupes[p.origine || "Origine inconnue"] || []).push(p);
-    const regions = Object.keys(groupes).sort((a, b) => {
-      const ia = ordre.indexOf(a), ib = ordre.indexOf(b);
-      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b, "fr");
-    });
-    html = `<h2>Personnages</h2><div class="filet"></div>${boutonAjouter("fiche", "Ajouter un personnage")}` + regions.map(r => `
-      <h3 class="titre-region">${esc(r)} <small>· ${groupes[r].length}</small></h3>
-      <div class="grille-pnj">` +
-      groupes[r].map(p => `
-        <div class="carte-pnj ${visib("pnj-" + p.id, !p.mjOnly) ? "" : "mj-only"}" data-pnj="${p.id}" tabindex="0" role="button" aria-label="${esc(p.nom)}">
-          <div class="portrait"><img src="${esc(p.portrait)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Portrait à venir'}))"></div>
-          <div class="infos"><b>${visib("pnj-" + p.id, !p.mjOnly) ? "" : "🔒 "}${esc(p.nom)}</b><small>${esc(p.titre || "")}</small></div>
-        </div>`).join("") + `</div>`).join("");
   } else if (ch === "races") {
     const races = (cx.races || []).filter(r => S.mj || visib("race-" + r.id, !r.mjOnly));
     const cats = [];
@@ -180,7 +164,7 @@ export function renderChapitre(ch) {
   c.querySelectorAll("[data-pays]").forEach(b => b.addEventListener("click", () => { S._paysCodex = b.dataset.pays; renderChapitre(ch); }));
   c.querySelectorAll("[data-allerpays]").forEach(b => b.addEventListener("click", () => chargerPays(b.dataset.allerpays)));
   c.querySelectorAll("[data-best]").forEach(b => b.addEventListener("click", () => { S._sousBest = b.dataset.best; renderChapitre("bestiaire"); }));
-  c.querySelectorAll("[data-grp]").forEach(b => b.addEventListener("click", () => { montrerVue("lignees"); S.lignees.mode = "groupes"; renderLignees(); ouvrirGroupe(b.dataset.grp); }));
+  c.querySelectorAll("[data-grp]").forEach(b => b.addEventListener("click", () => allerGroupe(b.dataset.grp)));
   c.querySelectorAll("[data-pnj]").forEach(k => {
     const go = () => ouvrirPnj(k.dataset.pnj);
     k.addEventListener("click", go);

@@ -1,13 +1,13 @@
 /* ASTERRE — panneaux.js · Panneau latéral : fiches de lieu, lieu notable, personnage, famille. */
-import { zoomVers } from "./carte/vue.js?v=38";
-import { boutonAjouter, boutonModifier } from "./edition.js?v=38";
-import { bioLue } from "./dossier.js?v=38";
-import { S } from "./etat.js?v=38";
-import { ouvrirGroupe, renderLignees } from "./lignees.js?v=38";
-import { boutonsForme, imagesDe } from "./seance.js?v=38";
-import { montrerVue } from "./ui.js?v=38";
-import { $, esc, estPiece, imgHTML } from "./utils.js?v=38";
-import { blocMJ, cocheMJ, detailsHTML, estRevele, secretsHTML, visib } from "./visibilite.js?v=38";
+import { zoomVers } from "./carte/vue.js?v=39";
+import { boutonAjouter, boutonModifier } from "./edition.js?v=39";
+import { bioLue } from "./dossier.js?v=39";
+import { S } from "./etat.js?v=39";
+import { allerGroupe, groupesDe } from "./groupes.js?v=39";
+import { boutonPlateau, boutonsForme, imagesDe } from "./seance.js?v=39";
+import { montrerVue } from "./ui.js?v=39";
+import { $, esc, estPiece, imgHTML } from "./utils.js?v=39";
+import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=39";
 
 /* Réservé au MJ : sa note, et ce que lisent les joueurs quand leur texte diffère. */
 function noteHTML(o) {
@@ -35,7 +35,7 @@ export function ouvrirLieu(id) {
       <tr><td>Dirigeant</td><td>${esc(l.dirigeant)}</td></tr>
     </table>`;
   if (S.mj) html += `<div class="secret ${visib("lieu-" + l.id, true) ? "revele" : ""}"><span class="sceau-secret">${visib("lieu-" + l.id, true) ? "👁 Lieu visible des joueurs" : "🔒 Lieu caché aux joueurs"}</span>
-    ${cocheMJ("lieu-" + l.id, true, "Lieu visible sur la carte des joueurs")}</div>`;
+    ${cocheMJ("lieu-" + l.id, true, "Lieu visible sur la carte des joueurs")} ${boutonPlateau("lieu", l.id)}</div>`;
   html += blocMJ("desc-lieu-" + l.id, true, `<p>${esc(l.description)}</p>`, "Description visible");
   if (l.histoire) html += blocMJ("hist-lieu-" + l.id, true, `<h3>Histoire</h3><p>${esc(l.histoire)}</p>`, "Histoire visible");
   if ((l.images || []).length > 1) html += `<h3>Galerie</h3>` + l.images.slice(1).map(src => imgHTML(src, l.nom)).join("");
@@ -74,7 +74,7 @@ export function ouvrirSousLieu(sid) {
     <div class="accroche">${lieu ? esc(lieu.nom) + " · " : ""}${esc(parent.nom)}</div>
     ${imgHTML(sl.image || `images/lieux/${parent.id}/${sl.id}.jpg`, sl.nom)}`;
   if (S.mj) html += `<div class="secret ${visib("sl-" + sid, true) ? "revele" : ""}"><span class="sceau-secret">${visib("sl-" + sid, true) ? "👁 Visible des joueurs" : "🔒 Caché aux joueurs"}</span>
-    ${cocheMJ("sl-" + sid, true, lieu ? "Pièce visible pour les joueurs" : "Lieu notable visible pour les joueurs")}</div>`;
+    ${cocheMJ("sl-" + sid, true, lieu ? "Pièce visible pour les joueurs" : "Lieu notable visible pour les joueurs")} ${boutonPlateau("lieu", sid)}</div>`;
   if (sl.description) html += blocMJ("desc-sl-" + sid, true, `<p>${esc(sl.description)}</p>`, "Description visible");
   if (sl.utilite && !sl.details) html += `<h3>Que peut-on y faire ?</h3><p>${esc(sl.utilite)}</p>`;
   if (sl.details) html += detailsHTML(sl.details, "sld-" + sid) + noteHTML(sl);
@@ -112,7 +112,7 @@ export function ouvrirPnj(id, retourVers) {
   if (meta.length) html += `<table class="meta">` + meta.map(m => `<tr><td>${m[0]}</td><td>${esc(m[1])}</td></tr>`).join("") + `</table>`;
   if (S.mj && pn.raceVraie) html += `<div class="secret"><span class="sceau-secret">🔒 Vraie race</span> <b class="t">${esc(pn.raceVraie)}</b>${cocheMJ("race-vraie-" + pn.id, false, "Révéler aux joueurs")}</div>`;
   if (S.mj) html += `<div class="secret ${ficheVisible ? "revele" : ""}"><span class="sceau-secret">${ficheVisible ? "👁 Fiche visible des joueurs" : "🔒 Fiche cachée aux joueurs"}</span>
-    ${cocheMJ("pnj-" + pn.id, !pn.mjOnly, "Fiche visible pour les joueurs")} ${boutonModifier("fiche", pn.id)}</div>${noteHTML(pn)}`;
+    ${cocheMJ("pnj-" + pn.id, !pn.mjOnly, "Fiche visible pour les joueurs")} ${boutonPlateau("pnj", pn.id)} ${boutonModifier("fiche", pn.id)}</div>${noteHTML(pn)}`;
   if (S.mj && pn.forme) html += `<div class="secret"><span class="sceau-secret">🔒 Forme garou</span>${pn.forme.image ? imgHTML(pn.forme.image, pn.nom + ", forme garou") : ""}${boutonsForme(pn)}</div>`;
   html += blocMJ("desc-pnj-" + pn.id, true, `<p>${esc(pn.description)}</p>`, "Description visible");
   if (pn.details && pn.details.length) { html += `<h3>À savoir</h3>` + detailsHTML(pn.details, "det-" + pn.id); }
@@ -125,11 +125,9 @@ export function ouvrirPnj(id, retourVers) {
     }).join("");
     if (items) html += `<h3>Galerie</h3>` + items;
   }
-  if (pn.affiliations && pn.affiliations.length) {
-    const vis = pn.affiliations.filter(af => !af.mj || S.mj || estRevele("grp-" + af.gid));
-    if (vis.length) html += `<h3>Affiliations</h3><div class="chips">` +
-      vis.map(af => `<span class="chip chip-grp" data-grp="${esc(af.gid)}">${af.mj ? "🔒 " : ""}${esc(af.groupe)}${af.rang ? ` — <i>${esc(af.rang)}</i>` : ""}</span>`).join("") + `</div>`;
-  }
+  const grps = groupesDe(pn.id), fams = (S.pays.codex.lignees || []).filter(f => JSON.stringify(f.racines).includes(`"ref":"${pn.id}"`));
+  if (grps.length) html += `<h3>Groupes</h3><div class="chips">` + grps.map(({ g, m, cache }) => `<span class="chip chip-grp" data-grp="${esc(g.id)}">${cache ? "🔒 " : ""}${esc(g.nom)}${m.rang ? ` · <i>${esc(m.rang)}</i>` : ""}</span>`).join("") + `</div>`;
+  if (fams.length) html += `<h3>Famille</h3><div class="chips">` + fams.map(f => `<span class="chip" data-arbre="${esc(f.id)}">🌳 ${esc(f.nom)}</span>`).join("") + `</div>`;
   html += secretsHTML(pn.secrets);
   if (pn.lieux && pn.lieux.length) html += `<h3>Lié aux lieux</h3><div class="chips">` +
     pn.lieux.map(lid => S.lieux[lid] ? `<span class="chip" data-lieu="${lid}">📍 ${esc(S.lieux[lid].nom)}</span>` : "").join("") + `</div>`;
@@ -139,7 +137,8 @@ export function ouvrirPnj(id, retourVers) {
   p.querySelectorAll("[data-lieu]").forEach(c => c.addEventListener("click", () => {
     montrerVue("carte"); ouvrirLieu(c.dataset.lieu); zoomVers(S.lieux[c.dataset.lieu].pos, 620);
   }));
-  p.querySelectorAll("[data-grp]").forEach(c => c.addEventListener("click", () => { montrerVue("lignees"); S.lignees.mode = "groupes"; renderLignees(); ouvrirGroupe(c.dataset.grp); }));
+  p.querySelectorAll("[data-grp]").forEach(c => c.addEventListener("click", () => allerGroupe(c.dataset.grp)));
+  p.querySelectorAll("[data-arbre]").forEach(c => c.addEventListener("click", () => { S.lignees.ouvert = c.dataset.arbre; montrerVue("lignees"); }));
 }
 export function ouvrirFamille(fid, retourVers) {
   const f = famille(fid); if (!f) return;

@@ -1,7 +1,7 @@
 /* ASTERRE — meca/alchimie.js · Onglet Mécaniques : fiche Alchimie (table des jets, sigils, rites, simulateur). */
-import { S } from "../etat.js?v=38";
-import { $, esc } from "../utils.js?v=38";
-import { cocheMJ } from "../visibilite.js?v=38";
+import { S } from "../etat.js?v=39";
+import { $, esc } from "../utils.js?v=39";
+import { cocheMJ } from "../visibilite.js?v=39";
 
 /* ═══════════════ MÉCANIQUES ═══════════════ */
 export const CAT_SIGIL = { Cosmique: "#7d5fbf", "Élément": "#d9601f", "État": "#3f7bbf", "Matériau": "#806040", Race: "#3f9d5f" };

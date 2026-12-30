@@ -1,39 +1,41 @@
-import * as bibliotheque from "./bibliotheque.js?v=38";
-import * as calendrier from "./calendrier.js?v=38";
-import * as carte_geometrie from "./carte/geometrie.js?v=38";
-import * as carte_rendu from "./carte/rendu.js?v=38";
-import { renderCarte, renderLegende } from "./carte/rendu.js?v=38";
-import * as carte_vue from "./carte/vue.js?v=38";
-import * as codex from "./codex.js?v=38";
-import { construireCodex } from "./codex.js?v=38";
-import * as direct from "./direct.js?v=38";
-import { composer } from "./direct.js?v=38";
-import * as edition from "./edition.js?v=38";
-import * as donnees from "./donnees.js?v=38";
-import { VERSION, deverrouillerMJ, remplirChoixPays } from "./donnees.js?v=38";
-import * as dossier from "./dossier.js?v=38";
-import * as fiche from "./fiche.js?v=38";
-import * as regles from "./regles.js?v=38";
-import * as etat from "./etat.js?v=38";
-import { IS_BROWSER, S } from "./etat.js?v=38";
-import * as joueur from "./joueur.js?v=38";
-import { chargeFiches } from "./joueur.js?v=38";
-import * as lignees from "./lignees.js?v=38";
-import * as meca_alchimie from "./meca/alchimie.js?v=38";
-import * as musique from "./musique.js?v=38";
-import { initMusique } from "./musique.js?v=38";
-import * as panneaux from "./panneaux.js?v=38";
-import * as seance from "./seance.js?v=38";
-import { chargerSeanceHash } from "./seance.js?v=38";
-import * as ui from "./ui.js?v=38";
-import { brancherUI, majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=38";
-import * as utils from "./utils.js?v=38";
-import { $, esc } from "./utils.js?v=38";
-import * as visibilite from "./visibilite.js?v=38";
-import { majBoutonMJ } from "./visibilite.js?v=38";
-import { chargeReglagesVoyage } from "./voyage/ui.js?v=38";
-import * as voyage_moteur from "./voyage/moteur.js?v=38";
-import * as voyage_ui from "./voyage/ui.js?v=38";
+import * as bibliotheque from "./bibliotheque.js?v=39";
+import * as calendrier from "./calendrier.js?v=39";
+import * as carte_geometrie from "./carte/geometrie.js?v=39";
+import * as carte_rendu from "./carte/rendu.js?v=39";
+import { renderCarte, renderLegende } from "./carte/rendu.js?v=39";
+import * as carte_vue from "./carte/vue.js?v=39";
+import * as codex from "./codex.js?v=39";
+import { construireCodex } from "./codex.js?v=39";
+import * as direct from "./direct.js?v=39";
+import { composer } from "./direct.js?v=39";
+import * as edition from "./edition.js?v=39";
+import * as donnees from "./donnees.js?v=39";
+import { VERSION, deverrouillerMJ, remplirChoixPays } from "./donnees.js?v=39";
+import * as dossier from "./dossier.js?v=39";
+import * as fiche from "./fiche.js?v=39";
+import * as regles from "./regles.js?v=39";
+import * as etat from "./etat.js?v=39";
+import { IS_BROWSER, S } from "./etat.js?v=39";
+import * as joueur from "./joueur.js?v=39";
+import { chargeFiches } from "./joueur.js?v=39";
+import * as explorer from "./explorer.js?v=39";
+import * as groupes from "./groupes.js?v=39";
+import * as lignees from "./lignees.js?v=39";
+import * as meca_alchimie from "./meca/alchimie.js?v=39";
+import * as musique from "./musique.js?v=39";
+import { initMusique } from "./musique.js?v=39";
+import * as panneaux from "./panneaux.js?v=39";
+import * as seance from "./seance.js?v=39";
+import { chargerSeanceHash } from "./seance.js?v=39";
+import * as ui from "./ui.js?v=39";
+import { brancherUI, majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=39";
+import * as utils from "./utils.js?v=39";
+import { $, esc } from "./utils.js?v=39";
+import * as visibilite from "./visibilite.js?v=39";
+import { majBoutonMJ } from "./visibilite.js?v=39";
+import { chargeReglagesVoyage } from "./voyage/ui.js?v=39";
+import * as voyage_moteur from "./voyage/moteur.js?v=39";
+import * as voyage_ui from "./voyage/ui.js?v=39";
 
 /* ══════════════════════════════════════════════════════════
    ASTERRE — Carte Interactive du Monde
@@ -80,4 +82,4 @@ if (IS_BROWSER) {
 }
 
 /* Accès console pour le débogage : window.ASTERRE.S, window.ASTERRE.chargerPays(…), etc. */
-if (IS_BROWSER) window.ASTERRE = Object.assign({}, bibliotheque, calendrier, carte_geometrie, carte_rendu, carte_vue, codex, direct, donnees, dossier, edition, etat, fiche, regles, joueur, lignees, meca_alchimie, musique, panneaux, seance, ui, utils, visibilite, voyage_moteur, voyage_ui);
+if (IS_BROWSER) window.ASTERRE = Object.assign({}, bibliotheque, calendrier, carte_geometrie, carte_rendu, carte_vue, codex, direct, donnees, dossier, edition, etat, explorer, fiche, groupes, regles, joueur, lignees, meca_alchimie, musique, panneaux, seance, ui, utils, visibilite, voyage_moteur, voyage_ui);

@@ -1,21 +1,22 @@
 /* ASTERRE — ui.js · Interface générale : navigation entre onglets, mode MJ, recherche, branchement des contrôles. */
-import { renderCarte } from "./carte/rendu.js?v=38";
-import { animerVB, appliquerVB, coordsSouris, zoomer } from "./carte/vue.js?v=38";
-import { chapitresOuverts, construireCodex, renderChapitre } from "./codex.js?v=38";
-import { livresOuverts, renderBibliotheque } from "./bibliotheque.js?v=38";
-import { ouvrirCalendrier } from "./calendrier.js?v=38";
-import { chargerPays, deverrouillerMJ, remplirChoixPays } from "./donnees.js?v=38";
-import { D } from "./direct.js?v=38";
-import { fenetreDirect } from "./edition.js?v=38";
-import { S } from "./etat.js?v=38";
-import { renderJoueur } from "./joueur.js?v=38";
-import { renderLignees } from "./lignees.js?v=38";
-import { renderMeca } from "./meca/alchimie.js?v=38";
-import { fermerPanneau } from "./panneaux.js?v=38";
-import { renderSeance } from "./seance.js?v=38";
-import { $, esc, toast } from "./utils.js?v=38";
-import { majBoutonMJ, visib } from "./visibilite.js?v=38";
-import { clicLibre, clicLieu, toggleVoyage } from "./voyage/ui.js?v=38";
+import { renderCarte } from "./carte/rendu.js?v=39";
+import { animerVB, appliquerVB, coordsSouris, zoomer } from "./carte/vue.js?v=39";
+import { chapitresOuverts, construireCodex, renderChapitre } from "./codex.js?v=39";
+import { livresOuverts, renderBibliotheque } from "./bibliotheque.js?v=39";
+import { ouvrirCalendrier } from "./calendrier.js?v=39";
+import { chargerPays, deverrouillerMJ, remplirChoixPays } from "./donnees.js?v=39";
+import { D } from "./direct.js?v=39";
+import { fenetreDirect } from "./edition.js?v=39";
+import { S } from "./etat.js?v=39";
+import { renderJoueur } from "./joueur.js?v=39";
+import { renderGroupes } from "./groupes.js?v=39";
+import { renderLignees } from "./lignees.js?v=39";
+import { renderMeca } from "./meca/alchimie.js?v=39";
+import { fermerPanneau } from "./panneaux.js?v=39";
+import { renderSeance } from "./seance.js?v=39";
+import { $, esc, toast } from "./utils.js?v=39";
+import { majBoutonMJ, visib } from "./visibilite.js?v=39";
+import { clicLibre, clicLieu, toggleVoyage } from "./voyage/ui.js?v=39";
 
 /* ─────────────── UI générale ─────────────── */
 /* Un joueur ne voit que les onglets où le MJ a ouvert quelque chose. */
@@ -23,7 +24,7 @@ export function majOnglets() {
   const cx = S.pays.codex, vide = o => !o || !Object.keys(o).length, cache = (id, c) => { $(id).hidden = !S.mj && c; };
   cache("#ong-carte", !!S.pays.vide); cache("#scene", !!S.pays.vide);
   cache("#ong-codex", !chapitresOuverts().length);
-  cache("#ong-lignees", vide(cx.lignees) && vide(cx.groupes));
+  cache("#ong-lignees", vide(cx.lignees)); cache("#ong-groupes", vide(cx.groupes));
   cache("#ong-calendrier", !(S.cal && S.cal.mois));
   cache("#ong-bibliotheque", !livresOuverts().length);
   cache("#ong-meca", !S.mecaData.alchimie);
@@ -37,6 +38,8 @@ export function montrerVue(v) {
   $("#joueur").classList.toggle("ouvert", v === "joueur");
   $("#meca").classList.toggle("ouvert", v === "meca");
   $("#lignees").classList.toggle("ouvert", v === "lignees");
+  $("#groupes").classList.toggle("ouvert", v === "groupes");
+  $("#ong-groupes").classList.toggle("actif", v === "groupes");
   $("#calendrier").classList.toggle("ouvert", v === "calendrier");
   $("#bibliotheque").classList.toggle("ouvert", v === "bibliotheque");
   $("#ong-bibliotheque").classList.toggle("actif", v === "bibliotheque");
@@ -53,6 +56,7 @@ export function montrerVue(v) {
   if (v === "joueur") renderJoueur();
   if (v === "meca") renderMeca();
   if (v === "lignees") renderLignees();
+  if (v === "groupes") renderGroupes();
   if (v === "bibliotheque") renderBibliotheque();
   if (v === "calendrier") ouvrirCalendrier();
 }
@@ -73,7 +77,7 @@ export async function toggleMJ() {
   if (S.vue === "meca") renderMeca();
   construireCodex(); majOnglets(); remplirChoixPays();
   if (!D.mjPret && D.mode !== "ferme") fenetreDirect();
-  if (["seance", "joueur", "lignees", "bibliotheque"].includes(S.vue)) montrerVue(S.vue);
+  if (["seance", "joueur", "lignees", "groupes", "bibliotheque"].includes(S.vue)) montrerVue(S.vue);
   renderCarte(); remplirRecherche(); // lieux et portails réservés au MJ apparaissent / disparaissent
   if ($("#panneau").classList.contains("ouvert")) fermerPanneau();
   if (S.vue === "codex") renderChapitre(document.querySelector("#codex-nav a.actif").dataset.ch);
@@ -99,6 +103,7 @@ export function brancherUI() {
   $("#ong-joueur").addEventListener("click", () => montrerVue("joueur"));
   $("#ong-meca").addEventListener("click", () => montrerVue("meca"));
   $("#ong-lignees").addEventListener("click", () => montrerVue("lignees"));
+  $("#ong-groupes").addEventListener("click", () => { S.groupes.ouvert = null; montrerVue("groupes"); });
   $("#ong-bibliotheque").addEventListener("click", () => montrerVue("bibliotheque"));
   $("#ong-calendrier").addEventListener("click", () => montrerVue("calendrier"));
   $("#btn-voyage").addEventListener("click", () => { montrerVue("carte"); toggleVoyage(); });

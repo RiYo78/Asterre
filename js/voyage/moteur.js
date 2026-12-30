@@ -1,6 +1,6 @@
 /* ASTERRE — voyage/moteur.js · Moteur de voyage : graphe des routes, plus court chemin, vitesses, arrondi du voyageur, trajets en ligne directe. */
-import { pointInPoly } from "../carte/geometrie.js?v=38";
-import { S } from "../etat.js?v=38";
+import { pointInPoly } from "../carte/geometrie.js?v=39";
+import { S } from "../etat.js?v=39";
 
 /* ─────────────── Graphe & voyage ─────────────── */
 export function construireGraphe(routes) {

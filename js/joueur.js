@@ -1,12 +1,12 @@
 /* ASTERRE — joueur.js · Espace Joueur : tête de fiche, inventaire, quêtes, journal, export/import. Le reste de la fiche est dans fiche.js. */
-import { D, PJS, peutEditer, pousserFiche } from "./direct.js?v=38";
-import { montrerPhrase, phrasesBio } from "./dossier.js?v=38";
-import { boutonAjouter, boutonModifier, fenetreDirect } from "./edition.js?v=38";
-import { S } from "./etat.js?v=38";
-import * as F from "./fiche.js?v=38";
-import { pnj } from "./panneaux.js?v=38";
-import { $, esc, toast } from "./utils.js?v=38";
-import { cocheMJ, detailsHTML, visib } from "./visibilite.js?v=38";
+import { D, PJS, peutEditer, pousserFiche } from "./direct.js?v=39";
+import { montrerPhrase, phrasesBio } from "./dossier.js?v=39";
+import { boutonAjouter, boutonModifier, fenetreDirect } from "./edition.js?v=39";
+import { S } from "./etat.js?v=39";
+import * as F from "./fiche.js?v=39";
+import { pnj } from "./panneaux.js?v=39";
+import { $, esc, toast } from "./utils.js?v=39";
+import { cocheMJ, detailsHTML, visib } from "./visibilite.js?v=39";
 
 /* Toujours le même objet pour un personnage : les boutons déjà affichés gardent la bonne fiche. */
 export function ficheJ(pid) {

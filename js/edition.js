@@ -1,9 +1,9 @@
 /* ASTERRE — edition.js · Fenêtres du MJ : direct (connexion, liens, ouvertures), textes joueurs, personnages, lieux et objets ajoutés. */
-import { D, PJS, ecrirePrive, ouvrirMJ, composer, publierBientot, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=38";
-import { S } from "./etat.js?v=38";
-import { fermerPanneau, NOMS_TYPES, pnj } from "./panneaux.js?v=38";
-import { $, esc, toast } from "./utils.js?v=38";
-import { cocheMJ, visib } from "./visibilite.js?v=38";
+import { D, PJS, ecrirePrive, ouvrirMJ, composer, publierBientot, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=39";
+import { S } from "./etat.js?v=39";
+import { fermerPanneau, NOMS_TYPES, pnj } from "./panneaux.js?v=39";
+import { $, esc, toast } from "./utils.js?v=39";
+import { cocheMJ, visib } from "./visibilite.js?v=39";
 
 let dlg = null;
 export function fenetre(html) {
@@ -37,8 +37,8 @@ export async function fenetreDirect() {
     ${D.codes.map(c => champ("l-" + c.pj, PJS[c.pj] || c.pj, `${location.origin}${location.pathname}#joueur=${c.pj}&code=${c.code}`, 'readonly onfocus="this.select()"')).join("")}
     <h3>Ouvert aux joueurs</h3>
     ${pays.map(([id, d]) => cocheMJ("pays-" + id, false, `Carte : ${esc(d.nom)}`) + cocheMJ("noms-" + id, false, `Noms de régions, mers et îles : ${esc(d.nom)}`)).join("")}
-    ${cocheMJ("onglet-lignees", false, "Onglet Lignées")}${cocheMJ("onglet-meca", false, "Onglet Mécaniques")}
-    <p class="fell">Les chapitres du Codex s'ouvrent depuis chaque chapitre.</p>
+    ${cocheMJ("onglet-meca", false, "Onglet Mécaniques")}
+    <p class="fell">Les chapitres du Codex, les familles et les groupes s'ouvrent depuis leur propre page.</p>
     <div class="add-row"><button class="btn" id="imp-b">Importer un contenu de départ</button><input type="file" id="imp-f" accept="application/json" hidden><button class="btn" id="dir-sortir">Déconnecter</button>${fermer}</div>`);
   f.querySelector("#imp-b").addEventListener("click", () => f.querySelector("#imp-f").click());
   f.querySelector("#imp-f").addEventListener("change", e => importer(e.target.files[0]).catch(err => toast("⚠ " + err.message)));

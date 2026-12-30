@@ -1,9 +1,9 @@
 /* ASTERRE — dossier.js · Le dossier d'un personnage : ce que le MJ décide (compétences ouvertes, savoirs, cœurs).
    La source reste chez le MJ (« prive », ligne pj:<id>). Chaque joueur ne reçoit que son dossier, réduit à ce qui est ouvert. */
-import { D, PJS, ecrirePrive } from "./direct.js?v=38";
-import { S } from "./etat.js?v=38";
-import { rangComp, rangSavoir } from "./regles.js?v=38";
-import { visib } from "./visibilite.js?v=38";
+import { D, PJS, ecrirePrive } from "./direct.js?v=39";
+import { S } from "./etat.js?v=39";
+import { rangComp, rangSavoir } from "./regles.js?v=39";
+import { visib } from "./visibilite.js?v=39";
 
 const clone = o => JSON.parse(JSON.stringify(o));
 const VIDE = { coeurs: null, comp: {}, savoirs: [], ageCorps: null };
