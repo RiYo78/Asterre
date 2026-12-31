@@ -1,10 +1,10 @@
 /* ASTERRE — calendrier.js · Onglet Calendrier : mois, fêtes, anniversaires, date du jour en jeu, carnet de dates de chaque joueur. */
-import { D, composer, ecrirePrive, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=45";
-import { champ, fenetre, jeton, zone } from "./edition.js?v=45";
-import { S } from "./etat.js?v=45";
-import { phase, reglageLune } from "./lune.js?v=45";
-import { $, esc, toast } from "./utils.js?v=45";
-import { cocheMJ } from "./visibilite.js?v=45";
+import { D, composer, ecrirePrive, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=46";
+import { champ, fenetre, jeton, zone } from "./edition.js?v=46";
+import { S } from "./etat.js?v=46";
+import { phase, reglageLune } from "./lune.js?v=46";
+import { $, esc, toast } from "./utils.js?v=46";
+import { cocheMJ } from "./visibilite.js?v=46";
 
 /* Deux époques jouées sur le même monde : chacune a sa date du jour. */
 export const EPOQUES = { 305: "Valmorne, 305", 525: "Îles Saintes, 525" };

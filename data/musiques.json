@@ -11,6 +11,7 @@
     { "titre": "La Meute", "fichier": "musiques/la-meute.m4a", "boucle": true },
     { "titre": "La Pleine Lune", "fichier": "musiques/pleine-lune.m4a", "boucle": true },
     { "titre": "Seize ans pour toujours", "fichier": "musiques/seize-ans.m4a", "boucle": true },
-    { "titre": "Le Vent", "fichier": "musiques/le-vent.m4a", "boucle": true }
+    { "titre": "Le Vent", "fichier": "musiques/le-vent.m4a", "boucle": true },
+    { "titre": "La Salle noire", "fichier": "musiques/salle-noire.m4a", "boucle": true }
   ]
 }

@@ -1,13 +1,13 @@
 /* ASTERRE — objets.js · Objets trouvés : qui les a, les donner à quelqu'un ou à un lieu, et l'argent des bourses.
    Un don s'écrit dans la fiche de celui qui donne (ou dans l'objet, si c'est le MJ). Chaque appareil refait le compte, dans l'ordre des dons. */
-import { D, PJS, composer, ecrirePrive, peutEditer } from "./direct.js?v=45";
-import { boutonModifier, fenetre } from "./edition.js?v=45";
-import { S } from "./etat.js?v=45";
-import { ficheJ, renderSousJoueur, sauveFiches } from "./joueur.js?v=45";
-import { ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=45";
-import { PIECES } from "./regles.js?v=45";
-import { $, esc, toast } from "./utils.js?v=45";
-import { cocheMJ, detailsHTML, visib } from "./visibilite.js?v=45";
+import { D, PJS, composer, ecrirePrive, peutEditer } from "./direct.js?v=46";
+import { boutonModifier, fenetre } from "./edition.js?v=46";
+import { S } from "./etat.js?v=46";
+import { ficheJ, renderSousJoueur, sauveFiches } from "./joueur.js?v=46";
+import { ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=46";
+import { PIECES } from "./regles.js?v=46";
+import { $, esc, toast } from "./utils.js?v=46";
+import { cocheMJ, detailsHTML, visib } from "./visibilite.js?v=46";
 
 /* ── Argent ── */
 export const euros = n => n.toLocaleString("fr-FR") + " €";

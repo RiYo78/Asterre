@@ -1,12 +1,12 @@
 /* ASTERRE — codex.js · Onglet Codex : chapitres (géographie, lois, religions, chronologie, personnages, races, bestiaire…). */
-import { majAmbiance } from "./musique.js?v=45";
-import { chargerPays } from "./donnees.js?v=45";
-import { S } from "./etat.js?v=45";
-import { renderExplorer } from "./explorer.js?v=45";
-import { allerGroupe } from "./groupes.js?v=45";
-import { famille, ouvrirPnj, pnj } from "./panneaux.js?v=45";
-import { $, esc, imgHTML } from "./utils.js?v=45";
-import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=45";
+import { majAmbiance } from "./musique.js?v=46";
+import { chargerPays } from "./donnees.js?v=46";
+import { S } from "./etat.js?v=46";
+import { renderExplorer } from "./explorer.js?v=46";
+import { allerGroupe } from "./groupes.js?v=46";
+import { famille, ouvrirPnj, pnj } from "./panneaux.js?v=46";
+import { $, esc, imgHTML } from "./utils.js?v=46";
+import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=46";
 
 /* ─────────────── Codex ─────────────── */
 export const CHAPITRES = [
