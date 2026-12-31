@@ -1,10 +1,10 @@
 /* ASTERRE — voyage/ui.js · Interface du calcul de voyage : étapes, tableau des résultats, trajet mixte, avertissements, tracé. */
-import { catmullPath } from "../carte/geometrie.js?v=48";
-import { zoomVers } from "../carte/vue.js?v=48";
-import { S } from "../etat.js?v=48";
-import { fermerPanneau, ouvrirLieu } from "../panneaux.js?v=48";
-import { $, el, esc, toast } from "../utils.js?v=48";
-import { MOYENS_AVEC_REPOS, arrondiVoyageur, calcSegment, capVol, dureeTotale, fmtJours, joursRepos, nomEtape, raisonSegment, reglagesNage } from "./moteur.js?v=48";
+import { catmullPath } from "../carte/geometrie.js?v=49";
+import { zoomVers } from "../carte/vue.js?v=49";
+import { S } from "../etat.js?v=49";
+import { fermerPanneau, ouvrirLieu } from "../panneaux.js?v=49";
+import { $, el, esc, toast } from "../utils.js?v=49";
+import { MOYENS_AVEC_REPOS, arrondiVoyageur, calcSegment, capVol, dureeTotale, fmtJours, joursRepos, nomEtape, raisonSegment, reglagesNage } from "./moteur.js?v=49";
 
 /* ── Interface voyage ── */
 export function toggleVoyage(on) {

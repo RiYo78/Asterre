@@ -1,17 +1,17 @@
 /* ASTERRE — fiche.js · Fiche de personnage : aptitudes, cœurs, invocations, compétences, savoirs, entraînement et leurs jets. Règles : regles.js. */
-import { CARNETS } from "./calendrier.js?v=48";
-import { D, ecrirePrive, peutEditer } from "./direct.js?v=48";
-import { catalogue, changerDossier, competencesDe, dossier } from "./dossier.js?v=48";
-import { COULEUR_DEFAUT, brancherCouleurDe, htmlCouleurDe, roulerDes } from "./des3d.js?v=48";
-import { champ, fenetre, fenetreDirect, jeton, zone } from "./edition.js?v=48";
-import { S } from "./etat.js?v=48";
-import { ficheJ, renderSousJoueur, sauveFiches } from "./joueur.js?v=48";
-import { ouvrirLieu, ouvrirPnj, pnj } from "./panneaux.js?v=48";
-import { COEURS, DIFFICULTES, GAINS, MAITRISE, RANGS, RUBRIQUES, SCORE_SAVOIR, SEUILS, THEMES, TYPES_COMP, aptitude, aptitudesDe, bonusCoeurs, borner, categorie, rangSavoir, jetHeures, rangTranche, scoreEcart, scoreSavoir, tranche, verdict } from "./regles.js?v=48";
-import { changerCouleurDe, couleurDe, jetD100, monPJ, noterVerdict } from "./seance.js?v=48";
-import { montrerVue } from "./ui.js?v=48";
-import { esc, toast } from "./utils.js?v=48";
-import { visib } from "./visibilite.js?v=48";
+import { CARNETS } from "./calendrier.js?v=49";
+import { D, ecrirePrive, peutEditer } from "./direct.js?v=49";
+import { catalogue, changerDossier, competencesDe, dossier } from "./dossier.js?v=49";
+import { COULEUR_DEFAUT, brancherCouleurDe, htmlCouleurDe, roulerDes } from "./des3d.js?v=49";
+import { champ, fenetre, fenetreDirect, jeton, zone } from "./edition.js?v=49";
+import { S } from "./etat.js?v=49";
+import { ficheJ, renderSousJoueur, sauveFiches } from "./joueur.js?v=49";
+import { ouvrirLieu, ouvrirPnj, pnj } from "./panneaux.js?v=49";
+import { COEURS, DIFFICULTES, GAINS, MAITRISE, RANGS, RUBRIQUES, SCORE_SAVOIR, SEUILS, THEMES, TYPES_COMP, aptitude, aptitudesDe, bonusCoeurs, borner, categorie, rangSavoir, jetHeures, rangTranche, scoreEcart, scoreSavoir, tranche, verdict } from "./regles.js?v=49";
+import { changerCouleurDe, couleurDe, jetD100, monPJ, noterVerdict } from "./seance.js?v=49";
+import { montrerVue } from "./ui.js?v=49";
+import { esc, toast } from "./utils.js?v=49";
+import { visib } from "./visibilite.js?v=49";
 
 const pj = () => S.joueur.perso, fiche = () => ficheJ(pj());
 /* Hors ligne, chacun essaie sur son appareil ; en direct, seulement sa fiche. */

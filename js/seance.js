@@ -1,35 +1,41 @@
 /* ASTERRE — seance.js · Table de Séance : scène partageable, cartes personnage, dés. */
-import { D, PJS, lancerEnLigne, peutEditer, peutLancer, sauverScene } from "./direct.js?v=48";
-import { COULEUR_DEFAUT, brancherCouleurDe, couleurValide, htmlCouleurDe, roulerDes } from "./des3d.js?v=48";
-import { S } from "./etat.js?v=48";
-import { boutonsInvocationMJ, choisirJet, dureeHTML, poserInvocation } from "./fiche.js?v=48";
-import { ficheJ, sauveFiches } from "./joueur.js?v=48";
-import { espritForme, imageForme, pleineLune } from "./lune.js?v=48";
-import { majPistesUI } from "./musique.js?v=48";
-import { borner, verdict } from "./regles.js?v=48";
-import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=48";
-import { chargerPays } from "./donnees.js?v=48";
-import { montrerVue } from "./ui.js?v=48";
-import { $, esc, estPiece, imgHTML, toast } from "./utils.js?v=48";
-import { cleDetail, cocheMJ, visib } from "./visibilite.js?v=48";
+import { D, PJS, lancerEnLigne, peutEditer, peutLancer, sauverScene } from "./direct.js?v=49";
+import { COULEUR_DEFAUT, brancherCouleurDe, couleurValide, htmlCouleurDe, roulerDes } from "./des3d.js?v=49";
+import { S } from "./etat.js?v=49";
+import { boutonsInvocationMJ, choisirJet, dureeHTML, poserInvocation } from "./fiche.js?v=49";
+import { ficheJ, sauveFiches } from "./joueur.js?v=49";
+import { espritForme, imageForme, pleineLune } from "./lune.js?v=49";
+import { majPistesUI } from "./musique.js?v=49";
+import { borner, verdict } from "./regles.js?v=49";
+import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=49";
+import { chargerPays } from "./donnees.js?v=49";
+import { montrerVue } from "./ui.js?v=49";
+import { $, esc, estPiece, imgHTML, toast } from "./utils.js?v=49";
+import { cleDetail, cocheMJ, visib } from "./visibilite.js?v=49";
 
 /* ── Table de Séance ── */
+/* Les personnages des joueurs ont leur place à eux : ils restent à table et ne comptent pas parmi les six. */
+export function rangerScene(s) {
+  const pjs = s.pjs || Object.keys(PJS), venus = (s.pnj || []).filter(id => PJS[id] && !pjs.includes(id));
+  return { ...s, pnj: (s.pnj || []).filter(id => !PJS[id]), pjs: [...pjs, ...venus] };
+}
 export function chargerSeanceHash() {
   const h = location.hash.match(/pj=([^&]*)/), l = location.hash.match(/lieu=([^&]*)/);
-  if (h) S.seance.pnj = decodeURIComponent(h[1]).split(",").filter(id => pnj(id)).slice(0, 6);
+  if (h) S.seance.pnj = decodeURIComponent(h[1]).split(",").filter(id => pnj(id) && !PJS[id]).slice(0, 6);
   if (l) { const id = decodeURIComponent(l[1]); if (lieuDe(id)) S.seance.lieu = id; }
   if (h || l) montrerVue("seance");
 }
 /* Chaque changement du MJ part aussitôt chez les joueurs. */
 export function majSeance() { if (S.mj) sauverScene(); renderSeance(); }
 /* Raccourci du Codex et des fiches : poser ou retirer sans passer par la Séance. */
-const pose = (genre, id) => genre === "lieu" ? S.seance.lieu === id : S.seance.pnj.includes(id);
+const pose = (genre, id) => genre === "lieu" ? S.seance.lieu === id : (PJS[id] ? S.seance.pjs || [] : S.seance.pnj).includes(id);
 export function boutonPlateau(genre, id) { if (!S.mj || !D.mjPret) return ""; const o = pose(genre, id); return `<button class="chip chip-plateau ${o ? "pose" : ""}" data-plateau="${genre}|${esc(id)}">${o ? "✓ Sur le plateau" : "🎲 Afficher sur le plateau"}</button>`; }
 document.addEventListener("click", async e => {
   const b = e.target.closest && e.target.closest("[data-plateau]"); if (!b || !S.mj) return;
   e.stopPropagation(); e.preventDefault();
   const [genre, id] = b.dataset.plateau.split("|"), s = S.seance, o = pose(genre, id), q = genre === "lieu" ? lieuDe(id) : pnj(id);
   if (genre === "lieu") s.lieu = o ? null : id;
+  else if (PJS[id]) s.pjs = o ? s.pjs.filter(x => x !== id) : [...(s.pjs || []), id];
   else if (o) { s.pnj = s.pnj.filter(x => x !== id); delete (s.formes || {})[id]; }
   else if (s.pnj.length >= 6) return toast("Six personnages maximum. Retires-en un d'abord.");
   else s.pnj.push(id);
@@ -115,6 +121,19 @@ export function imagesDe(pn) {
   const base = [pn.portrait || `images/pnj/${pn.id}.jpg`, ...(pn.galerie || [])];
   return base.filter((v, i) => base.indexOf(v) === i);
 }
+/* La place des joueurs : une petite carte par personnage, à côté de l'ambiance. */
+function placeJoueurs() {
+  const l = (S.seance.pjs || []).map(pnj).filter(Boolean), absents = S.mj ? Object.keys(PJS).filter(id => !(S.seance.pjs || []).includes(id) && pnj(id)) : [];
+  if (!l.length && !absents.length) return "";
+  return `<div class="carte-outil place-pj"><h4>🧒 Joueurs</h4>${l.map(p => {
+    const imgs = imagesDe(p).filter((src, i) => S.mj || visib(`img-${p.id}-${i}`, true)), choisie = S.seance.images[p.id];
+    return `<div class="carte-seance" data-grand="${esc(p.id)}">
+      ${S.mj ? `<button class="cs-retirer" data-ret-pj="${esc(p.id)}" title="Retirer de la table" aria-label="Retirer ${esc(p.nom)} de la table">✕</button>` : ""}
+      <div class="cs-portrait-zone"><div class="cs-portrait"><img src="${esc(imgs.includes(choisie) ? choisie : imgs[0])}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Portrait à venir',className:'cs-vide'}))"></div></div>
+      <div class="cs-infos"><h4>${esc(p.nom)}</h4><small class="fell">${esc(p.titre || "")}</small>
+        <div class="pj-actions"><button class="chip" data-fiche="${esc(p.id)}">Fiche complète →</button>${S.mj && D.mjPret ? `<button class="chip" data-choix-jet="${esc(p.id)}">🎲 Jet de compétence</button>` : ""}</div></div></div>`; }).join("")}
+    ${absents.map(id => `<button class="chip" data-aj-pj="${esc(id)}">＋ ${esc(PJS[id])} à table</button>`).join(" ")}</div>`;
+}
 export function carteSeance(id) {
   const pn = pnj(id), vue = (S.seance.inconnus || {})[id]; if (!pn) return S.mj ? "" : `<div class="carte-seance" data-grand="${esc(id)}"><div class="cs-portrait-zone"><div class="cs-portrait">${vue ? `<img src="${esc(vue)}" alt="Portrait d'une personne inconnue">` : `<span class="cs-vide">Visage inconnu</span>`}</div></div>
     <div class="cs-infos"><h4>❔ Une personne inconnue</h4><p class="fell">Vous ne connaissez pas encore cette personne.</p></div></div>`;
@@ -190,7 +209,7 @@ export function renderSeance() {
   const lieux = S.mj ? Object.values(S.paysData).flatMap(d => (d.lieux || []).flatMap(l => [l, ...(l.lieuxNotables || [])])) : [];
   let html = `<h2>Table de Séance</h2><div class="filet"></div>${S.mj ? `
     <div class="seance-outils">
-      <input id="aj-pnj" list="pnj-datalist" placeholder="+ Ajouter un personnage (max 6)…" autocomplete="off">
+      <input id="aj-pnj" list="pnj-datalist" placeholder="+ Ajouter un PNJ (max 6)…" autocomplete="off">
       <datalist id="pnj-datalist">${S.pays.codex.personnages.filter(p => S.mj || visib("pnj-" + p.id, !p.mjOnly)).map(p => `<option value="${esc(p.nom)}">`).join("")}</datalist>
       <input id="aj-lieu-s" list="lieux-seance" placeholder="📍 Lieu de la scène…" autocomplete="off">
       <datalist id="lieux-seance">${lieux.map(l => `<option value="${esc(l.nom)}">`).join("")}</datalist>
@@ -214,6 +233,7 @@ export function renderSeance() {
       <h4>🎵 Ambiance</h4>
       <div id="zone-musique"></div>
     </div>
+    ${S.mj ? placeJoueurs() : ""}
   </div>`;
   if (S.mj) html += outils;
   const l = sel.lieu && lieuDe(sel.lieu);
@@ -231,6 +251,7 @@ export function renderSeance() {
     </div>`;
   }
   if (sel.texte && !S.mj) html += `<p class="scene-texte">${esc(sel.texte)}</p>`;
+  if (!S.mj) html += placeJoueurs();
   html += `<div id="terrain"></div><div class="grille-seance">` + sel.pnj.filter(id => !formes().some(f => f.id === id)).map(carteSeance).join("") + `</div>`;
   if (!sel.pnj.length && !sel.lieu && !sel.texte) html += `<p class="fell" style="max-width:640px">${S.mj ? "Composez votre scène : choisissez jusqu'à six personnages et un lieu. Vos joueurs la voient aussitôt, avec seulement ce que vous avez rendu visible." : "Le Maître du Jeu prépare la scène…"}</p>`;
   if (!S.mj) html += outils;
@@ -239,6 +260,7 @@ export function renderSeance() {
     const v = e.target.value.trim().toLowerCase();
     const p = S.pays.codex.personnages.find(x => x.nom.toLowerCase() === v) || S.pays.codex.personnages.find(x => x.nom.toLowerCase().includes(v));
     if (!p) return toast("Personnage introuvable.");
+    if (PJS[p.id]) { if (S.seance.pjs.includes(p.id)) return toast("Déjà sur la table."); S.seance.pjs.push(p.id); return majSeance(); }
     if (S.seance.pnj.includes(p.id)) return toast("Déjà sur la table.");
     if (S.seance.pnj.length >= 6) return toast("Six personnages maximum — retirez-en un d'abord.");
     S.seance.pnj.push(p.id); majSeance();
@@ -250,8 +272,10 @@ export function renderSeance() {
     if (!l) return toast("Lieu introuvable.");
     S.seance.lieu = l.id; majSeance();
   });
-  if (S.mj) c.querySelector("#vider-scene").addEventListener("click", () => { S.seance = { pnj: [], lieu: null, images: {}, texte: "" }; majSeance(); });
+  if (S.mj) c.querySelector("#vider-scene").addEventListener("click", () => { S.seance = { pnj: [], pjs: S.seance.pjs, lieu: null, images: {}, texte: "" }; majSeance(); });
   if (S.mj) c.querySelector("#texte-scene").addEventListener("change", e => { S.seance.texte = e.target.value.trim(); sauverScene(); });
+  c.querySelectorAll("[data-ret-pj]").forEach(b => b.addEventListener("click", () => { S.seance.pjs = S.seance.pjs.filter(x => x !== b.dataset.retPj); majSeance(); }));
+  c.querySelectorAll("[data-aj-pj]").forEach(b => b.addEventListener("click", () => { S.seance.pjs.push(b.dataset.ajPj); majSeance(); }));
   c.querySelectorAll("[data-ret]").forEach(b => b.addEventListener("click", () => {
     S.seance.pnj = S.seance.pnj.filter(x => x !== b.dataset.ret); majSeance();
   }));

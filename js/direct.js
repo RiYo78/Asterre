@@ -1,25 +1,25 @@
 /* ASTERRE — direct.js · Le direct : ce que le MJ révèle est publié en ligne et arrive aussitôt chez les joueurs.
    Le site d'un joueur ne reçoit QUE la table « vue » ; tout le reste demeure chiffré (.mj) ou réservé au MJ (« prive »). */
-import { renderCarte, renderLegende } from "./carte/rendu.js?v=48";
-import { polyLength } from "./carte/geometrie.js?v=48";
-import { renderChapitre, majChapitres } from "./codex.js?v=48";
-import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=48";
-import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=48";
-import { S } from "./etat.js?v=48";
-import { renderJoueur } from "./joueur.js?v=48";
-import { projGroupe, renderGroupes } from "./groupes.js?v=48";
-import { appliquerMusique } from "./musique.js?v=48";
-import { projFamille, renderLignees } from "./lignees.js?v=48";
-import { renderMeca } from "./meca/alchimie.js?v=48";
-import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=48";
-import { appliquerDes, lieuDe, renderSeance, majTerrain, majVerdict } from "./seance.js?v=48";
-import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=48";
-import { $, estPiece, toast } from "./utils.js?v=48";
-import { renderBibliotheque } from "./bibliotheque.js?v=48";
-import { renderCalendrier } from "./calendrier.js?v=48";
-import { REGLE_LUNE, imageForme } from "./lune.js?v=48";
-import { bioLue, dossiersAPublier, empreinte } from "./dossier.js?v=48";
-import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=48";
+import { renderCarte, renderLegende } from "./carte/rendu.js?v=49";
+import { polyLength } from "./carte/geometrie.js?v=49";
+import { renderChapitre, majChapitres } from "./codex.js?v=49";
+import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=49";
+import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=49";
+import { S } from "./etat.js?v=49";
+import { renderJoueur } from "./joueur.js?v=49";
+import { projGroupe, renderGroupes } from "./groupes.js?v=49";
+import { appliquerMusique } from "./musique.js?v=49";
+import { projFamille, renderLignees } from "./lignees.js?v=49";
+import { renderMeca } from "./meca/alchimie.js?v=49";
+import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=49";
+import { appliquerDes, lieuDe, rangerScene, renderSeance, majTerrain, majVerdict } from "./seance.js?v=49";
+import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=49";
+import { $, estPiece, toast } from "./utils.js?v=49";
+import { renderBibliotheque } from "./bibliotheque.js?v=49";
+import { renderCalendrier } from "./calendrier.js?v=49";
+import { REGLE_LUNE, imageForme } from "./lune.js?v=49";
+import { bioLue, dossiersAPublier, empreinte } from "./dossier.js?v=49";
+import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=49";
 
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);
 export const PJS = { thomas: "Thomas", rebecca: "Rebecca" };
@@ -220,7 +220,7 @@ export function projeter() {
   if (S.musique && S.musique.fichier) pose("musique", S.musique);
   const s = S.seance, q = s.lieu && lieuDe(s.lieu);
   const lieuOk = s.lieu && q && visib("lieu-" + q.parent, true) && (q.parent === s.lieu || visib("sl-" + s.lieu, true)) && (!q.dans || visib("sl-" + q.dans, true));
-  pose("scene", { pnj: s.pnj.filter(id => !(s.formes || {})[id]).map((id, i) => pnjVu(id) ? id : "?p" + i),
+  pose("scene", { pjs: (s.pjs || []).filter(pnjVu), pnj: s.pnj.filter(id => !(s.formes || {})[id]).map((id, i) => pnjVu(id) ? id : "?p" + i),
     inconnus: Object.fromEntries(s.pnj.filter(id => !(s.formes || {})[id]).map((id, i) => [id, i]).filter(([id]) => !pnjVu(id)).map(([id, i]) => { const p = S.pays.codex.personnages.find(x => x.id === id); return ["?p" + i, (p && apercus.get(imageInconnu(p))) || ""]; })), lieu: lieuOk ? s.lieu : null, texte: s.texte || "",
     // Une transformation se voit à la table, même si la personne n'est pas connue : alors sans son nom ni son identifiant.
     formes: Object.entries(s.formes || {}).map(([id, etat], i) => [S.pays.codex.personnages.find(p => p.id === id), etat, i]).filter(([p]) => p && p.forme)
@@ -271,7 +271,7 @@ function depuisVue() {
   S.mecaData.alchimie = un("meca:alchimie") || null;
   D.objets = tri("objet:").map(x => x[1]);
   S.cal = { ...(un("calendrier") || {}), evenements: tri("cal:").map(x => x[1]) };
-  S.seance = { pnj: [], lieu: null, images: {}, texte: "", ...(un("scene") || {}) };
+  S.seance = rangerScene({ pnj: [], lieu: null, images: {}, texte: "", ...(un("scene") || {}) });
 }
 /* ─────────────── Côté MJ : la source complète, plus l'atelier (textes joueurs, ajouts, objets) ─────────────── */
 function depuisAtelier() {
@@ -400,7 +400,7 @@ export async function ouvrirMJ() {
   } catch (e) { console.error(e); toast("⚠ Direct : " + e.message); return false; }
   const e = D.prive.get("etat") || {}, s = D.prive.get("scene") || {};
   S.reveals = new Set(e.reveals || []); S.masques = new Set(e.masques || []);
-  S.seance = { pnj: s.pnj || [], lieu: s.lieu || null, images: s.images || {}, texte: s.texte || "", formes: s.formes || {} };
+  S.seance = rangerScene({ pnj: s.pnj || [], pjs: s.pjs, lieu: s.lieu || null, images: s.images || {}, texte: s.texte || "", formes: s.formes || {} });
   S.musique = (D.prive.get("musique") || {}).fichier ? clone(D.prive.get("musique")) : null; appliquerMusique();
   D.mjPret = true; composer(); publierBientot();
   return true;
@@ -416,7 +416,7 @@ export async function retirerPrive(id) {
   try { await D.B.retirer("prive", [id]); D.prive.delete(id); publierBientot(); return true; } catch (e) { toast("⚠ " + e.message); return false; }
 }
 export const sauverEtat = () => ecrirePrive("etat", { reveals: [...S.reveals], masques: [...S.masques] });
-export const sauverScene = () => ecrirePrive("scene", { pnj: S.seance.pnj, lieu: S.seance.lieu, images: S.seance.images, texte: S.seance.texte || "", formes: S.seance.formes || {} });
+export const sauverScene = () => ecrirePrive("scene", { pnj: S.seance.pnj, pjs: S.seance.pjs || [], lieu: S.seance.lieu, images: S.seance.images, texte: S.seance.texte || "", formes: S.seance.formes || {} });
 
 /* ─────────────── Fiches et dés ─────────────── */
 export const peutEditer = pj => S.mj ? D.mjPret : !!D.pj && D.pj === pj;

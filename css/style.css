@@ -359,7 +359,7 @@ select.filtre { font-family: "EB Garamond", serif; font-size: 15px; background: 
 @media (max-width: 700px) { .scene-lieu { grid-template-columns: 1fr; } .carte-seance { grid-template-columns: 92px 1fr; } }
 
 /* ── Dés & Musique (Séance) ── */
-.seance-outils2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 20px; max-width: 900px; }
+.seance-outils2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 20px; max-width: 1360px; }
 .carte-outil { border: 1px solid var(--encre-3); border-radius: 4px; padding: 12px 14px; background: rgba(255,252,240,.6); }
 .carte-outil h4 { font-size: 14px; letter-spacing: .08em; margin-bottom: 8px; }
 .de-boutons { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
@@ -915,3 +915,10 @@ button.coeur { cursor: pointer; } button.coeur:hover b { text-decoration: underl
 .lecture-table { overflow-x: auto; } .lecture-table table { width: 100%; border-collapse: collapse; font-size: 17px; line-height: 1.35; } .lecture-table th, .lecture-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--encre-3); } .lecture-table thead th { font: 600 13.5px "Cinzel", serif; }
 @media (max-width: 640px) { .lecture-table table { font-size: 14.5px; } .lecture-table th, .lecture-table td { padding: 7px 4px; } .lecture-table thead th { font-size: 11.5px; } }
 .vente-prix { margin: 16px 0; padding: 10px 14px; border: 1px solid var(--or); border-radius: 4px; font-size: 18px; }
+
+/* La place des joueurs, à côté de l'ambiance */
+.place-pj { margin-bottom: 20px; } .seance-outils2 .place-pj { margin-bottom: 0; }
+.place-pj .carte-seance { grid-template-columns: 78px 1fr; padding: 8px; margin-bottom: 8px; }
+.place-pj .carte-seance .cs-portrait { width: 78px; } .place-pj .carte-seance h4 { font-size: 16px; margin: 0; }
+.place-pj .en-grand .cs-portrait { width: 100%; }
+.pj-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .pj-actions .chip { margin: 0; }

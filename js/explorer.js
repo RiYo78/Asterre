@@ -1,13 +1,13 @@
 /* ASTERRE — explorer.js · Codex : personnages et lieux rangés par pays, puis par région, avec le raccourci vers le plateau. */
-import { chargerPays } from "./donnees.js?v=48";
-import { composer, D, ecrirePrive, publierBientot, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=48";
-import { boutonAjouter, fenetre, fenetreDirect } from "./edition.js?v=48";
-import { S } from "./etat.js?v=48";
-import { NOMS_TYPES, pnj, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=48";
-import { boutonPlateau, lieuDe } from "./seance.js?v=48";
-import { montrerVue } from "./ui.js?v=48";
-import { esc, estPiece, toast } from "./utils.js?v=48";
-import { visib } from "./visibilite.js?v=48";
+import { chargerPays } from "./donnees.js?v=49";
+import { composer, D, ecrirePrive, publierBientot, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=49";
+import { boutonAjouter, fenetre, fenetreDirect } from "./edition.js?v=49";
+import { S } from "./etat.js?v=49";
+import { NOMS_TYPES, pnj, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=49";
+import { boutonPlateau, lieuDe } from "./seance.js?v=49";
+import { montrerVue } from "./ui.js?v=49";
+import { esc, estPiece, toast } from "./utils.js?v=49";
+import { visib } from "./visibilite.js?v=49";
 
 const E = { pays: null, region: "", cherche: "" }, SANS = "Sans lieu précis";
 const ORDRE = ["Drémora", "Îles Saintes", "Désert Magistral", "Babel", "Avelorn", "Le Continent"];
