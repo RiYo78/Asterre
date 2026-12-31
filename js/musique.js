@@ -1,7 +1,7 @@
 /* ASTERRE — musique.js · Musique d'ambiance. Le MJ la lance pour toute la table ; tant qu'il en joue une, un joueur ne règle que son propre son. */
-import { D, ecrirePrive } from "./direct.js?v=46";
-import { S } from "./etat.js?v=46";
-import { $, esc, toast } from "./utils.js?v=46";
+import { D, ecrirePrive } from "./direct.js?v=47";
+import { S } from "./etat.js?v=47";
+import { $, esc, toast } from "./utils.js?v=47";
 
 /* Une musique en cours : { fichier, titre, boucle, joue, position (s), depuis (heure du lancement, ms) }. */
 export let AUDIO = null;
@@ -97,13 +97,17 @@ export function majBarreMusique() {
   sur("#mb-vol", "input", e => { AUDIO.volume = e.target.value / 100; garderSon(); });
   sur("#mb-stop", "click", stopPiste);
 }
+/* Rayons de la liste, dans cet ordre ; un rayon inconnu vient à la suite, une piste sans rayon va dans « Autres ». */
+const RAYONS = ["Génériques", "Lieux", "Thèmes", "Église de la Mort", "Îles Saintes, 525"];
 export function majPistesUI() {
   const z = document.querySelector("#zone-musique"); if (!z) return;
   const t = musiqueTable(), m = enCours();
   if (t) { z.innerHTML = `<p><b>🎵 ${esc(t.titre)}</b></p><p class="fell">${t.joue ? "Musique choisie par le Maître du Jeu." : "Musique en pause, choisie par le Maître du Jeu."}</p>`; return; }
+  const rayon = p => p.groupe || "Autres", rayons = [...new Set([...RAYONS, ...S.musiques.map(rayon)])];
+  const puce = (p, i) => { const a = m && m.fichier === p.fichier;
+        return `<button class="chip ${a ? "chip-active" : ""}" data-piste="${i}">${a && !AUDIO.paused ? "⏸ " : "▶ "}${esc(p.titre)}</button>`; };
   z.innerHTML = S.musiques.length
-    ? `<div class="chips">` + S.musiques.map((p, i) => { const a = m && m.fichier === p.fichier;
-        return `<button class="chip ${a ? "chip-active" : ""}" data-piste="${i}">${a && !AUDIO.paused ? "⏸ " : "▶ "}${esc(p.titre)}</button>`; }).join("") + `</div>
+    ? rayons.map(g => { const l = S.musiques.map((p, i) => rayon(p) === g ? puce(p, i) : "").join(""); return l && `<h4 class="rayon">${esc(g)}</h4><div class="chips">${l}</div>`; }).join("") + `
       ${S.mj && D.mjPret ? `<p class="fell">Toute la table entend la musique que tu lances. Le volume et 🔊 ne règlent que cet appareil.</p>` : ""}`
     : `<p class="fell" style="font-size:13.5px">Aucune musique pour l'instant.</p>`;
   z.querySelectorAll("[data-piste]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); jouerPiste(+b.dataset.piste); }));

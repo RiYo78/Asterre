@@ -1,25 +1,25 @@
 /* ASTERRE — direct.js · Le direct : ce que le MJ révèle est publié en ligne et arrive aussitôt chez les joueurs.
    Le site d'un joueur ne reçoit QUE la table « vue » ; tout le reste demeure chiffré (.mj) ou réservé au MJ (« prive »). */
-import { renderCarte, renderLegende } from "./carte/rendu.js?v=46";
-import { polyLength } from "./carte/geometrie.js?v=46";
-import { renderChapitre, majChapitres } from "./codex.js?v=46";
-import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=46";
-import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=46";
-import { S } from "./etat.js?v=46";
-import { renderJoueur } from "./joueur.js?v=46";
-import { projGroupe, renderGroupes } from "./groupes.js?v=46";
-import { appliquerMusique } from "./musique.js?v=46";
-import { projFamille, renderLignees } from "./lignees.js?v=46";
-import { renderMeca } from "./meca/alchimie.js?v=46";
-import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=46";
-import { appliquerDes, lieuDe, renderSeance, majTerrain, majVerdict } from "./seance.js?v=46";
-import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=46";
-import { $, estPiece, toast } from "./utils.js?v=46";
-import { renderBibliotheque } from "./bibliotheque.js?v=46";
-import { renderCalendrier } from "./calendrier.js?v=46";
-import { imageForme } from "./lune.js?v=46";
-import { bioLue, dossiersAPublier, empreinte } from "./dossier.js?v=46";
-import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=46";
+import { renderCarte, renderLegende } from "./carte/rendu.js?v=47";
+import { polyLength } from "./carte/geometrie.js?v=47";
+import { renderChapitre, majChapitres } from "./codex.js?v=47";
+import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=47";
+import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=47";
+import { S } from "./etat.js?v=47";
+import { renderJoueur } from "./joueur.js?v=47";
+import { projGroupe, renderGroupes } from "./groupes.js?v=47";
+import { appliquerMusique } from "./musique.js?v=47";
+import { projFamille, renderLignees } from "./lignees.js?v=47";
+import { renderMeca } from "./meca/alchimie.js?v=47";
+import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=47";
+import { appliquerDes, lieuDe, renderSeance, majTerrain, majVerdict } from "./seance.js?v=47";
+import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=47";
+import { $, estPiece, toast } from "./utils.js?v=47";
+import { renderBibliotheque } from "./bibliotheque.js?v=47";
+import { renderCalendrier } from "./calendrier.js?v=47";
+import { REGLE_LUNE, imageForme } from "./lune.js?v=47";
+import { bioLue, dossiersAPublier, empreinte } from "./dossier.js?v=47";
+import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=47";
 
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);
 export const PJS = { thomas: "Thomas", rebecca: "Rebecca" };
@@ -213,7 +213,7 @@ export function projeter() {
   const k = S.cal;
   if (k && k.mois) {
     const l = (k.evenements || []).filter(e => visib("cal-" + e.id, !!e.ouvert));
-    pose("calendrier", { mois: k.mois, joursParMois: k.joursParMois, dates: k.dates || {}, lune: k.lune });
+    pose("calendrier", { mois: k.mois, joursParMois: k.joursParMois, dates: k.dates || {}, lune: k.lune, regleLune: visib(REGLE_LUNE.cle, false) ? REGLE_LUNE.texte : undefined });
     l.forEach((e, i) => { const { ouvert, origine, ref, ...r } = nettoyer(e); pose("cal:" + e.id, r, i); });
   }
   for (const [pj, d] of Object.entries(dossiersAPublier())) pose("signal:" + pj, { e: empreinte(d) }); // le contenu passe par « dossiers », lu avec le lien du joueur

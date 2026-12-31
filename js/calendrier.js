@@ -1,10 +1,10 @@
 /* ASTERRE — calendrier.js · Onglet Calendrier : mois, fêtes, anniversaires, date du jour en jeu, carnet de dates de chaque joueur. */
-import { D, composer, ecrirePrive, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=46";
-import { champ, fenetre, jeton, zone } from "./edition.js?v=46";
-import { S } from "./etat.js?v=46";
-import { phase, reglageLune } from "./lune.js?v=46";
-import { $, esc, toast } from "./utils.js?v=46";
-import { cocheMJ } from "./visibilite.js?v=46";
+import { D, composer, ecrirePrive, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=47";
+import { champ, fenetre, jeton, zone } from "./edition.js?v=47";
+import { S } from "./etat.js?v=47";
+import { REGLE_LUNE, phase, reglageLune } from "./lune.js?v=47";
+import { $, esc, toast } from "./utils.js?v=47";
+import { blocMJ, cocheMJ } from "./visibilite.js?v=47";
 
 /* Deux époques jouées sur le même monde : chacune a sa date du jour. */
 export const EPOQUES = { 305: "Valmorne, 305", 525: "Îles Saintes, 525" };
@@ -61,6 +61,7 @@ export function renderCalendrier() {
     <p class="cal-date">${auj ? `Nous sommes le <b>${auj.j} ${esc(nomMois(auj.m))} ${auj.an}</b><span class="cal-phase">${phase(auj.j).icone} ${phase(auj.j).nom}${phase(auj.j).pleine ? "" : `, pleine lune dans ${phase(auj.j).avant} jour${phase(auj.j).avant > 1 ? "s" : ""}`}</span>` : S.mj ? "La date du jour n'est pas encore fixée." : ""}
       ${S.mj ? `<button class="btn" id="cal-fixer">Changer la date</button>${auj ? `<button class="btn" id="cal-demain">Jour suivant</button>` : ""}<button class="btn" id="cal-lune">🌕 Régler la lune</button>` : ""}</p>
     ${S.mj && auj && phase(auj.j).pleine ? `<p class="inv-alerte">🌕 Pleine lune ce soir : le contrôle des maudits est divisé par 2.</p>` : ""}
+    ${S.mj ? blocMJ(REGLE_LUNE.cle, false, `<p>${esc(REGLE_LUNE.texte)}</p>`, "Les joueurs connaissent cette règle") : cal().regleLune ? `<p>🌕 ${esc(cal().regleLune)}</p>` : ""}
     <div class="cal-tete"><button class="btn" id="cal-avant" aria-label="Mois précédent">‹</button><h3>${esc(nomMois(m))} <small>${an} · ${esc((cal().mois[m - 1] || [])[1] || "")}</small></h3><button class="btn" id="cal-apres" aria-label="Mois suivant">›</button></div>
     <div class="cal-grille">${jours.join("")}</div>
     ${S.mj ? `<button class="btn btn-ajout" data-cal="">+ Ajouter une date</button>` : D.pj ? `<button class="btn btn-ajout" data-cal="">+ Ajouter à mon calendrier</button>` : ""}

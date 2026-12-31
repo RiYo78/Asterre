@@ -1,5 +1,5 @@
 /* ASTERRE — lune.js · Phases de la lune (un cycle par mois) et ce que la pleine lune change pour les maudits. */
-import { S } from "./etat.js?v=46";
+import { S } from "./etat.js?v=47";
 
 const cal = () => S.cal || {};
 const nbJours = () => cal().joursParMois || 30;
@@ -18,5 +18,7 @@ export function pleineLune() {
 }
 /* Pleine lune : le score de contrôle d'un maudit est divisé par deux, arrondi au-dessus. */
 export const espritForme = f => pleineLune() ? Math.ceil(+f.esprit / 2) : +f.esprit;
+/* La règle, cachée aux joueurs tant que le MJ ne la révèle pas : une seule coche, partagée avec la fiche des Garous. */
+export const REGLE_LUNE = { cle: "rac-garous-lune", texte: "À la pleine lune, le contrôle des maudits est divisé par 2." };
 /* Une forme maudite peut avoir une seconde image, quand elle échappe à tout contrôle. */
 export const imageForme = (f, etat) => (etat === "libre" && f.imageLibre) || f.image;

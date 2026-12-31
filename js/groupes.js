@@ -1,12 +1,12 @@
 /* ASTERRE — groupes.js · Onglet Groupes : création, état, membres avec dates d'entrée et de sortie, édition par le MJ. */
-import { D, composer, ecrirePrive, publierBientot, rafraichir, retirerPrive } from "./direct.js?v=46";
-import { champ, fenetre, fenetreDirect, jeton, zone } from "./edition.js?v=46";
-import { S } from "./etat.js?v=46";
-import { ouvrirPnj, pnj } from "./panneaux.js?v=46";
-import { imagesDe } from "./seance.js?v=46";
-import { montrerVue } from "./ui.js?v=46";
-import { $, esc, toast } from "./utils.js?v=46";
-import { cocheMJ, detailsHTML, visib } from "./visibilite.js?v=46";
+import { D, composer, ecrirePrive, publierBientot, rafraichir, retirerPrive } from "./direct.js?v=47";
+import { champ, fenetre, fenetreDirect, jeton, zone } from "./edition.js?v=47";
+import { S } from "./etat.js?v=47";
+import { ouvrirPnj, pnj } from "./panneaux.js?v=47";
+import { imagesDe } from "./seance.js?v=47";
+import { montrerVue } from "./ui.js?v=47";
+import { $, esc, toast } from "./utils.js?v=47";
+import { cocheMJ, detailsHTML, visib } from "./visibilite.js?v=47";
 
 export const cleMembre = (g, m) => `mbr-${g.id}-${m.ref || m.id || m.nom}`;
 export const membreOuvert = (g, m) => visib(cleMembre(g, m), !m.mj);
