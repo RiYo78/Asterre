@@ -1,23 +1,23 @@
 /* ASTERRE — ui.js · Interface générale : navigation entre onglets, mode MJ, recherche, branchement des contrôles. */
-import { majAmbiance } from "./musique.js?v=47";
-import { renderCarte } from "./carte/rendu.js?v=47";
-import { animerVB, appliquerVB, coordsSouris, zoomer } from "./carte/vue.js?v=47";
-import { chapitresOuverts, construireCodex, renderChapitre } from "./codex.js?v=47";
-import { livresOuverts, renderBibliotheque } from "./bibliotheque.js?v=47";
-import { ouvrirCalendrier } from "./calendrier.js?v=47";
-import { chargerPays, deverrouillerMJ, remplirChoixPays } from "./donnees.js?v=47";
-import { D } from "./direct.js?v=47";
-import { fenetreDirect } from "./edition.js?v=47";
-import { S } from "./etat.js?v=47";
-import { renderJoueur } from "./joueur.js?v=47";
-import { renderGroupes } from "./groupes.js?v=47";
-import { renderLignees } from "./lignees.js?v=47";
-import { renderMeca } from "./meca/alchimie.js?v=47";
-import { fermerPanneau } from "./panneaux.js?v=47";
-import { renderSeance } from "./seance.js?v=47";
-import { $, brancherPleinEcran, esc, pleinEcranOuvert, toast } from "./utils.js?v=47";
-import { majBoutonMJ, visib } from "./visibilite.js?v=47";
-import { clicLibre, clicLieu, toggleVoyage } from "./voyage/ui.js?v=47";
+import { majAmbiance } from "./musique.js?v=48";
+import { renderCarte } from "./carte/rendu.js?v=48";
+import { animerVB, appliquerVB, coordsSouris, zoomer } from "./carte/vue.js?v=48";
+import { chapitresOuverts, construireCodex, renderChapitre } from "./codex.js?v=48";
+import { livresOuverts, renderBibliotheque } from "./bibliotheque.js?v=48";
+import { ouvrirCalendrier } from "./calendrier.js?v=48";
+import { chargerPays, deverrouillerMJ, remplirChoixPays } from "./donnees.js?v=48";
+import { D } from "./direct.js?v=48";
+import { fenetreDirect } from "./edition.js?v=48";
+import { S } from "./etat.js?v=48";
+import { renderJoueur } from "./joueur.js?v=48";
+import { renderGroupes } from "./groupes.js?v=48";
+import { renderLignees } from "./lignees.js?v=48";
+import { renderMeca } from "./meca/alchimie.js?v=48";
+import { fermerPanneau } from "./panneaux.js?v=48";
+import { renderSeance } from "./seance.js?v=48";
+import { $, brancherPleinEcran, esc, pleinEcranOuvert, toast } from "./utils.js?v=48";
+import { majBoutonMJ, visib } from "./visibilite.js?v=48";
+import { clicLibre, clicLieu, toggleVoyage } from "./voyage/ui.js?v=48";
 
 /* ─────────────── UI générale ─────────────── */
 /* Un joueur ne voit que les onglets où le MJ a ouvert quelque chose. */

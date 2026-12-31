@@ -1,5 +1,5 @@
 /* ASTERRE — utils.js · Petits utilitaires DOM/SVG : sélecteur, échappement HTML, création SVG, aléatoire déterministe, toast, cadre d'image. */
-import { SVGNS } from "./etat.js?v=47";
+import { SVGNS } from "./etat.js?v=48";
 
 /* ─────────────── Utilitaires ─────────────── */
 /* Une pièce appartient à un lieu notable de la même ville : elle se range dedans, jamais sur la carte. */

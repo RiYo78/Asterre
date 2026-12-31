@@ -1,25 +1,25 @@
 /* ASTERRE — direct.js · Le direct : ce que le MJ révèle est publié en ligne et arrive aussitôt chez les joueurs.
    Le site d'un joueur ne reçoit QUE la table « vue » ; tout le reste demeure chiffré (.mj) ou réservé au MJ (« prive »). */
-import { renderCarte, renderLegende } from "./carte/rendu.js?v=47";
-import { polyLength } from "./carte/geometrie.js?v=47";
-import { renderChapitre, majChapitres } from "./codex.js?v=47";
-import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=47";
-import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=47";
-import { S } from "./etat.js?v=47";
-import { renderJoueur } from "./joueur.js?v=47";
-import { projGroupe, renderGroupes } from "./groupes.js?v=47";
-import { appliquerMusique } from "./musique.js?v=47";
-import { projFamille, renderLignees } from "./lignees.js?v=47";
-import { renderMeca } from "./meca/alchimie.js?v=47";
-import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=47";
-import { appliquerDes, lieuDe, renderSeance, majTerrain, majVerdict } from "./seance.js?v=47";
-import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=47";
-import { $, estPiece, toast } from "./utils.js?v=47";
-import { renderBibliotheque } from "./bibliotheque.js?v=47";
-import { renderCalendrier } from "./calendrier.js?v=47";
-import { REGLE_LUNE, imageForme } from "./lune.js?v=47";
-import { bioLue, dossiersAPublier, empreinte } from "./dossier.js?v=47";
-import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=47";
+import { renderCarte, renderLegende } from "./carte/rendu.js?v=48";
+import { polyLength } from "./carte/geometrie.js?v=48";
+import { renderChapitre, majChapitres } from "./codex.js?v=48";
+import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=48";
+import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=48";
+import { S } from "./etat.js?v=48";
+import { renderJoueur } from "./joueur.js?v=48";
+import { projGroupe, renderGroupes } from "./groupes.js?v=48";
+import { appliquerMusique } from "./musique.js?v=48";
+import { projFamille, renderLignees } from "./lignees.js?v=48";
+import { renderMeca } from "./meca/alchimie.js?v=48";
+import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=48";
+import { appliquerDes, lieuDe, renderSeance, majTerrain, majVerdict } from "./seance.js?v=48";
+import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=48";
+import { $, estPiece, toast } from "./utils.js?v=48";
+import { renderBibliotheque } from "./bibliotheque.js?v=48";
+import { renderCalendrier } from "./calendrier.js?v=48";
+import { REGLE_LUNE, imageForme } from "./lune.js?v=48";
+import { bioLue, dossiersAPublier, empreinte } from "./dossier.js?v=48";
+import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=48";
 
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);
 export const PJS = { thomas: "Thomas", rebecca: "Rebecca" };
@@ -207,7 +207,7 @@ export function projeter() {
   const famOuverte = id => visib("fam-" + id, false);
   (cx.lignees || []).filter(f => famOuverte(f.id)).forEach((f, i) => { const x = projFamille(f, famOuverte); if (x) pose("famille:" + f.id, x, i); });
   (cx.groupes || []).filter(g => visib("grp-" + g.id, false)).forEach((g, i) => pose("groupe:" + g.id, projGroupe(g, details), i));
-  (cx.livres || []).forEach((l, i) => { if (visib("livre-" + l.id, false)) pose("livre:" + l.id, nettoyer(l), i); });
+  (cx.livres || []).forEach((l, i) => { if (visib("livre-" + l.id, false)) pose("livre:" + l.id, nettoyer({ ...l, vente: undefined }), i); });
   if (visib("onglet-meca", false) && S.mecaData.alchimie) pose("meca:alchimie", nettoyer(S.mecaData.alchimie));
   D.objets.forEach((o, i) => { if (visib("obj-" + o.id, false)) pose("objet:" + o.id, { id: o.id, nom: o.nom, titre: o.titre, description: o.description, image: o.image, porteur: o.porteur, quantite: o.quantite, pieces: o.pieces, dons: o.dons, depuis: o.depuis, infos: details(o.infos, "oi-" + o.id) }, i); });
   const k = S.cal;

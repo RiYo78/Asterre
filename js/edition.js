@@ -1,11 +1,11 @@
 /* ASTERRE — edition.js · Fenêtres du MJ : direct (connexion, liens, ouvertures), textes joueurs, personnages, lieux et objets ajoutés. */
-import { D, PJS, ecrirePrive, ouvrirMJ, composer, publierBientot, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=47";
-import { S } from "./etat.js?v=47";
-import { instantApres, nbPieces, nomPorteur, stock } from "./objets.js?v=47";
-import { MAX_BOURSE, PIECES } from "./regles.js?v=47";
-import { fermerPanneau, NOMS_TYPES, pnj } from "./panneaux.js?v=47";
-import { $, esc, toast } from "./utils.js?v=47";
-import { cocheMJ, visib } from "./visibilite.js?v=47";
+import { D, PJS, ecrirePrive, ouvrirMJ, composer, publierBientot, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=48";
+import { S } from "./etat.js?v=48";
+import { instantApres, nbPieces, nomPorteur, stock } from "./objets.js?v=48";
+import { MAX_BOURSE, PIECES } from "./regles.js?v=48";
+import { fermerPanneau, NOMS_TYPES, pnj } from "./panneaux.js?v=48";
+import { $, esc, toast } from "./utils.js?v=48";
+import { cocheMJ, visib } from "./visibilite.js?v=48";
 
 let dlg = null;
 export function fenetre(html) {
