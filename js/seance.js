@@ -1,16 +1,16 @@
 /* ASTERRE — seance.js · Table de Séance : scène partageable, cartes personnage, dés. */
-import { D, PJS, lancerEnLigne, peutEditer, peutLancer, sauverScene } from "./direct.js?v=42";
-import { COULEUR_DEFAUT, brancherCouleurDe, couleurValide, htmlCouleurDe, roulerDes } from "./des3d.js?v=42";
-import { S } from "./etat.js?v=42";
-import { boutonsInvocationMJ, choisirJet, dureeHTML, poserInvocation } from "./fiche.js?v=42";
-import { ficheJ, sauveFiches } from "./joueur.js?v=42";
-import { majPistesUI } from "./musique.js?v=42";
-import { borner, verdict } from "./regles.js?v=42";
-import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=42";
-import { chargerPays } from "./donnees.js?v=42";
-import { montrerVue } from "./ui.js?v=42";
-import { $, esc, estPiece, imgHTML, toast } from "./utils.js?v=42";
-import { cleDetail, cocheMJ, visib } from "./visibilite.js?v=42";
+import { D, PJS, lancerEnLigne, peutEditer, peutLancer, sauverScene } from "./direct.js?v=43";
+import { COULEUR_DEFAUT, brancherCouleurDe, couleurValide, htmlCouleurDe, roulerDes } from "./des3d.js?v=43";
+import { S } from "./etat.js?v=43";
+import { boutonsInvocationMJ, choisirJet, dureeHTML, poserInvocation } from "./fiche.js?v=43";
+import { ficheJ, sauveFiches } from "./joueur.js?v=43";
+import { majPistesUI } from "./musique.js?v=43";
+import { borner, verdict } from "./regles.js?v=43";
+import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=43";
+import { chargerPays } from "./donnees.js?v=43";
+import { montrerVue } from "./ui.js?v=43";
+import { $, esc, estPiece, imgHTML, toast } from "./utils.js?v=43";
+import { cleDetail, cocheMJ, visib } from "./visibilite.js?v=43";
 
 /* ── Table de Séance ── */
 export function chargerSeanceHash() {

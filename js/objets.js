@@ -1,13 +1,13 @@
 /* ASTERRE — objets.js · Objets trouvés : qui les a, les donner à quelqu'un ou à un lieu, et l'argent des bourses.
    Un don s'écrit dans la fiche de celui qui donne (ou dans l'objet, si c'est le MJ). Chaque appareil refait le compte, dans l'ordre des dons. */
-import { D, PJS, composer, ecrirePrive, peutEditer } from "./direct.js?v=42";
-import { boutonModifier, fenetre } from "./edition.js?v=42";
-import { S } from "./etat.js?v=42";
-import { ficheJ, renderSousJoueur, sauveFiches } from "./joueur.js?v=42";
-import { ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=42";
-import { PIECES } from "./regles.js?v=42";
-import { $, esc, toast } from "./utils.js?v=42";
-import { cocheMJ, detailsHTML, visib } from "./visibilite.js?v=42";
+import { D, PJS, composer, ecrirePrive, peutEditer } from "./direct.js?v=43";
+import { boutonModifier, fenetre } from "./edition.js?v=43";
+import { S } from "./etat.js?v=43";
+import { ficheJ, renderSousJoueur, sauveFiches } from "./joueur.js?v=43";
+import { ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=43";
+import { PIECES } from "./regles.js?v=43";
+import { $, esc, toast } from "./utils.js?v=43";
+import { cocheMJ, detailsHTML, visib } from "./visibilite.js?v=43";
 
 /* ── Argent ── */
 export const euros = n => n.toLocaleString("fr-FR") + " €";
@@ -57,7 +57,8 @@ export function objetsHTML(pid, ajouter) {
 /* Dans la fiche d'un lieu ou d'une personne : ce qu'on y a laissé. */
 export function deposesHTML(cle, titre) {
   const l = D.objets.map(o => ({ o, n: stock(o)[cle] })).filter(x => x.n); if (!l.length) return "";
-  return `<h3>${titre}</h3>${l.map(({ o, n }) => `<div class="depose ${visib("obj-" + o.id, false) ? "" : "pt-cache"}"><b>${esc(o.nom)}${n > 1 ? ` × ${n}` : ""}</b>${o.description ? `<p>${esc(o.description)}</p>` : ""}${argentHTML(o, n)}${boutonDonner(o, cle)}</div>`).join("")}`;
+  const total = l.reduce((s, { o, n }) => s + valeurDe(o.pieces) * n, 0);
+  return `<h3>${titre}</h3>${total ? `<p class="obj-argent"><b>💰 Argent en tout : ${euros(total)}</b></p>` : ""}${l.map(({ o, n }) => `<div class="depose ${visib("obj-" + o.id, false) ? "" : "pt-cache"}"><b>${esc(o.nom)}${n > 1 ? ` × ${n}` : ""}</b>${o.description ? `<p>${esc(o.description)}</p>` : ""}${argentHTML(o, n)}${boutonDonner(o, cle)}</div>`).join("")}`;
 }
 
 /* ── Donner ── */

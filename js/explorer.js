@@ -1,12 +1,12 @@
 /* ASTERRE — explorer.js · Codex : personnages et lieux rangés par pays, puis par région, avec le raccourci vers le plateau. */
-import { chargerPays } from "./donnees.js?v=42";
-import { boutonAjouter } from "./edition.js?v=42";
-import { S } from "./etat.js?v=42";
-import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=42";
-import { boutonPlateau, lieuDe } from "./seance.js?v=42";
-import { montrerVue } from "./ui.js?v=42";
-import { esc, estPiece } from "./utils.js?v=42";
-import { visib } from "./visibilite.js?v=42";
+import { chargerPays } from "./donnees.js?v=43";
+import { boutonAjouter } from "./edition.js?v=43";
+import { S } from "./etat.js?v=43";
+import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=43";
+import { boutonPlateau, lieuDe } from "./seance.js?v=43";
+import { montrerVue } from "./ui.js?v=43";
+import { esc, estPiece } from "./utils.js?v=43";
+import { visib } from "./visibilite.js?v=43";
 
 const E = { pays: null, region: "", cherche: "" }, SANS = "Sans lieu précis";
 const ORDRE = ["Drémora", "Îles Saintes", "Désert Magistral", "Babel", "Avelorn", "Le Continent"];

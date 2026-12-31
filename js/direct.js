@@ -1,24 +1,24 @@
 /* ASTERRE — direct.js · Le direct : ce que le MJ révèle est publié en ligne et arrive aussitôt chez les joueurs.
    Le site d'un joueur ne reçoit QUE la table « vue » ; tout le reste demeure chiffré (.mj) ou réservé au MJ (« prive »). */
-import { renderCarte, renderLegende } from "./carte/rendu.js?v=42";
-import { polyLength } from "./carte/geometrie.js?v=42";
-import { renderChapitre, majChapitres } from "./codex.js?v=42";
-import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=42";
-import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=42";
-import { S } from "./etat.js?v=42";
-import { renderJoueur } from "./joueur.js?v=42";
-import { projGroupe, renderGroupes } from "./groupes.js?v=42";
-import { appliquerMusique } from "./musique.js?v=42";
-import { projFamille, renderLignees } from "./lignees.js?v=42";
-import { renderMeca } from "./meca/alchimie.js?v=42";
-import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=42";
-import { appliquerDes, lieuDe, renderSeance, majTerrain, majVerdict } from "./seance.js?v=42";
-import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=42";
-import { $, estPiece, toast } from "./utils.js?v=42";
-import { renderBibliotheque } from "./bibliotheque.js?v=42";
-import { renderCalendrier } from "./calendrier.js?v=42";
-import { bioLue, dossiersAPublier, empreinte } from "./dossier.js?v=42";
-import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=42";
+import { renderCarte, renderLegende } from "./carte/rendu.js?v=43";
+import { polyLength } from "./carte/geometrie.js?v=43";
+import { renderChapitre, majChapitres } from "./codex.js?v=43";
+import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=43";
+import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=43";
+import { S } from "./etat.js?v=43";
+import { renderJoueur } from "./joueur.js?v=43";
+import { projGroupe, renderGroupes } from "./groupes.js?v=43";
+import { appliquerMusique } from "./musique.js?v=43";
+import { projFamille, renderLignees } from "./lignees.js?v=43";
+import { renderMeca } from "./meca/alchimie.js?v=43";
+import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=43";
+import { appliquerDes, lieuDe, renderSeance, majTerrain, majVerdict } from "./seance.js?v=43";
+import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=43";
+import { $, estPiece, toast } from "./utils.js?v=43";
+import { renderBibliotheque } from "./bibliotheque.js?v=43";
+import { renderCalendrier } from "./calendrier.js?v=43";
+import { bioLue, dossiersAPublier, empreinte } from "./dossier.js?v=43";
+import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=43";
 
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);
 export const PJS = { thomas: "Thomas", rebecca: "Rebecca" };
