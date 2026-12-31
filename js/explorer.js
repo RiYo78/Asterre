@@ -1,12 +1,13 @@
 /* ASTERRE — explorer.js · Codex : personnages et lieux rangés par pays, puis par région, avec le raccourci vers le plateau. */
-import { chargerPays } from "./donnees.js?v=43";
-import { boutonAjouter } from "./edition.js?v=43";
-import { S } from "./etat.js?v=43";
-import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=43";
-import { boutonPlateau, lieuDe } from "./seance.js?v=43";
-import { montrerVue } from "./ui.js?v=43";
-import { esc, estPiece } from "./utils.js?v=43";
-import { visib } from "./visibilite.js?v=43";
+import { chargerPays } from "./donnees.js?v=44";
+import { composer, D, ecrirePrive, publierBientot, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=44";
+import { boutonAjouter, fenetre, fenetreDirect } from "./edition.js?v=44";
+import { S } from "./etat.js?v=44";
+import { NOMS_TYPES, pnj, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=44";
+import { boutonPlateau, lieuDe } from "./seance.js?v=44";
+import { montrerVue } from "./ui.js?v=44";
+import { esc, estPiece, toast } from "./utils.js?v=44";
+import { visib } from "./visibilite.js?v=44";
 
 const E = { pays: null, region: "", cherche: "" }, SANS = "Sans lieu précis";
 const ORDRE = ["Drémora", "Îles Saintes", "Désert Magistral", "Babel", "Avelorn", "Le Continent"];
@@ -20,14 +21,35 @@ function regionLieu(d, l) {
 /* « L'Empire de Drémora » et « Drémora » sont un seul pays : les fiches emploient le nom court. */
 const nomCourt = n => n.replace(/^(L.Empire de|Le Royaume des) /, "");
 const lieux = () => Object.values(S.paysData || {}).filter(d => !d.estMonde).flatMap(d => (d.lieux || []).filter(l => S.mj || visib("lieu-" + l.id, true)).map(l => ({ l, pays: nomCourt(d.nom), region: regionLieu(d, l) })));
-/* Le pays d'un personnage vient de son origine ; sa région, de l'origine (« Drémora — Valmorne ») ou de son premier lieu dans ce pays. */
+/* Le pays d'un personnage vient de l'endroit où le MJ l'a déplacé, sinon de son origine ; sa région, de l'origine (« Drémora — Valmorne ») ou de son premier lieu dans ce pays. */
 function situer(p, tous) {
+  if (p.ou) return { p, pays: p.ou.pays || SANS, region: p.ou.region || SANS };
   let [pays, region] = (p.origine || "Origine inconnue").replace(/\s*\(.*\)/, "").split(" — ").map(x => x.trim());
   if (pays === "Continent") pays = "Le Continent";
   if (pays === "Lituania") { pays = "Drémora"; region = "Lituania"; }
   if (!region) { const x = (p.lieux || []).map(id => tous.find(t => t.l.id === id)).find(t => t && t.pays === pays); region = x ? x.region : SANS; }
   return { p, pays, region };
 }
+/* Le MJ déplace un personnage : un pays, une région ou une ville, ou aucun lieu précis. */
+function deplacer(id) {
+  if (!D.mjPret) return fenetreDirect();
+  const p = pnj(id), L = lieux(), tous = S.pays.codex.personnages.map(x => situer(x, L)), ici = situer(p, L), rang = n => { const i = ORDRE.indexOf(n); return i < 0 ? 99 : i; };
+  const pays = [...new Set([...ORDRE, ...L.map(x => x.pays), ...tous.map(x => x.pays)])].filter(n => n !== SANS && n !== "Origine inconnue").sort((a, b) => rang(a) - rang(b) || a.localeCompare(b, "fr"));
+  const regions = n => [...new Set([...L.filter(x => x.pays === n).flatMap(x => [x.region, x.l.nom]), ...tous.filter(x => x.pays === n).map(x => x.region)])].filter(x => x && x !== SANS).sort((a, b) => a.localeCompare(b, "fr"));
+  const w = fenetre(`<form><h2>Où se trouve ${esc((p.joueurs || {}).nom || p.nom)} ?</h2><p class="fell">Son origine ne change pas : ${esc(p.origine || "inconnue")}.</p>
+    <label class="champ">Pays<select name="pays"><option value="">${SANS}</option>${pays.map(n => `<option ${n === ici.pays ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+    <label class="champ">Région ou ville<select name="region"></select></label>
+    <label class="coche-mj"><input type="checkbox" name="vu" ${p.ou && visib("ou-" + id, false) ? "checked" : ""}> Les joueurs connaissent ce lieu</label>
+    <div class="add-row"><button class="btn">Enregistrer</button>${p.ou ? `<button type="button" class="btn" id="ou-origine">Revenir à son origine</button>` : ""}<button type="button" class="btn" data-fermer>Annuler</button></div></form>`);
+  const f = w.querySelector("form"), remplir = sel => { const n = f.elements.pays.value; f.elements.region.closest("label").hidden = !n; f.elements.region.innerHTML = `<option value="">Sans région précise</option>` + regions(n).map(r => `<option ${r === sel ? "selected" : ""}>${esc(r)}</option>`).join(""); };
+  remplir(ici.region); f.elements.pays.addEventListener("change", () => remplir(""));
+  const finir = async (fait, vu) => { if (!fait) return; const k = "ou-" + id; S.masques.delete(k); vu ? S.reveals.add(k) : S.reveals.delete(k); if (!(await sauverEtat())) return; composer(); publierBientot(); w.close(); rafraichir(); toast("Enregistré."); };
+  f.addEventListener("submit", async e => { e.preventDefault(); const vu = f.elements.vu.checked, n = f.elements.pays.value, doc = { pays: n, region: n ? f.elements.region.value : "" };
+    if (!vu && visib("ou-" + id, false)) { S.reveals.delete("ou-" + id); if (!(await sauverEtat())) return; } // on cache d'abord : le nouveau lieu ne passe jamais chez les joueurs
+    finir(await ecrirePrive("ou:" + id, doc), vu); });
+  const o = f.querySelector("#ou-origine"); if (o) o.addEventListener("click", async () => finir(await retirerPrive("ou:" + id), false));
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-deplacer]"); if (b && S.mj) deplacer(b.dataset.deplacer); });
 const vuP = p => visib("pnj-" + p.id, !p.mjOnly);
 const carteP = ({ p }) => `<article class="carte-pnj ${vuP(p) ? "" : "mj-only"}"><button class="cp-ouvre" data-pnj="${esc(p.id)}">
   <span class="portrait"><img src="${esc((p.joueurs || {}).image || p.portrait || `images/pnj/${p.id}.jpg`)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Portrait à venir'}))"></span>

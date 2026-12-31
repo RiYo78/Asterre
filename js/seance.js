@@ -1,16 +1,16 @@
 /* ASTERRE — seance.js · Table de Séance : scène partageable, cartes personnage, dés. */
-import { D, PJS, lancerEnLigne, peutEditer, peutLancer, sauverScene } from "./direct.js?v=43";
-import { COULEUR_DEFAUT, brancherCouleurDe, couleurValide, htmlCouleurDe, roulerDes } from "./des3d.js?v=43";
-import { S } from "./etat.js?v=43";
-import { boutonsInvocationMJ, choisirJet, dureeHTML, poserInvocation } from "./fiche.js?v=43";
-import { ficheJ, sauveFiches } from "./joueur.js?v=43";
-import { majPistesUI } from "./musique.js?v=43";
-import { borner, verdict } from "./regles.js?v=43";
-import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=43";
-import { chargerPays } from "./donnees.js?v=43";
-import { montrerVue } from "./ui.js?v=43";
-import { $, esc, estPiece, imgHTML, toast } from "./utils.js?v=43";
-import { cleDetail, cocheMJ, visib } from "./visibilite.js?v=43";
+import { D, PJS, lancerEnLigne, peutEditer, peutLancer, sauverScene } from "./direct.js?v=44";
+import { COULEUR_DEFAUT, brancherCouleurDe, couleurValide, htmlCouleurDe, roulerDes } from "./des3d.js?v=44";
+import { S } from "./etat.js?v=44";
+import { boutonsInvocationMJ, choisirJet, dureeHTML, poserInvocation } from "./fiche.js?v=44";
+import { ficheJ, sauveFiches } from "./joueur.js?v=44";
+import { majPistesUI } from "./musique.js?v=44";
+import { borner, verdict } from "./regles.js?v=44";
+import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=44";
+import { chargerPays } from "./donnees.js?v=44";
+import { montrerVue } from "./ui.js?v=44";
+import { $, esc, estPiece, imgHTML, toast } from "./utils.js?v=44";
+import { cleDetail, cocheMJ, visib } from "./visibilite.js?v=44";
 
 /* ── Table de Séance ── */
 export function chargerSeanceHash() {
@@ -120,8 +120,8 @@ export function carteSeance(id) {
   const vFiche = visib("pnj-" + pn.id, !pn.mjOnly);
   const vDesc = visib("desc-pnj-" + pn.id, true);
   const meta = [["Origine", pn.origine], ["Race", pn.race], ["Statut", pn.statut]].filter(x => x[1]);
-  const dets = (pn.details || []).map((d, i) => ({ d: typeof d === "string" ? { texte: d } : d, i }))
-    .map(x => ({ d: x.d, k: cleDetail("det-" + pn.id, x.d, x.i) })).filter(x => S.mj || visib(x.k, !x.d.mj));
+  const points = (l, pre) => (l || []).map((d, i) => typeof d === "string" ? { texte: d, i } : { ...d, i }).map(d => ({ d, k: cleDetail(pre + pn.id, d, d.i) }));
+  const dets = [...points(pn.caractere, "car-"), ...points(pn.details, "det-")].filter(x => S.mj || visib(x.k, !x.d.mj));
   const imgs = imagesDe(pn).filter((src, i) => S.mj || visib(`img-${pn.id}-${i}`, true));
   const imgSel = S.seance.images[pn.id] && imgs.includes(S.seance.images[pn.id]) ? S.seance.images[pn.id] : imgs[0];
   return `<div class="carte-seance ${vFiche ? "" : "bete-mj"}" data-grand="${esc(pn.id)}">

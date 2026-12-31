@@ -1,5 +1,5 @@
 /* ASTERRE — utils.js · Petits utilitaires DOM/SVG : sélecteur, échappement HTML, création SVG, aléatoire déterministe, toast, cadre d'image. */
-import { SVGNS } from "./etat.js?v=43";
+import { SVGNS } from "./etat.js?v=44";
 
 /* ─────────────── Utilitaires ─────────────── */
 /* Une pièce appartient à un lieu notable de la même ville : elle se range dedans, jamais sur la carte. */
@@ -19,6 +19,21 @@ export function toast(msg) {
 }
 
 export function imgHTML(src, label) {
-  return `<div class="cadre-img"><img src="${esc(src)}" alt="${esc(label)}" loading="lazy"
+  return `<div class="cadre-img"><img src="${esc(src)}" alt="${esc(label)}" loading="lazy" tabindex="0"
     onerror="this.parentNode.innerHTML='<div class=&quot;vide&quot;>Illustration à venir<code>${esc(src)}</code></div>'"></div>`;
+}
+
+/* Une photo de fiche s'ouvre en plein écran d'un clic ; un autre clic ou Échap la referme. */
+const PHOTOS = "#panneau .cadre-img img, #codex .cadre-img img";
+export const pleinEcranOuvert = () => !!$("#plein-ecran[open]");
+function pleinEcran(img) {
+  let d = $("#plein-ecran");
+  if (!d) { d = document.createElement("dialog"); d.id = "plein-ecran"; document.body.append(d); d.addEventListener("click", () => d.close()); }
+  d.innerHTML = `<img src="${esc(img.currentSrc || img.src)}" alt="${esc(img.alt)}"><button aria-label="Fermer la photo">✕</button>`;
+  d.showModal();
+}
+export function brancherPleinEcran() {
+  const photo = e => { const i = e.target.closest && e.target.closest(PHOTOS); return i && !i.closest(".illus, button, a, [data-sl]") ? i : null; };
+  document.addEventListener("click", e => { const i = photo(e); if (i) pleinEcran(i); });
+  document.addEventListener("keydown", e => { const i = (e.key === "Enter" || e.key === " ") && photo(e); if (i) { e.preventDefault(); pleinEcran(i); } });
 }

@@ -1,24 +1,24 @@
 /* ASTERRE — direct.js · Le direct : ce que le MJ révèle est publié en ligne et arrive aussitôt chez les joueurs.
    Le site d'un joueur ne reçoit QUE la table « vue » ; tout le reste demeure chiffré (.mj) ou réservé au MJ (« prive »). */
-import { renderCarte, renderLegende } from "./carte/rendu.js?v=43";
-import { polyLength } from "./carte/geometrie.js?v=43";
-import { renderChapitre, majChapitres } from "./codex.js?v=43";
-import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=43";
-import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=43";
-import { S } from "./etat.js?v=43";
-import { renderJoueur } from "./joueur.js?v=43";
-import { projGroupe, renderGroupes } from "./groupes.js?v=43";
-import { appliquerMusique } from "./musique.js?v=43";
-import { projFamille, renderLignees } from "./lignees.js?v=43";
-import { renderMeca } from "./meca/alchimie.js?v=43";
-import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=43";
-import { appliquerDes, lieuDe, renderSeance, majTerrain, majVerdict } from "./seance.js?v=43";
-import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=43";
-import { $, estPiece, toast } from "./utils.js?v=43";
-import { renderBibliotheque } from "./bibliotheque.js?v=43";
-import { renderCalendrier } from "./calendrier.js?v=43";
-import { bioLue, dossiersAPublier, empreinte } from "./dossier.js?v=43";
-import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=43";
+import { renderCarte, renderLegende } from "./carte/rendu.js?v=44";
+import { polyLength } from "./carte/geometrie.js?v=44";
+import { renderChapitre, majChapitres } from "./codex.js?v=44";
+import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=44";
+import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=44";
+import { S } from "./etat.js?v=44";
+import { renderJoueur } from "./joueur.js?v=44";
+import { projGroupe, renderGroupes } from "./groupes.js?v=44";
+import { appliquerMusique } from "./musique.js?v=44";
+import { projFamille, renderLignees } from "./lignees.js?v=44";
+import { renderMeca } from "./meca/alchimie.js?v=44";
+import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=44";
+import { appliquerDes, lieuDe, renderSeance, majTerrain, majVerdict } from "./seance.js?v=44";
+import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=44";
+import { $, estPiece, toast } from "./utils.js?v=44";
+import { renderBibliotheque } from "./bibliotheque.js?v=44";
+import { renderCalendrier } from "./calendrier.js?v=44";
+import { bioLue, dossiersAPublier, empreinte } from "./dossier.js?v=44";
+import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=44";
 
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);
 export const PJS = { thomas: "Thomas", rebecca: "Rebecca" };
@@ -107,7 +107,7 @@ const pnjVu = id => { const p = S.pays.codex.personnages.find(x => x.id === id);
 function projPnj(p) {
   const j = p.joueurs || {}, ou = (k, d) => j[k] !== undefined ? j[k] : d;
   return {
-    id: p.id, nom: ou("nom", p.nom), titre: ou("titre", p.titre), origine: p.origine, race: p.raceVraie && visib("race-vraie-" + p.id, false) ? p.raceVraie : ou("race", p.race), statut: p.statut, naissance: p.naissance, religion: p.religion,
+    id: p.id, nom: ou("nom", p.nom), titre: ou("titre", p.titre), origine: p.origine, race: p.raceVraie && visib("race-vraie-" + p.id, false) ? p.raceVraie : ou("race", p.race), statut: p.statut, naissance: p.naissance, religion: p.religion, ou: p.ou && visib("ou-" + p.id, false) ? p.ou : undefined, caractere: details(p.caractere, "car-" + p.id),
     portrait: j.image || p.portrait, description: visib("desc-pnj-" + p.id, true) ? bioLue(p) : "",
     details: details(p.details, "det-" + p.id), secrets: secrets(p.secrets),
     galerie: (p.galerie || []).filter((src, i) => visib(`img-${p.id}-${i + 1}`, true)),
@@ -281,8 +281,8 @@ function depuisAtelier() {
     const [genre, cle] = id.split(/:(.*)/), infos = (d.infos || []).map(i => ({ ...i, mj: true }));
     if (genre === "fiche") {
       const p = ps.find(x => x.id === cle);
-      if (p) { p.joueurs = { nom: d.nom, titre: d.titre, race: d.race, description: d.description, image: d.image }; p.details = [...(p.details || []), ...infos]; p.noteMJ = d.noteMJ; p.forme = d.forme; }
-      else ps.push({ id: cle, nom: d.nom, titre: d.titre, origine: d.origine, race: d.race, portrait: d.image || `images/pnj/${cle}.jpg`, description: d.description, details: infos, galerie: [], secrets: [], lieux: [], noteMJ: d.noteMJ, forme: d.forme, ajout: true });
+      if (p) { p.joueurs = { nom: d.nom, titre: d.titre, race: d.race, description: d.description, image: d.image }; p.details = [...(p.details || []), ...infos]; p.noteMJ = d.noteMJ; p.forme = d.forme; if (d.caractere) p.caractere = d.caractere; if (d.statut) p.statut = d.statut; }
+      else ps.push({ id: cle, nom: d.nom, titre: d.titre, origine: d.origine, race: d.race, statut: d.statut, caractere: d.caractere, portrait: d.image || `images/pnj/${cle}.jpg`, description: d.description, details: infos, galerie: [], secrets: [], lieux: [], noteMJ: d.noteMJ, forme: d.forme, ajout: true });
     } else if (genre === "sl") {
       for (const b of Object.values(S.brut)) { const l = (b.lieux || []).find(x => x.id === d.parent); if (l) (l.lieuxNotables = l.lieuxNotables || []).push({ id: cle, nom: d.nom, type: d.type, utilite: d.titre, description: d.description, image: d.image, dans: d.dans, details: infos, noteMJ: d.noteMJ, ajout: true }); }
     } else if (genre === "cal") { // une date ajoutée, ou une date d'origine corrigée
@@ -291,6 +291,8 @@ function depuisAtelier() {
       const l = base.codex.groupes, i = l.findIndex(x => x.id === cle), g = { ...d, id: cle, actif: d.actif === null ? undefined : d.actif }; if (i < 0) l.push(g); else l[i] = { ...l[i], ...g };
     } else if (genre === "objet") D.objets.push({ ...d, id: cle, infos });
   }
+  // Où se trouve un personnage, quand le MJ l'a déplacé : son origine, elle, ne change pas.
+  for (const p of ps) { const o = D.prive.get("ou:" + p.id); if (o) p.ou = { pays: o.pays || "", region: o.region || "" }; }
 }
 export function composer() {
   if (S.mj) depuisAtelier(); else depuisVue();

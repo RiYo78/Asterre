@@ -1,11 +1,11 @@
 /* ASTERRE — edition.js · Fenêtres du MJ : direct (connexion, liens, ouvertures), textes joueurs, personnages, lieux et objets ajoutés. */
-import { D, PJS, ecrirePrive, ouvrirMJ, composer, publierBientot, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=43";
-import { S } from "./etat.js?v=43";
-import { instantApres, nbPieces, nomPorteur, stock } from "./objets.js?v=43";
-import { MAX_BOURSE, PIECES } from "./regles.js?v=43";
-import { fermerPanneau, NOMS_TYPES, pnj } from "./panneaux.js?v=43";
-import { $, esc, toast } from "./utils.js?v=43";
-import { cocheMJ, visib } from "./visibilite.js?v=43";
+import { D, PJS, ecrirePrive, ouvrirMJ, composer, publierBientot, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=44";
+import { S } from "./etat.js?v=44";
+import { instantApres, nbPieces, nomPorteur, stock } from "./objets.js?v=44";
+import { MAX_BOURSE, PIECES } from "./regles.js?v=44";
+import { fermerPanneau, NOMS_TYPES, pnj } from "./panneaux.js?v=44";
+import { $, esc, toast } from "./utils.js?v=44";
+import { cocheMJ, visib } from "./visibilite.js?v=44";
 
 let dlg = null;
 export function fenetre(html) {
@@ -85,7 +85,7 @@ export function editer(genre, cle, defauts = {}) {
   const f = fenetre(`<form><h2>${neuf ? "Ajouter " + titre : "Modifier " + esc(d.nom)}</h2>
     ${canon ? `<p class="fell">Ceci est ce que lisent les joueurs. Ta fiche complète ne change pas.</p>` : ""}
     ${champ("nom", "Nom", d.nom, "required")}${champ("titre", "Sous-titre", d.titre)}
-    ${genre === "fiche" ? champ("race", "Race (vide : rien d'affiché)", d.race) + (canon ? "" : champ("origine", "Origine", d.origine)) : ""}
+    ${genre === "fiche" ? champ("race", "Race (vide : rien d'affiché)", d.race) + champ("statut", "Statut (Vivant, Morte, Disparu…)", d.statut || (p && p.statut) || "") + (canon ? "" : champ("origine", "Origine", d.origine)) : ""}
     ${genre === "sl" ? `<label class="champ">Type<select name="type">${Object.entries(NOMS_TYPES).map(([k, n]) => `<option value="${k}" ${(d.type || "lieu-dit") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>` : ""}
     ${genre === "sl" && accueil.length ? `<label class="champ">Où se trouve-t-il ?<select name="dans"><option value="">Directement dans ${esc((S.lieux[d.parent] || {}).nom || "la ville")} (visible sur la carte)</option>${accueil.map(x => `<option value="${esc(x.id)}" ${d.dans === x.id ? "selected" : ""}>Une pièce de : ${esc(x.nom)}</option>`).join("")}</select></label>` : ""}
     ${genre === "objet" ? `<label class="champ">Qui le porte ?<select name="porteur">${neuf ? "" : `<option value="=" selected>Ne pas changer : ${esc(Object.entries(stock({ ...d, id: cle })).map(([k, n]) => nomPorteur(k) + (n > 1 ? ` × ${n}` : "")).join(", "))}</option>`}${[...Object.entries(PJS), ["groupe", "Le groupe"], ["", "Personne"]].map(([k, n]) => `<option value="${k}" ${neuf && (d.porteur || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>${champ("quantite", "Quantité", d.quantite || 1, 'type="number" min="1"')}
@@ -96,13 +96,15 @@ export function editer(genre, cle, defauts = {}) {
     ${genre === "fiche" ? `<details class="ed-forme" ${d.forme ? "open" : ""}><summary>Forme garou</summary><p class="fell">Laisse vide si le personnage ne se transforme pas. Les joueurs ne voient cette image qu'une fois transformé.</p>
       ${champ("esprit", "Esprit, pour son jet de contrôle (sur 100)", (d.forme || {}).esprit || "", 'type="number" min="5" max="95"')}${d.forme && d.forme.image ? `<img class="ed-image" src="${esc(d.forme.image)}" alt="" onerror="this.remove()">` : ""}
       <label class="champ">Image de la forme garou<input type="file" name="fichierForme" accept="image/*"></label></details>` : ""}
+    ${genre === "fiche" ? `<h3>Caractère</h3><p class="fell">Un trait par ligne. Coché : les joueurs le lisent.</p>
+    <div id="ed-car">${(d.caractere || (p && p.caractere) || []).map(i => ligneInfo(i, visib(`car-${cle}-${i.id}`, true))).join("")}</div><button type="button" class="btn" id="ed-plus-car">+ Trait de caractère</button>` : ""}
     <h3>Informations à révéler</h3><p class="fell">Coché : les joueurs la lisent. Décoché : toi seul.</p>
     <div id="ed-infos">${(d.infos || []).map(i => ligneInfo(i, visib(`${vInfo}-${i.id}`, false))).join("")}</div>
     <button type="button" class="btn" id="ed-plus">+ Information</button>
     ${zone("noteMJ", "Note du MJ, jamais montrée", d.noteMJ)}
     <label class="coche-mj"><input type="checkbox" name="visible" ${!neuf && visib(vVis, genre === "sl") ? "checked" : ""}> Visible pour les joueurs</label>
     <div class="add-row"><button class="btn" id="ed-ok">Enregistrer</button>${neuf || canon ? "" : `<button type="button" class="btn sceau-texte" id="ed-suppr">Supprimer</button>`}<button type="button" class="btn" data-fermer>Annuler</button></div></form>`);
-  f.querySelector("#ed-plus").addEventListener("click", () => { f.querySelector("#ed-infos").insertAdjacentHTML("beforeend", ligneInfo({ id: jeton(), texte: "" }, false)); f.querySelector("#ed-infos").lastElementChild.querySelector("textarea").focus(); });
+  for (const [bt, zn] of [["#ed-plus", "#ed-infos"], ["#ed-plus-car", "#ed-car"]]) { const b = f.querySelector(bt), z = f.querySelector(zn); if (b) b.addEventListener("click", () => { z.insertAdjacentHTML("beforeend", ligneInfo({ id: jeton(), texte: "" }, false)); z.lastElementChild.querySelector("textarea").focus(); }); }
   const suppr = f.querySelector("#ed-suppr");
   if (suppr) suppr.addEventListener("click", async () => { if (confirm(`Supprimer « ${d.nom} » définitivement ?`) && await retirerPrive(id)) { f.close(); fermerPanneau(); composer(); rafraichir(genre === "sl"); } });
   f.querySelector("form").addEventListener("submit", async e => {
@@ -115,7 +117,7 @@ export function editer(genre, cle, defauts = {}) {
         if (nbPieces(pieces)) doc.pieces = pieces; else delete doc.pieces;
         if (v.get("porteur") === "=") v.delete("porteur"); else if (!neuf) { doc.depuis = instantApres({ ...d, id: cle }); delete doc.dons; } // le MJ redonne tout : les dons d'avant ne comptent plus
       }
-      for (const k of ["nom", "titre", "race", "origine", "type", "dans", "porteur", "description", "noteMJ"]) if (v.has(k)) doc[k] = v.get(k).trim();
+      for (const k of ["nom", "titre", "race", "statut", "origine", "type", "dans", "porteur", "description", "noteMJ"]) if (v.has(k)) doc[k] = v.get(k).trim();
       if (v.has("quantite")) doc.quantite = Math.max(1, +v.get("quantite") || 1);
       if (v.get("fichier") && v.get("fichier").size) doc.image = await D.B.envoyerImage(await reduire(v.get("fichier")));
       if (genre === "fiche") {
@@ -123,12 +125,12 @@ export function editer(genre, cle, defauts = {}) {
         if (ff && ff.size) forme.image = await D.B.envoyerImage(await reduire(ff));
         if (forme.image || forme.esprit) doc.forme = forme; else delete doc.forme;
       }
-      const vus = {}; doc.infos = [];
-      f.querySelectorAll(".ligne-info").forEach(z => { const t = z.querySelector("textarea").value.trim(); if (t) { doc.infos.push({ id: z.dataset.iid, texte: t }); vus[z.dataset.iid] = z.querySelector("input").checked; } });
+      const lire = zn => { const l = [], vus = {}; f.querySelectorAll(`${zn} .ligne-info`).forEach(z => { const t = z.querySelector("textarea").value.trim(); if (t) { l.push({ id: z.dataset.iid, texte: t }); vus[z.dataset.iid] = z.querySelector("input").checked; } }); return [l, vus]; };
+      const [infos, vus] = lire("#ed-infos"), [traits, vusCar] = lire("#ed-car"); doc.infos = infos; if (genre === "fiche") doc.caractere = traits;
       // Les coches d'abord en mémoire : rien ne part chez les joueurs avant l'enregistrement complet.
       const regle = (k, vu, def) => { S.reveals.delete(k); S.masques.delete(k); if (vu && !def) S.reveals.add(k); if (!vu && def) S.masques.add(k); };
       if (!(await ecrirePrive(id, doc))) throw new Error("rien n'a été changé");
-      regle(vVis, !!v.get("visible"), genre === "sl"); for (const i in vus) regle(`${vInfo}-${i}`, vus[i], false);
+      regle(vVis, !!v.get("visible"), genre === "sl"); for (const i in vus) regle(`${vInfo}-${i}`, vus[i], false); for (const i in vusCar) regle(`car-${cle}-${i}`, vusCar[i], true);
       if (!(await sauverEtat())) throw new Error("la visibilité n'est pas enregistrée");
       composer(); publierBientot(); f.close(); rafraichir(genre === "sl"); toast("Enregistré.");
     } catch (err) { toast("⚠ " + err.message); b.disabled = false; b.textContent = "Enregistrer"; }

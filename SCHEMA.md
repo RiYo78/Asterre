@@ -39,7 +39,7 @@ Champs marqués *MJ* : retirés de la version publique, présents seulement dans
 `points` (tracé dessiné), `terrain` (`difficile`), `danger`.
 
 ## Personnages (`codex.personnages[]`)
-`id`, `nom`, `titre`, `origine`, `race`, `statut`, `naissance`, `religion`, `portrait`, `galerie[]`, `description`,
+`id`, `nom`, `titre`, `origine`, `race`, `statut`, `naissance`, `religion`, `portrait`, `galerie[]`, `description`, `caractere[]` (`{id, texte, mj?}`, traits visibles par défaut),
 `details[]` (texte ou `{texte, mj}`), `secrets[]`, `affiliations[]` (`gid`, `groupe`, `rang`, `mj`), `lieux[]`,
 `mjOnly` (*MJ* : fiche entière), `source: "notion"` (ajoutée par la synchro).
 
