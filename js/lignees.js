@@ -1,9 +1,9 @@
 /* ASTERRE — lignees.js · Onglet Familles : arbres généalogiques dessinés (médaillons, unions, branches). */
-import { S } from "./etat.js?v=49";
-import { ouvrirPnj, pnj } from "./panneaux.js?v=49";
-import { imagesDe } from "./seance.js?v=49";
-import { $, el, esc } from "./utils.js?v=49";
-import { cocheMJ, visib } from "./visibilite.js?v=49";
+import { S } from "./etat.js?v=50";
+import { ouvrirPnj, pnj } from "./panneaux.js?v=50";
+import { imagesDe } from "./seance.js?v=50";
+import { $, el, esc } from "./utils.js?v=50";
+import { cocheMJ, visib } from "./visibilite.js?v=50";
 
 /* ─────────────── Qui voit quoi ───────────────
    Une famille est fermée tant que le MJ ne l'a pas ouverte. Dedans, une personne paraît si sa fiche est ouverte,

@@ -1,14 +1,14 @@
 /* ASTERRE — joueur.js · Espace Joueur : tête de fiche, inventaire, quêtes, journal, export/import. Le reste de la fiche est dans fiche.js. */
-import { D, PJS, peutEditer, pousserFiche } from "./direct.js?v=49";
-import { montrerPhrase, phrasesBio } from "./dossier.js?v=49";
-import { boutonAjouter, fenetreDirect } from "./edition.js?v=49";
-import { S } from "./etat.js?v=49";
-import * as F from "./fiche.js?v=49";
-import { euros, nbPieces, objetsHTML, valeurDe } from "./objets.js?v=49";
-import { pnj } from "./panneaux.js?v=49";
-import { MAX_BOURSE } from "./regles.js?v=49";
-import { $, esc, toast } from "./utils.js?v=49";
-import { cocheMJ, detailsHTML, visib } from "./visibilite.js?v=49";
+import { D, PJS, peutEditer, pousserFiche } from "./direct.js?v=50";
+import { montrerPhrase, phrasesBio } from "./dossier.js?v=50";
+import { boutonAjouter, fenetreDirect } from "./edition.js?v=50";
+import { S } from "./etat.js?v=50";
+import * as F from "./fiche.js?v=50";
+import { euros, nbPieces, objetsHTML, valeurDe } from "./objets.js?v=50";
+import { pnj } from "./panneaux.js?v=50";
+import { MAX_BOURSE } from "./regles.js?v=50";
+import { $, esc, toast } from "./utils.js?v=50";
+import { cocheMJ, detailsHTML, visib } from "./visibilite.js?v=50";
 
 /* Toujours le même objet pour un personnage : les boutons déjà affichés gardent la bonne fiche. */
 export function ficheJ(pid) {

@@ -1,14 +1,14 @@
 /* ASTERRE — panneaux.js · Panneau latéral : fiches de lieu, lieu notable, personnage, famille. */
-import { zoomVers } from "./carte/vue.js?v=49";
-import { boutonAjouter, boutonModifier } from "./edition.js?v=49";
-import { bioLue } from "./dossier.js?v=49";
-import { S } from "./etat.js?v=49";
-import { allerGroupe, groupesDe } from "./groupes.js?v=49";
-import { deposesHTML } from "./objets.js?v=49";
-import { boutonPlateau, boutonsForme, imagesDe } from "./seance.js?v=49";
-import { montrerVue } from "./ui.js?v=49";
-import { $, esc, estPiece, imgHTML } from "./utils.js?v=49";
-import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=49";
+import { zoomVers } from "./carte/vue.js?v=50";
+import { boutonAjouter, boutonModifier } from "./edition.js?v=50";
+import { bioLue } from "./dossier.js?v=50";
+import { S } from "./etat.js?v=50";
+import { allerGroupe, groupesDe } from "./groupes.js?v=50";
+import { deposesHTML } from "./objets.js?v=50";
+import { boutonPlateau, boutonsForme, imagesDe } from "./seance.js?v=50";
+import { montrerVue } from "./ui.js?v=50";
+import { $, esc, estPiece, imgHTML } from "./utils.js?v=50";
+import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=50";
 
 /* Réservé au MJ : sa note, et ce que lisent les joueurs quand leur texte diffère. */
 function noteHTML(o) {

@@ -1,17 +1,17 @@
 /* ASTERRE — seance.js · Table de Séance : scène partageable, cartes personnage, dés. */
-import { D, PJS, lancerEnLigne, peutEditer, peutLancer, sauverScene } from "./direct.js?v=49";
-import { COULEUR_DEFAUT, brancherCouleurDe, couleurValide, htmlCouleurDe, roulerDes } from "./des3d.js?v=49";
-import { S } from "./etat.js?v=49";
-import { boutonsInvocationMJ, choisirJet, dureeHTML, poserInvocation } from "./fiche.js?v=49";
-import { ficheJ, sauveFiches } from "./joueur.js?v=49";
-import { espritForme, imageForme, pleineLune } from "./lune.js?v=49";
-import { majPistesUI } from "./musique.js?v=49";
-import { borner, verdict } from "./regles.js?v=49";
-import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=49";
-import { chargerPays } from "./donnees.js?v=49";
-import { montrerVue } from "./ui.js?v=49";
-import { $, esc, estPiece, imgHTML, toast } from "./utils.js?v=49";
-import { cleDetail, cocheMJ, visib } from "./visibilite.js?v=49";
+import { D, PJS, lancerEnLigne, peutEditer, peutLancer, sauverScene } from "./direct.js?v=50";
+import { COULEUR_DEFAUT, brancherCouleurDe, couleurValide, htmlCouleurDe, roulerDes } from "./des3d.js?v=50";
+import { S } from "./etat.js?v=50";
+import { boutonsInvocationMJ, choisirJet, dureeHTML, poserInvocation } from "./fiche.js?v=50";
+import { ficheJ, sauveFiches } from "./joueur.js?v=50";
+import { espritForme, imageForme, pleineLune } from "./lune.js?v=50";
+import { majPistesUI } from "./musique.js?v=50";
+import { borner, verdict } from "./regles.js?v=50";
+import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=50";
+import { chargerPays } from "./donnees.js?v=50";
+import { montrerVue } from "./ui.js?v=50";
+import { $, esc, estPiece, imgHTML, toast } from "./utils.js?v=50";
+import { cleDetail, cocheMJ, visib } from "./visibilite.js?v=50";
 
 /* ── Table de Séance ── */
 /* Les personnages des joueurs ont leur place à eux : ils restent à table et ne comptent pas parmi les six. */

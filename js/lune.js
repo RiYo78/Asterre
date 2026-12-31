@@ -1,5 +1,5 @@
 /* ASTERRE — lune.js · Phases de la lune (un cycle par mois) et ce que la pleine lune change pour les maudits. */
-import { S } from "./etat.js?v=49";
+import { S } from "./etat.js?v=50";
 
 const cal = () => S.cal || {};
 const nbJours = () => cal().joursParMois || 30;

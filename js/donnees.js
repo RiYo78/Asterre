@@ -1,13 +1,13 @@
 /* ASTERRE — donnees.js · Chargement et fusion des pays, changement de pays, déchiffrement des copies MJ. */
-import { polyLength } from "./carte/geometrie.js?v=49";
-import { composer, ouvrirMJ } from "./direct.js?v=49";
-import { renderCarte, renderLegende } from "./carte/rendu.js?v=49";
-import { IS_BROWSER, S } from "./etat.js?v=49";
-import { fermerPanneau } from "./panneaux.js?v=49";
-import { montrerVue, remplirRecherche } from "./ui.js?v=49";
-import { $, esc, toast } from "./utils.js?v=49";
-import { construireGraphe } from "./voyage/moteur.js?v=49";
-import { toggleVoyage } from "./voyage/ui.js?v=49";
+import { polyLength } from "./carte/geometrie.js?v=50";
+import { composer, ouvrirMJ } from "./direct.js?v=50";
+import { renderCarte, renderLegende } from "./carte/rendu.js?v=50";
+import { IS_BROWSER, S } from "./etat.js?v=50";
+import { fermerPanneau } from "./panneaux.js?v=50";
+import { montrerVue, remplirRecherche } from "./ui.js?v=50";
+import { $, esc, toast } from "./utils.js?v=50";
+import { construireGraphe } from "./voyage/moteur.js?v=50";
+import { toggleVoyage } from "./voyage/ui.js?v=50";
 
 /* ─────────────── Chargement ─────────────── */
 export function initPays() {
@@ -45,7 +45,7 @@ export function chargerPays(id) {
   montrerVue("carte");
   toast("🗺 " + S.pays.nom);
 }
-export const VERSION = "49"; // à incrémenter à chaque publication (anti-cache)
+export const VERSION = "50"; // à incrémenter à chaque publication (anti-cache)
 /* Données brutes : ce qui est révélé (joueur, voir direct.js), ou tout une fois le mode MJ déverrouillé. */
 S.brut = {};
 export function assembler() {

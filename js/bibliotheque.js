@@ -1,9 +1,9 @@
 /* ASTERRE — bibliotheque.js · Onglet Bibliothèque : les livres trouvés en jeu, ouverts un par un par le MJ, et leur page de lecture. */
-import { S } from "./etat.js?v=49";
-import { $, esc } from "./utils.js?v=49";
-import { arreterIci, ecouterIci, joueIci } from "./musique.js?v=49";
-import { vendre } from "./vente.js?v=49";
-import { blocMJ, cocheMJ, visib } from "./visibilite.js?v=49";
+import { S } from "./etat.js?v=50";
+import { $, esc } from "./utils.js?v=50";
+import { arreterIci, ecouterIci, joueIci } from "./musique.js?v=50";
+import { vendre } from "./vente.js?v=50";
+import { blocMJ, cocheMJ, visib } from "./visibilite.js?v=50";
 
 const livres = () => S.pays.codex.livres || [];
 let ouvert = null; // id du livre en cours de lecture

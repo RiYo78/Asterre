@@ -1,9 +1,9 @@
 /* ASTERRE — vente.js · Conclure une adoption depuis le barème (MJ) : points, prix, l'argent va dans la réserve du lieu et l'enfant parmi les partis de son groupe. */
-import { D, PJS, composer, ecrirePrive, publierBientot, rafraichir, retirerPrive } from "./direct.js?v=49";
-import { champ, fenetre, fenetreDirect } from "./edition.js?v=49";
-import { S } from "./etat.js?v=49";
-import { pnj } from "./panneaux.js?v=49";
-import { esc, toast } from "./utils.js?v=49";
+import { D, PJS, composer, ecrirePrive, publierBientot, rafraichir, retirerPrive } from "./direct.js?v=50";
+import { champ, fenetre, fenetreDirect } from "./edition.js?v=50";
+import { S } from "./etat.js?v=50";
+import { pnj } from "./panneaux.js?v=50";
+import { esc, toast } from "./utils.js?v=50";
 
 const parti = m => !!(m.sortie || m.raison || m.ancien);
 const ageEn = (ref, an) => { const n = parseInt((pnj(ref) || {}).naissance, 10); return isNaN(n) ? null : an - n; };
