@@ -816,6 +816,8 @@ main:is(#codex, #seance, #joueur, #meca, #lignees, #groupes, #calendrier, #bibli
 .cal-jour { min-height: 62px; padding: 5px; text-align: left; border: 1px solid var(--encre-3); border-radius: 4px; background: rgba(255,252,240,.55); color: var(--encre); font: 15px "EB Garamond", serif; cursor: pointer; }
 .cal-jour:hover { border-color: var(--or); } .cal-jour i { display: block; font-style: normal; font-size: 14px; }
 .cal-periode { background: rgba(217,180,92,.28); } .cal-auj { outline: 3px solid var(--sang); outline-offset: -2px; font-weight: 700; }
+.cal-jour { position: relative; } .cal-lune { position: absolute; top: 5px; right: 6px; font-style: normal; font-size: 13px; opacity: .55; }
+.cal-pleine { background: #2c2f45; color: #f3ead2; } .cal-pleine .cal-lune { opacity: 1; font-size: 17px; } .cal-phase { font-style: italic; }
 .cal-liste { list-style: none; max-width: 860px; }
 .cal-ligne { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--encre-3); }
 .cal-quand { font-family: "Cinzel", serif; font-size: 13.5px; color: var(--sang); }

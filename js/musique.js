@@ -1,7 +1,7 @@
 /* ASTERRE — musique.js · Musique d'ambiance. Le MJ la lance pour toute la table ; tant qu'il en joue une, un joueur ne règle que son propre son. */
-import { D, ecrirePrive } from "./direct.js?v=44";
-import { S } from "./etat.js?v=44";
-import { $, esc, toast } from "./utils.js?v=44";
+import { D, ecrirePrive } from "./direct.js?v=45";
+import { S } from "./etat.js?v=45";
+import { $, esc, toast } from "./utils.js?v=45";
 
 /* Une musique en cours : { fichier, titre, boucle, joue, position (s), depuis (heure du lancement, ms) }. */
 export let AUDIO = null;

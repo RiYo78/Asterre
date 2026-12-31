@@ -1,14 +1,14 @@
 /* ASTERRE — panneaux.js · Panneau latéral : fiches de lieu, lieu notable, personnage, famille. */
-import { zoomVers } from "./carte/vue.js?v=44";
-import { boutonAjouter, boutonModifier } from "./edition.js?v=44";
-import { bioLue } from "./dossier.js?v=44";
-import { S } from "./etat.js?v=44";
-import { allerGroupe, groupesDe } from "./groupes.js?v=44";
-import { deposesHTML } from "./objets.js?v=44";
-import { boutonPlateau, boutonsForme, imagesDe } from "./seance.js?v=44";
-import { montrerVue } from "./ui.js?v=44";
-import { $, esc, estPiece, imgHTML } from "./utils.js?v=44";
-import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=44";
+import { zoomVers } from "./carte/vue.js?v=45";
+import { boutonAjouter, boutonModifier } from "./edition.js?v=45";
+import { bioLue } from "./dossier.js?v=45";
+import { S } from "./etat.js?v=45";
+import { allerGroupe, groupesDe } from "./groupes.js?v=45";
+import { deposesHTML } from "./objets.js?v=45";
+import { boutonPlateau, boutonsForme, imagesDe } from "./seance.js?v=45";
+import { montrerVue } from "./ui.js?v=45";
+import { $, esc, estPiece, imgHTML } from "./utils.js?v=45";
+import { blocMJ, cocheMJ, detailsHTML, secretsHTML, visib } from "./visibilite.js?v=45";
 
 /* Réservé au MJ : sa note, et ce que lisent les joueurs quand leur texte diffère. */
 function noteHTML(o) {
@@ -117,7 +117,7 @@ export function ouvrirPnj(id, retourVers) {
   if (S.mj && pn.raceVraie) html += `<div class="secret"><span class="sceau-secret">🔒 Vraie race</span> <b class="t">${esc(pn.raceVraie)}</b>${cocheMJ("race-vraie-" + pn.id, false, "Révéler aux joueurs")}</div>`;
   if (S.mj) html += `<div class="secret ${ficheVisible ? "revele" : ""}"><span class="sceau-secret">${ficheVisible ? "👁 Fiche visible des joueurs" : "🔒 Fiche cachée aux joueurs"}</span>
     ${cocheMJ("pnj-" + pn.id, !pn.mjOnly, "Fiche visible pour les joueurs")} ${boutonPlateau("pnj", pn.id)} ${boutonModifier("fiche", pn.id)} <button class="chip" data-deplacer="${esc(pn.id)}">📍 Déplacer</button>${pn.ou ? cocheMJ("ou-" + pn.id, false, "Les joueurs connaissent ce lieu") : ""}</div>${noteHTML(pn)}`;
-  if (S.mj && pn.forme) html += `<div class="secret"><span class="sceau-secret">🔒 Forme garou</span>${pn.forme.image ? imgHTML(pn.forme.image, pn.nom + ", forme garou") : ""}${boutonsForme(pn)}</div>`;
+  if (S.mj && pn.forme) html += `<div class="secret"><span class="sceau-secret">🔒 Forme garou</span>${pn.forme.image ? imgHTML(pn.forme.image, pn.nom + ", forme garou") : ""}${pn.forme.imageLibre ? imgHTML(pn.forme.imageLibre, pn.nom + ", hors de contrôle") : ""}${boutonsForme(pn)}</div>`;
   html += blocMJ("desc-pnj-" + pn.id, true, `<p>${esc(pn.description)}</p>`, "Description visible");
   const car = detailsHTML(pn.caractere, "car-" + pn.id); if (car) html += `<h3>Caractère</h3>` + car;
   if (pn.details && pn.details.length) { html += `<h3>À savoir</h3>` + detailsHTML(pn.details, "det-" + pn.id); }

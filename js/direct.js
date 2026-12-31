@@ -1,24 +1,25 @@
 /* ASTERRE — direct.js · Le direct : ce que le MJ révèle est publié en ligne et arrive aussitôt chez les joueurs.
    Le site d'un joueur ne reçoit QUE la table « vue » ; tout le reste demeure chiffré (.mj) ou réservé au MJ (« prive »). */
-import { renderCarte, renderLegende } from "./carte/rendu.js?v=44";
-import { polyLength } from "./carte/geometrie.js?v=44";
-import { renderChapitre, majChapitres } from "./codex.js?v=44";
-import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=44";
-import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=44";
-import { S } from "./etat.js?v=44";
-import { renderJoueur } from "./joueur.js?v=44";
-import { projGroupe, renderGroupes } from "./groupes.js?v=44";
-import { appliquerMusique } from "./musique.js?v=44";
-import { projFamille, renderLignees } from "./lignees.js?v=44";
-import { renderMeca } from "./meca/alchimie.js?v=44";
-import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=44";
-import { appliquerDes, lieuDe, renderSeance, majTerrain, majVerdict } from "./seance.js?v=44";
-import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=44";
-import { $, estPiece, toast } from "./utils.js?v=44";
-import { renderBibliotheque } from "./bibliotheque.js?v=44";
-import { renderCalendrier } from "./calendrier.js?v=44";
-import { bioLue, dossiersAPublier, empreinte } from "./dossier.js?v=44";
-import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=44";
+import { renderCarte, renderLegende } from "./carte/rendu.js?v=45";
+import { polyLength } from "./carte/geometrie.js?v=45";
+import { renderChapitre, majChapitres } from "./codex.js?v=45";
+import { CLE_PUBLIQUE, URL_BASE } from "./direct-config.js?v=45";
+import { assembler, initPays, remplirChoixPays } from "./donnees.js?v=45";
+import { S } from "./etat.js?v=45";
+import { renderJoueur } from "./joueur.js?v=45";
+import { projGroupe, renderGroupes } from "./groupes.js?v=45";
+import { appliquerMusique } from "./musique.js?v=45";
+import { projFamille, renderLignees } from "./lignees.js?v=45";
+import { renderMeca } from "./meca/alchimie.js?v=45";
+import { fermerPanneau, ouvrirLieu, ouvrirPnj, ouvrirSousLieu } from "./panneaux.js?v=45";
+import { appliquerDes, lieuDe, renderSeance, majTerrain, majVerdict } from "./seance.js?v=45";
+import { majOnglets, montrerVue, remplirRecherche } from "./ui.js?v=45";
+import { $, estPiece, toast } from "./utils.js?v=45";
+import { renderBibliotheque } from "./bibliotheque.js?v=45";
+import { renderCalendrier } from "./calendrier.js?v=45";
+import { imageForme } from "./lune.js?v=45";
+import { bioLue, dossiersAPublier, empreinte } from "./dossier.js?v=45";
+import { cleDetail, estRevele, majBoutonMJ, visib } from "./visibilite.js?v=45";
 
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);
 export const PJS = { thomas: "Thomas", rebecca: "Rebecca" };
@@ -155,7 +156,7 @@ function imageInconnu(p) {
   return visib(`img-${p.id}-0`, true) ? (p.joueurs || {}).image || p.portrait || `images/pnj/${p.id}.jpg` : "";
 }
 const cachesEnScene = () => { const s = S.seance, f = s.formes || {}, un = id => S.pays.codex.personnages.find(p => p.id === id);
-  return [...s.pnj.filter(id => !f[id] && !pnjVu(id)).map(un).filter(Boolean).map(imageInconnu), ...Object.keys(f).filter(id => !pnjVu(id)).map(id => ((un(id) || {}).forme || {}).image)].filter(Boolean); };
+  return [...s.pnj.filter(id => !f[id] && !pnjVu(id)).map(un).filter(Boolean).map(imageInconnu), ...Object.keys(f).filter(id => !pnjVu(id)).map(id => imageForme((un(id) || {}).forme || {}, f[id]))].filter(Boolean); };
 async function preparerApercus() {
   await Promise.all(cachesEnScene().filter(src => !apercus.has(src)).map(async src => {
     try {
@@ -212,7 +213,7 @@ export function projeter() {
   const k = S.cal;
   if (k && k.mois) {
     const l = (k.evenements || []).filter(e => visib("cal-" + e.id, !!e.ouvert));
-    pose("calendrier", { mois: k.mois, joursParMois: k.joursParMois, dates: k.dates || {} });
+    pose("calendrier", { mois: k.mois, joursParMois: k.joursParMois, dates: k.dates || {}, lune: k.lune });
     l.forEach((e, i) => { const { ouvert, origine, ref, ...r } = nettoyer(e); pose("cal:" + e.id, r, i); });
   }
   for (const [pj, d] of Object.entries(dossiersAPublier())) pose("signal:" + pj, { e: empreinte(d) }); // le contenu passe par « dossiers », lu avec le lien du joueur
@@ -223,7 +224,7 @@ export function projeter() {
     inconnus: Object.fromEntries(s.pnj.filter(id => !(s.formes || {})[id]).map((id, i) => [id, i]).filter(([id]) => !pnjVu(id)).map(([id, i]) => { const p = S.pays.codex.personnages.find(x => x.id === id); return ["?p" + i, (p && apercus.get(imageInconnu(p))) || ""]; })), lieu: lieuOk ? s.lieu : null, texte: s.texte || "",
     // Une transformation se voit à la table, même si la personne n'est pas connue : alors sans son nom ni son identifiant.
     formes: Object.entries(s.formes || {}).map(([id, etat], i) => [S.pays.codex.personnages.find(p => p.id === id), etat, i]).filter(([p]) => p && p.forme)
-      .map(([p, etat, i]) => ({ id: pnjVu(p.id) ? p.id : "?" + i, nom: pnjVu(p.id) ? (p.joueurs || {}).nom || p.nom : "Un garou inconnu", image: (pnjVu(p.id) ? p.forme.image : apercus.get(p.forme.image)) || "", libre: etat === "libre" })),
+      .map(([p, etat, i]) => ({ id: pnjVu(p.id) ? p.id : "?" + i, nom: pnjVu(p.id) ? (p.joueurs || {}).nom || p.nom : "Un garou inconnu", image: (pnjVu(p.id) ? imageForme(p.forme, etat) : apercus.get(imageForme(p.forme, etat))) || "", libre: etat === "libre" })),
     images: Object.fromEntries(Object.entries(s.images || {}).filter(([id, src]) => pnjVu(id) && !((S.pays.codex.personnages.find(p => p.id === id).galerie || []).some((g, i) => g === src && !visib(`img-${id}-${i + 1}`, true))))) });
   return m;
 }
@@ -276,13 +277,13 @@ function depuisVue() {
 function depuisAtelier() {
   S.brut = clone(S.brutComplet);
   const base = S.brut["iles-saintes"], ps = base.codex.personnages; D.objets = [];
-  S.cal = { evenements: [], ...clone(base.codex.calendrier), dates: (D.prive.get("calendrier") || {}).dates || {} };
+  S.cal = { evenements: [], ...clone(base.codex.calendrier), dates: (D.prive.get("calendrier") || {}).dates || {}, lune: (D.prive.get("calendrier") || {}).lune };
   for (const [id, d] of [...D.prive].sort((a, b) => (a[1].ordre || 999) - (b[1].ordre || 999))) {
     const [genre, cle] = id.split(/:(.*)/), infos = (d.infos || []).map(i => ({ ...i, mj: true }));
     if (genre === "fiche") {
       const p = ps.find(x => x.id === cle);
-      if (p) { p.joueurs = { nom: d.nom, titre: d.titre, race: d.race, description: d.description, image: d.image }; p.details = [...(p.details || []), ...infos]; p.noteMJ = d.noteMJ; p.forme = d.forme; if (d.caractere) p.caractere = d.caractere; if (d.statut) p.statut = d.statut; }
-      else ps.push({ id: cle, nom: d.nom, titre: d.titre, origine: d.origine, race: d.race, statut: d.statut, caractere: d.caractere, portrait: d.image || `images/pnj/${cle}.jpg`, description: d.description, details: infos, galerie: [], secrets: [], lieux: [], noteMJ: d.noteMJ, forme: d.forme, ajout: true });
+      if (p) { p.joueurs = { nom: d.nom, titre: d.titre, race: d.race, description: d.description, image: d.image }; p.details = [...(p.details || []), ...infos]; p.noteMJ = d.noteMJ; p.forme = d.forme; if (d.galerie) p.galerie = [...(p.galerie || []), ...d.galerie]; if (d.caractere) p.caractere = d.caractere; if (d.statut) p.statut = d.statut; }
+      else ps.push({ id: cle, nom: d.nom, titre: d.titre, origine: d.origine, race: d.race, statut: d.statut, caractere: d.caractere, portrait: d.image || `images/pnj/${cle}.jpg`, description: d.description, details: infos, galerie: d.galerie || [], secrets: [], lieux: [], noteMJ: d.noteMJ, forme: d.forme, ajout: true });
     } else if (genre === "sl") {
       for (const b of Object.values(S.brut)) { const l = (b.lieux || []).find(x => x.id === d.parent); if (l) (l.lieuxNotables = l.lieuxNotables || []).push({ id: cle, nom: d.nom, type: d.type, utilite: d.titre, description: d.description, image: d.image, dans: d.dans, details: infos, noteMJ: d.noteMJ, ajout: true }); }
     } else if (genre === "cal") { // une date ajoutée, ou une date d'origine corrigée

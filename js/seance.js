@@ -1,16 +1,17 @@
 /* ASTERRE — seance.js · Table de Séance : scène partageable, cartes personnage, dés. */
-import { D, PJS, lancerEnLigne, peutEditer, peutLancer, sauverScene } from "./direct.js?v=44";
-import { COULEUR_DEFAUT, brancherCouleurDe, couleurValide, htmlCouleurDe, roulerDes } from "./des3d.js?v=44";
-import { S } from "./etat.js?v=44";
-import { boutonsInvocationMJ, choisirJet, dureeHTML, poserInvocation } from "./fiche.js?v=44";
-import { ficheJ, sauveFiches } from "./joueur.js?v=44";
-import { majPistesUI } from "./musique.js?v=44";
-import { borner, verdict } from "./regles.js?v=44";
-import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=44";
-import { chargerPays } from "./donnees.js?v=44";
-import { montrerVue } from "./ui.js?v=44";
-import { $, esc, estPiece, imgHTML, toast } from "./utils.js?v=44";
-import { cleDetail, cocheMJ, visib } from "./visibilite.js?v=44";
+import { D, PJS, lancerEnLigne, peutEditer, peutLancer, sauverScene } from "./direct.js?v=45";
+import { COULEUR_DEFAUT, brancherCouleurDe, couleurValide, htmlCouleurDe, roulerDes } from "./des3d.js?v=45";
+import { S } from "./etat.js?v=45";
+import { boutonsInvocationMJ, choisirJet, dureeHTML, poserInvocation } from "./fiche.js?v=45";
+import { ficheJ, sauveFiches } from "./joueur.js?v=45";
+import { espritForme, imageForme, pleineLune } from "./lune.js?v=45";
+import { majPistesUI } from "./musique.js?v=45";
+import { borner, verdict } from "./regles.js?v=45";
+import { NOMS_TYPES, ouvrirLieu, ouvrirPnj, ouvrirSousLieu, pnj } from "./panneaux.js?v=45";
+import { chargerPays } from "./donnees.js?v=45";
+import { montrerVue } from "./ui.js?v=45";
+import { $, esc, estPiece, imgHTML, toast } from "./utils.js?v=45";
+import { cleDetail, cocheMJ, visib } from "./visibilite.js?v=45";
 
 /* ── Table de Séance ── */
 export function chargerSeanceHash() {
@@ -156,14 +157,14 @@ document.addEventListener("click", basculerGrand); document.addEventListener("ke
 let presents = null; // déjà montrés : l'animation et l'annonce ne jouent que pour une arrivée
 const surTerrain = () => Object.keys(PJS).flatMap(pj => ((S.fichesJoueur[pj] || {}).terrain || []).map(t => ({ ...t, pj, cle: pj + "|" + t.id }))).concat(formes().map(t => ({ ...t, garou: true, cle: "forme|" + t.id })));
 /* ── Formes garou : le MJ décide de l'issue, ou laisse le dé 100 contre l'Esprit du personnage ── */
-const formes = () => S.mj ? Object.entries(S.seance.formes || {}).map(([id, e]) => ({ p: pnj(id), e })).filter(x => x.p && x.p.forme).map(({ p, e }) => ({ id: p.id, nom: p.nom, image: p.forme.image, libre: e === "libre" })) : S.seance.formes || [];
+const formes = () => S.mj ? Object.entries(S.seance.formes || {}).map(([id, e]) => ({ p: pnj(id), e })).filter(x => x.p && x.p.forme).map(({ p, e }) => ({ id: p.id, nom: p.nom, image: imageForme(p.forme, e), libre: e === "libre" })) : S.seance.formes || [];
 export const boutonsForme = pn => { if (!S.mj || !D.mjPret || !pn || !pn.forme) return ""; const e = (S.seance.formes || {})[pn.id], b = (v, t) => `<button class="chip" data-forme="${esc(pn.id)}|${v}">${t}</button>`;
-  return `<div class="forme-mj"><b>🐺 ${e ? (e === "libre" ? "En forme garou, hors de contrôle" : "En forme garou, sous contrôle") : "Se transformer"}</b><div class="add-row">${b("calme", "Garde le contrôle")}${b("libre", "Perd le contrôle")}${pn.forme.esprit ? b("jet", `🎲 Lancer le dé (Esprit ${+pn.forme.esprit})`) : ""}${e ? b("", "Reprendre forme humaine") : ""}</div></div>`; };
+  return `<div class="forme-mj"><b>🐺 ${e ? (e === "libre" ? "En forme garou, hors de contrôle" : "En forme garou, sous contrôle") : "Se transformer"}</b><div class="add-row">${b("calme", "Garde le contrôle")}${b("libre", "Perd le contrôle")}${pn.forme.esprit ? b("jet", `🎲 Lancer le dé (Esprit ${espritForme(pn.forme)})`) : ""}${e ? b("", "Reprendre forme humaine") : ""}</div>${pn.forme.esprit && pleineLune() ? `<p class="fell">🌕 Pleine lune : Esprit ${espritForme(pn.forme)} au lieu de ${+pn.forme.esprit}.</p>` : ""}</div>`; };
 async function changerForme(id, choix) {
   const pn = pnj(id); if (!pn || !pn.forme) return; let e = choix;
   if (choix === "jet") {
-    const score = borner(+pn.forme.esprit), de = await jetD100(); if (de == null) return;
-    const v = verdict(de, score); e = v.ok ? "calme" : "libre"; toast(`${pn.nom} : ${de} contre ${score}. ${v.texte} ${v.ok ? "Garde le contrôle." : "Perd le contrôle."}`);
+    const score = borner(espritForme(pn.forme)), de = await jetD100(); if (de == null) return;
+    const v = verdict(de, score); e = v.ok ? "calme" : "libre"; toast(`${pn.nom} : ${de} contre ${score}${pleineLune() ? " (pleine lune)" : ""}. ${v.texte} ${v.ok ? "Garde le contrôle." : "Perd le contrôle."}`);
   }
   const f = { ...(S.seance.formes || {}) }; if (e) f[id] = e; else delete f[id];
   S.seance.formes = f; await sauverScene(); if (S.vue === "seance") renderSeance(); if (S._panneau && S._panneau[0] === "pnj" && S._panneau[1] === id) ouvrirPnj(id, S._panneau[2]);

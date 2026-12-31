@@ -1,9 +1,10 @@
 /* ASTERRE — calendrier.js · Onglet Calendrier : mois, fêtes, anniversaires, date du jour en jeu, carnet de dates de chaque joueur. */
-import { D, composer, ecrirePrive, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=44";
-import { champ, fenetre, jeton, zone } from "./edition.js?v=44";
-import { S } from "./etat.js?v=44";
-import { $, esc, toast } from "./utils.js?v=44";
-import { cocheMJ } from "./visibilite.js?v=44";
+import { D, composer, ecrirePrive, rafraichir, retirerPrive, sauverEtat } from "./direct.js?v=45";
+import { champ, fenetre, jeton, zone } from "./edition.js?v=45";
+import { S } from "./etat.js?v=45";
+import { phase, reglageLune } from "./lune.js?v=45";
+import { $, esc, toast } from "./utils.js?v=45";
+import { cocheMJ } from "./visibilite.js?v=45";
 
 /* Deux époques jouées sur le même monde : chacune a sa date du jour. */
 export const EPOQUES = { 305: "Valmorne, 305", 525: "Îles Saintes, 525" };
@@ -50,15 +51,16 @@ export function renderCalendrier() {
   if (!vueCal.m) { vueCal.m = auj ? auj.m : 1; vueCal.an = auj ? auj.an : +ep; }
   const { m, an } = vueCal, dates = lesDates(), n = nbJours(), jours = [];
   for (let j = 1; j <= n; j++) {
-    const l = dates.filter(e => touche(e, m, j, an)), ici = auj && auj.m === m && auj.j === j && auj.an === an;
-    jours.push(`<button class="cal-jour ${ici ? "cal-auj" : ""} ${l.some(e => e.m2) ? "cal-periode" : ""}" data-jour="${j}" aria-label="${j} ${esc(nomMois(m))}${l.length ? " : " + esc(l.map(e => e.nom).join(", ")) : ""}"><span>${j}</span><i>${l.slice(0, 3).map(e => ICONES[e.type] || "📌").join("")}${l.length > 3 ? "+" : ""}</i></button>`);
+    const l = dates.filter(e => touche(e, m, j, an)), lu = phase(j), ici = auj && auj.m === m && auj.j === j && auj.an === an;
+    jours.push(`<button class="cal-jour ${ici ? "cal-auj" : ""} ${l.some(e => e.m2) ? "cal-periode" : ""} ${lu.pleine ? "cal-pleine" : ""}" data-jour="${j}" title="${lu.nom}" aria-label="${j} ${esc(nomMois(m))}, ${lu.nom}${l.length ? " : " + esc(l.map(e => e.nom).join(", ")) : ""}"><span>${j}</span><em class="cal-lune" aria-hidden="true">${lu.icone}</em><i>${l.slice(0, 3).map(e => ICONES[e.type] || "📌").join("")}${l.length > 3 ? "+" : ""}</i></button>`);
   }
   const duMois = dates.filter(e => e.m && Array.from({ length: n }, (_, j) => j + 1).some(j => touche(e, m, j, an))).sort((a, b) => (a.m === m ? a.j || 1 : 0) - (b.m === m ? b.j || 1 : 0));
   const sans = dates.filter(e => !e.m);
   c.innerHTML = `<h2>Calendrier</h2><div class="filet"></div>
     ${S.mj ? `<div class="chips cal-epoques">${Object.entries(EPOQUES).map(([k, t]) => `<button class="chip ${k === ep ? "chip-active" : ""}" data-ep="${k}">${esc(t)}</button>`).join("")}</div>` : ""}
-    <p class="cal-date">${auj ? `Nous sommes le <b>${auj.j} ${esc(nomMois(auj.m))} ${auj.an}</b>` : S.mj ? "La date du jour n'est pas encore fixée." : ""}
-      ${S.mj ? `<button class="btn" id="cal-fixer">Changer la date</button>${auj ? `<button class="btn" id="cal-demain">Jour suivant</button>` : ""}` : ""}</p>
+    <p class="cal-date">${auj ? `Nous sommes le <b>${auj.j} ${esc(nomMois(auj.m))} ${auj.an}</b><span class="cal-phase">${phase(auj.j).icone} ${phase(auj.j).nom}${phase(auj.j).pleine ? "" : `, pleine lune dans ${phase(auj.j).avant} jour${phase(auj.j).avant > 1 ? "s" : ""}`}</span>` : S.mj ? "La date du jour n'est pas encore fixée." : ""}
+      ${S.mj ? `<button class="btn" id="cal-fixer">Changer la date</button>${auj ? `<button class="btn" id="cal-demain">Jour suivant</button>` : ""}<button class="btn" id="cal-lune">🌕 Régler la lune</button>` : ""}</p>
+    ${S.mj && auj && phase(auj.j).pleine ? `<p class="inv-alerte">🌕 Pleine lune ce soir : le contrôle des maudits est divisé par 2.</p>` : ""}
     <div class="cal-tete"><button class="btn" id="cal-avant" aria-label="Mois précédent">‹</button><h3>${esc(nomMois(m))} <small>${an} · ${esc((cal().mois[m - 1] || [])[1] || "")}</small></h3><button class="btn" id="cal-apres" aria-label="Mois suivant">›</button></div>
     <div class="cal-grille">${jours.join("")}</div>
     ${S.mj ? `<button class="btn btn-ajout" data-cal="">+ Ajouter une date</button>` : D.pj ? `<button class="btn btn-ajout" data-cal="">+ Ajouter à mon calendrier</button>` : ""}
@@ -70,12 +72,21 @@ export function renderCalendrier() {
   c.querySelectorAll("[data-ep]").forEach(b => b.addEventListener("click", () => { vueCal.ep = b.dataset.ep; vueCal.m = null; ouvrirCalendrier(); }));
   c.querySelectorAll("[data-cal]").forEach(b => b.addEventListener("click", () => editerDate(dates.find(e => b.dataset.cal && e.id === b.dataset.cal))));
   c.querySelectorAll("[data-jour]").forEach(b => b.addEventListener("click", () => { if (S.mj || D.pj) editerDate(null, +b.dataset.jour); }));
-  const fx = c.querySelector("#cal-fixer"), dm = c.querySelector("#cal-demain");
+  const fx = c.querySelector("#cal-fixer"), dm = c.querySelector("#cal-demain"), rl = c.querySelector("#cal-lune");
+  if (rl) rl.addEventListener("click", reglerLune);
   if (fx) fx.addEventListener("click", () => fixerDate(ep, auj));
   if (dm) dm.addEventListener("click", () => { let { m, j, an } = auj; if (++j > n) { j = 1; if (++m > 12) { m = 1; an++; } } poserDate(ep, { m, j, an }); });
 }
 async function poserDate(ep, d) {
-  if (await ecrirePrive("calendrier", { dates: { ...(cal().dates || {}), [ep]: d } })) { vueCal.m = d.m; vueCal.an = d.an; composer(); rafraichir(); }
+  if (await ecrirePrive("calendrier", { ...(D.prive.get("calendrier") || {}), dates: { ...(cal().dates || {}), [ep]: d } })) { vueCal.m = d.m; vueCal.an = d.an; composer(); rafraichir(); }
+}
+function reglerLune() {
+  if (!D.mjPret) return toast("Connecte d'abord le direct (bouton en haut).");
+  const r = reglageLune(), f = fenetre(`<form><h2>La lune</h2><p class="fell">La pleine lune revient tous les mois, au même jour. Pendant ces nuits, le contrôle des maudits est divisé par 2.</p>
+    <div class="cal-duo">${choixJour("jour", "Premier soir de pleine lune", r.jour)}${champ("nuits", "Nombre de nuits", r.nuits, 'type="number" min="1" max="5" required')}</div>
+    <div class="add-row"><button class="btn">Enregistrer</button><button type="button" class="btn" data-fermer>Annuler</button></div></form>`);
+  f.querySelector("form").addEventListener("submit", async e => { e.preventDefault(); const v = new FormData(e.target);
+    if (await ecrirePrive("calendrier", { ...(D.prive.get("calendrier") || {}), dates: cal().dates || {}, lune: { jour: +v.get("jour") || r.jour, nuits: +v.get("nuits") || 1 } })) { f.close(); composer(); rafraichir(); } });
 }
 const choixMois = (nom, texte, v, vide) => `<label class="champ">${texte}<select name="${nom}">${vide ? `<option value="">${vide}</option>` : ""}${cal().mois.map(([x], i) => `<option value="${i + 1}" ${+v === i + 1 ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>`;
 const choixJour = (nom, texte, v) => champ(nom, texte, v || "", `type="number" min="1" max="${nbJours()}"`);
